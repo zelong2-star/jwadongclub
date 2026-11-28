@@ -62,6 +62,8 @@ h2{margin:0;font-size:20px;font-weight:800;line-height:1.35}
 .seg button{flex:1;min-height:44px;border:0;border-radius:11px;background:transparent;font-size:16px;font-weight:600;color:var(--sub)}
 .seg.two button{flex:1 1 45%}
 .seg button[aria-pressed="true"]{background:#fff;color:var(--ink);font-weight:800;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.mnav.x{gap:5px}.mnav.x button{width:42px;height:42px;flex:none}.mnav.x .t{flex:1;text-align:center;font-size:18px;white-space:nowrap}.mnav.x .sv{background:#fff;border:1.5px solid var(--blue);color:var(--blue)}.mnav.x .kk{background:#FEE500;color:#3A1D1D}
+#cpv{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px}#cpv .bx{background:#fff;border-radius:20px;padding:14px;width:min(440px,100%);max-height:100%;overflow:auto;text-align:center}#cpv img{width:100%;border-radius:10px;border:1px solid #e5e8eb;display:block;-webkit-touch-callout:default;user-select:auto}#cpv .cap{margin:8px 0}#cpv .r{display:flex;gap:8px;margin-top:10px}#cpv .r .btn{flex:1}
 .mnav{display:flex;align-items:center;justify-content:space-between}
 .mnav .t{font-size:20px;font-weight:800}
 .mnav button{width:48px;height:48px;border:0;border-radius:14px;background:#fff;display:flex;align-items:center;justify-content:center}
@@ -192,7 +194,7 @@ try { window.__resolveApi(makeApi()); } catch (e) { window.__resolveApi(Promise.
   function toast(t) { var n = $('toast'); n.textContent = t; n.classList.remove('hide'); clearTimeout(toastT); toastT = setTimeout(function () { n.classList.add('hide'); }, 4500); }
   function toggle(arr, v) { var i = arr.indexOf(v); if (i >= 0) arr.splice(i, 1); else arr.push(v); }
   function icon(d) { var s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('width', '22'); s.setAttribute('height', '22'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('fill', 'none'); s.setAttribute('stroke', 'currentColor'); s.setAttribute('stroke-width', '2'); s.setAttribute('stroke-linecap', 'round'); s.setAttribute('stroke-linejoin', 'round'); s.setAttribute('aria-hidden', 'true'); var p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', d); s.appendChild(p); return s; }
-  var I = { swap: 'M7 7h12l-3-3M17 17H5l3 3', home: 'M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z', cal: 'M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM8 3v4M16 3v4M4 10h16', bell: 'M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 21h4', gear: 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1', l: 'M15 6l-6 6 6 6', r: 'M9 6l6 6-6 6' };
+  var I = { img: 'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15 9.5h.01', chat: 'M5 5h14a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1h-7l-4 4v-4H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1z', swap: 'M7 7h12l-3-3M17 17H5l3 3', home: 'M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z', cal: 'M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM8 3v4M16 3v4M4 10h16', bell: 'M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 21h4', gear: 'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1', l: 'M15 6l-6 6 6 6', r: 'M9 6l6 6-6 6' };
 
   function duties(k) { var m = months[k]; return (m && m.duties) || {}; }
   function isLocked(k) { return !!(months[k] && months[k].locked); }
@@ -532,14 +534,86 @@ try { window.__resolveApi(makeApi()); } catch (e) { window.__resolveApi(Promise.
   }
 
   // ---------- 당번표 ----------
-  function monthNav(m, onChange) {
+  function monthNav(m, onChange, share) {
     var i = keys.indexOf(cur), p = C.parseKey(cur);
     var n = el('div', 'mnav');
     var pb = btn('', '', function () { cur = keys[i - 1]; selDay = null; renderAll(); }); pb.appendChild(icon(I.l)); pb.disabled = i <= 0; pb.setAttribute('aria-label', '이전 달');
     var nb = btn('', '', function () { cur = keys[i + 1]; selDay = null; renderAll(); }); nb.appendChild(icon(I.r)); nb.disabled = i >= keys.length - 1; nb.setAttribute('aria-label', '다음 달');
     var t = el('div', 't', p[1] + '월 당번표'); t.setAttribute('aria-live', 'polite');
-    n.appendChild(pb); n.appendChild(t); n.appendChild(nb); m.appendChild(n);
+    n.appendChild(pb); n.appendChild(t);
+    if (share) {
+      n.className = 'mnav x';
+      var sb = btn('sv', '', function () { calPreview(cur); }); sb.appendChild(icon(I.img)); sb.setAttribute('aria-label', '당번표 이미지로 저장');
+      var kb = btn('kk', '', function () { calKakao(cur); }); kb.appendChild(icon(I.chat)); kb.setAttribute('aria-label', '당번표 카톡으로 공유');
+      n.appendChild(sb); n.appendChild(kb);
+    }
+    n.appendChild(nb); m.appendChild(n);
     if (isLocked(cur)) { var l = el('div', 'cap'); l.appendChild(el('span', 'tag red', '교환 마감')); l.appendChild(document.createTextNode(' 이 달은 바꿀 수 없어요. 총무에게 문의해 주세요.')); m.appendChild(l); }
+  }
+
+  // ---------- 당번표 이미지 저장·카톡 공유 ----------
+  function calCanvas(k) {
+    var F = '"Pretendard", "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+    return Promise.resolve(document.fonts && document.fonts.load ? document.fonts.load('700 30px Pretendard', '당번표').catch(function () {}) : 0).then(function () {
+      var p = C.parseKey(k), ds = duties(k), sm = swapMap(k), W = 1080, pad = 36, gap = 6, cw = (W - pad * 2 - gap * 6) / 7, ch = 156;
+      var dim = new Date(p[0], p[1], 0).getDate(), off = (new Date(p[0], p[1] - 1, 1).getDay() + 6) % 7, rows = Math.ceil((off + dim) / 7);
+      var gy = 250, H = gy + rows * (ch + gap) + 100, cv = document.createElement('canvas'); cv.width = W; cv.height = H; var g = cv.getContext('2d');
+      g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+      g.fillStyle = '#3182F6'; g.fillRect(0, 0, W, 170);
+      g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillStyle = '#fff'; g.font = '800 62px ' + F; g.fillText('좌동클럽 ' + p[1] + '월 당번표', 56, 78);
+      g.font = '500 30px ' + F; g.globalAlpha = .9; g.fillText(p[0] + '년 · 당번 달력', 58, 133); g.globalAlpha = 1;
+      g.textAlign = 'center';
+      DOW.forEach(function (n, i) { g.fillStyle = i === 5 ? '#3182F6' : i === 6 ? '#E5484D' : '#6B7684'; g.font = '700 28px ' + F; g.fillText(n, pad + i * (cw + gap) + cw / 2, 212); });
+      function rr(x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+      for (var d = 1; d <= dim; d++) {
+        var q = off + d - 1, col = q % 7, row = Math.floor(q / 7), x = pad + col * (cw + gap), y = gy + row * (ch + gap), nm = namesOf(k, d);
+        if (nm.length) { g.fillStyle = '#EEF0F3'; rr(x, y, cw, ch, 16); g.fill(); }
+        g.fillStyle = col === 5 ? '#3182F6' : col === 6 ? '#E5484D' : '#191F28'; g.font = '700 30px ' + F; g.fillText(String(d), x + cw / 2, y + 30);
+        nm.forEach(function (n, i) {
+          var ny = y + 72 + i * 38, chg = sm[d] && sm[d][n];
+          g.font = '700 28px ' + F;
+          if (chg) { var w = g.measureText(n).width + 16; g.fillStyle = '#FFE08A'; rr(x + cw / 2 - w / 2, ny - 18, w, 36, 10); g.fill(); }
+          g.fillStyle = '#191F28'; g.fillText(n, x + cw / 2, ny + 1);
+        });
+      }
+      var t = new Date(), ys = (t.getMonth() + 1) + '/' + t.getDate() + ' 기준 · 노란색은 교환으로 바뀐 사람';
+      g.textBaseline = 'alphabetic'; g.fillStyle = '#8B95A1'; g.font = '500 26px ' + F; g.textAlign = 'left'; g.fillText(ys, pad + 6, H - 42); g.textAlign = 'right'; g.fillText('좌동클럽', W - pad - 6, H - 42);
+      return cv;
+    });
+  }
+  function calBlob(k) { return calCanvas(k).then(function (cv) { return new Promise(function (res, rej) { cv.toBlob(function (b) { b ? res({ b: b, cv: cv }) : rej(new Error('blob')); }, 'image/png'); }); }); }
+  // 이미지 저장: 미리보기 창(저장 버튼 · 길게 눌러 저장 · 시스템 공유)
+  function calPreview(k) {
+    gcD('당번표-이미지저장');
+    toast('이미지를 만드는 중이에요…');
+    calBlob(k).then(function (o) {
+      var old = $('cpv'); if (old) old.remove();
+      var url = URL.createObjectURL(o.b), p = C.parseKey(k), fname = '좌동클럽_' + p[1] + '월_당번표.png';
+      var w = el('div'); w.id = 'cpv'; var bx = el('div', 'bx'); w.appendChild(bx);
+      var im = el('img'); im.src = url; im.alt = p[1] + '월 당번표 이미지'; bx.appendChild(im);
+      bx.appendChild(el('div', 'cap', '저장이 안 되면 이미지를 길게 눌러 저장해 주세요.'));
+      var r = el('div', 'r');
+      r.appendChild(btn('btn pri', '이미지 저장', function () { var a = document.createElement('a'); a.href = url; a.download = fname; document.body.appendChild(a); a.click(); a.remove(); toast('저장했어요. 갤러리나 다운로드 폴더를 확인해 주세요.'); }));
+      if (navigator.canShare && navigator.share) { try { var f = new File([o.b], fname, { type: 'image/png' }); if (navigator.canShare({ files: [f] })) r.appendChild(btn('btn', '다른 앱으로 보내기', function () { navigator.share({ files: [f] }).catch(function () {}); })); } catch (e) {} }
+      r.appendChild(btn('btn', '닫기', function () { w.remove(); URL.revokeObjectURL(url); }));
+      bx.appendChild(r); w.addEventListener('click', function (e) { if (e.target === w) { w.remove(); URL.revokeObjectURL(url); } });
+      document.body.appendChild(w); $('toast').classList.add('hide');
+    }, function () { toast('이미지를 만들지 못했어요. 잠시 뒤 다시 눌러 주세요.'); });
+  }
+  // 카톡 공유: 이미지를 올려 카톡 카드로 보내고, 버튼은 통합앱 당번표로 연결. 안 되면 이미지 창으로 대신해요
+  function calKakao(k) {
+    gcD('당번표-카톡공유');
+    var p = C.parseKey(k); toast('카톡으로 보낼 이미지를 만드는 중이에요…');
+    Promise.all([loadKakao(), calBlob(k)]).then(function (a) {
+      var K = a[0], o = a[1]; if (!K.isInitialized()) K.init(KAKAO_KEY);
+      var dt = new DataTransfer(); dt.items.add(new File([o.b], 'duty.png', { type: 'image/png' }));
+      return K.Share.uploadImage({ file: dt.files }).then(function (r) {
+        var u = r && r.infos && r.infos.original && r.infos.original.url; if (!u) throw new Error('upload');
+        var link = { mobileWebUrl: URL_LINK, webUrl: URL_LINK };
+        K.Share.sendDefault({ objectType: 'feed', content: { title: p[1] + '월 당번표', description: '', imageUrl: u, imageWidth: o.cv.width, imageHeight: o.cv.height, link: link }, buttons: [{ title: '당번표 열기', link: link }] });
+        $('toast').classList.add('hide');
+      });
+    }).catch(function () { toast('카톡 연결이 안 돼서 이미지 창을 열었어요. 이미지를 저장해서 카톡에 올려 주세요.'); calPreview(k); });
   }
   // 교환으로 바뀐 칸: 로그를 시간순으로 따라가며 현재 이름이 원래 이름과 다른 칸만. 결과: { 일: { 이름: '○○ 님과 교환 · 원래날짜 ↔ 이날' } }
   function swapMap(k) {
@@ -583,7 +657,7 @@ try { window.__resolveApi(makeApi()); } catch (e) { window.__resolveApi(Promise.
     return g;
   }
   function schedView(m) {
-    monthNav(m);
+    monthNav(m, null, true);
     var sg = el('div', 'seg'); sg.setAttribute('role', 'group'); sg.setAttribute('aria-label', '보기 방식');
     [['cal', '달력으로 보기'], ['list', '목록으로 보기']].forEach(function (x) { var b = btn('', x[1], function () { sv = x[0]; save(VIEW_KEY, sv); renderAll(); }); b.setAttribute('aria-pressed', sv === x[0] ? 'true' : 'false'); sg.appendChild(b); });
     m.appendChild(sg);

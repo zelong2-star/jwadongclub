@@ -32,6 +32,17 @@ function sp(g,t,x,y,ls,al){g.letterSpacing=ls+'px';g.textAlign=al||'left';g.fill
 function grab(src,mirror){var iw=src.videoWidth||src.naturalWidth||src.width,ih=src.videoHeight||src.naturalHeight||src.height,k=Math.min(1,1500/Math.max(iw,ih)),c=document.createElement('canvas');c.width=Math.round(iw*k);c.height=Math.round(ih*k);
  var g=c.getContext('2d');if(mirror){g.translate(c.width,0);g.scale(-1,1)}g.drawImage(src,0,0,c.width,c.height);return c}
 var MON=['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
+/* 수채화 반반 효과(테스트): 사람 사진 절반을 수채화로 */
+function wcFx(pc,W,H,mode,cx){var pg=pc.getContext('2d'),im=pg.getImageData(0,0,W,H),S=im.data,k=4,sm=document.createElement('canvas');sm.width=W/k|0;sm.height=H/k|0;sm.getContext('2d').drawImage(pc,0,0,sm.width,sm.height);
+ var bc=document.createElement('canvas');bc.width=W;bc.height=H;var bg=bc.getContext('2d');bg.imageSmoothingQuality='high';bg.filter='blur(2px) saturate(1.12) brightness(1.1)';bg.drawImage(sm,0,0,W,H);var P=bg.getImageData(0,0,W,H).data;
+ var nw=Math.ceil(W/36),nh=Math.ceil(H/36),nc=document.createElement('canvas');nc.width=nw;nc.height=nh;var ng=nc.getContext('2d'),ni=ng.createImageData(nw,nh),sd=7,j;for(j=0;j<ni.data.length;j+=4){sd=(sd*16807)%2147483647;ni.data[j]=ni.data[j+1]=ni.data[j+2]=sd%256;ni.data[j+3]=255}ng.putImageData(ni,0,0);
+ var nb=document.createElement('canvas');nb.width=W;nb.height=H;var nq=nb.getContext('2d');nq.imageSmoothingQuality='high';nq.drawImage(nc,0,0,W,H);var N=nq.getImageData(0,0,W,H).data;
+ var L=new Float32Array(W*H),i;for(i=0;i<L.length;i++){j=i*4;L[i]=.3*P[j]+.59*P[j+1]+.11*P[j+2]}
+ for(var y=1;y<H-1;y++)for(var x=1;x<W-1;x++){i=y*W+x;j=i*4;if(!S[j+3])continue;
+  var d=mode=='d'?(x-cx)+(y-H*.5)*.55:x-cx,t=1/(1+Math.exp(-(d+(N[j]-128)*.5)/7));if(t<.003)continue;
+  var e=Math.abs(L[i+1]-L[i-1])+Math.abs(L[i+W]-L[i-W]),f=1-Math.min(.5,e/50),g=1+(N[j]-128)/128*.05;
+  for(var q=0;q<3;q++){var o=S[j+q],pv=P[j+q],pq=Math.round(pv/30)*30,p=(pv*.6+pq*.4)*f*g;S[j+q]=o*(1-t)+Math.max(0,Math.min(255,p))*t}}
+ pg.putImageData(im,0,0)}
 async function make(src,mirror,no,name){
  await fonts();var img=grab(src,mirror),m=cleanMask(await seg(img));
  var W=1080,H=1440,c=document.createElement('canvas');c.width=W;c.height=H;var g=c.getContext('2d'),bb=m.bb,bw=bb[2]-bb[0],bh=bb[3]-bb[1],cx=(bb[0]+bb[2])/2,s=Math.min(W*.95/bw,H*.86/bh),headTop=H*.18;
@@ -45,6 +56,7 @@ async function make(src,mirror,no,name){
  /* 가운데: 사람 */
  var pc=document.createElement('canvas');pc.width=W;pc.height=H;var pg=pc.getContext('2d');pg.drawImage(img,ox,oy,img.width*s,img.height*s);
  pg.globalCompositeOperation='destination-in';pg.drawImage(m.c,ox,oy,img.width*s,img.height*s);
+ try{var wm=localStorage.getItem('jwcov-wc');if(wm=='v'||wm=='d')wcFx(pc,W,H,wm,W*.5)}catch(e){try{console.warn('wc',e)}catch(_){}}
  g.save();g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=36;g.shadowOffsetY=6;g.drawImage(pc,0,0);g.restore();
  grade(g,W,H);var vg=g.createRadialGradient(W/2,H*.45,H*.3,W/2,H*.5,H*.8);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.35)');g.fillStyle=vg;g.fillRect(0,0,W,H);
  /* 앞: 글자 */

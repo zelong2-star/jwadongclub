@@ -62,7 +62,7 @@ h2{margin:0;font-size:20px;font-weight:800;line-height:1.35}
 .seg button{flex:1;min-height:44px;border:0;border-radius:11px;background:transparent;font-size:16px;font-weight:600;color:var(--sub)}
 .seg.two button{flex:1 1 45%}
 .seg button[aria-pressed="true"]{background:#fff;color:var(--ink);font-weight:800;box-shadow:0 1px 3px rgba(0,0,0,.08)}
-#cpv{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px}#cpv .bx{background:#fff;border-radius:20px;padding:14px;width:min(440px,100%);max-height:100%;overflow:auto;text-align:center}#cpv img{width:100%;border-radius:10px;border:1px solid #e5e8eb;display:block;-webkit-touch-callout:default;user-select:auto}#cpv .cap{margin:8px 0}#cpv .r{display:flex;gap:8px;margin-top:10px}#cpv .r .btn{flex:1}#cpv .xr{display:flex;justify-content:flex-end;margin:-2px 0 8px}#cpv .xb{width:36px;height:36px;border:0;border-radius:50%;background:#f1ede0;display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+#cpv{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:16px}#cpv .bx{background:#fff;border-radius:20px;padding:14px;width:min(440px,100%);max-height:100%;overflow:auto;text-align:center}#cpv img{width:100%;border-radius:10px;border:1px solid #e5e8eb;display:block;-webkit-touch-callout:default;user-select:auto}#cpv .cap{margin:8px 0}#cpv .r{display:flex;gap:8px;margin-top:10px}#cpv .r .btn{flex:1}
 .mnav{display:flex;align-items:center;justify-content:space-between}
 .mnav .t{font-size:20px;font-weight:800}
 .mnav button{width:48px;height:48px;border:0;border-radius:14px;background:#fff;display:flex;align-items:center;justify-content:center}
@@ -582,7 +582,6 @@ try { window.__resolveApi(makeApi()); } catch (e) { window.__resolveApi(Promise.
       var old = $('cpv'); if (old) old.remove();
       var url = URL.createObjectURL(o.b), p = C.parseKey(k), fname = '좌동클럽_' + p[1] + '월_당번표.png';
       var w = el('div'); w.id = 'cpv'; var bx = el('div', 'bx'); w.appendChild(bx);
-      var xr = el('div', 'xr'), xbt = el('button', 'xb'); xbt.type = 'button'; xbt.setAttribute('aria-label', '닫기'); xbt.innerHTML = '<svg width="16" height="16" viewBox="0 0 16 16"><path d="M3 3l10 10M13 3L3 13" stroke="#444" stroke-width="2" stroke-linecap="round" fill="none"/></svg>'; xbt.addEventListener('click', function () { w.remove(); URL.revokeObjectURL(url); }); xr.appendChild(xbt); bx.appendChild(xr);
       var im = el('img'); im.src = url; im.alt = p[1] + '월 당번표 이미지'; bx.appendChild(im);
       bx.appendChild(el('div', 'cap', '저장이 안 되면 이미지를 길게 눌러 저장해 주세요.'));
       var r = el('div', 'r');

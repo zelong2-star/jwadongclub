@@ -584,6 +584,37 @@ function skinSrc(src,mirror){if(window.__noSkin)return Promise.resolve(null);if(
  SKC.set(src,p);return p}
 window.JWcover=function(src,mirror,no,name,o){o=o||{};var run=function(){PG(6,'준비 중');applyStyle(o.style||(function(){try{return localStorage.getItem('jwcov-style')}catch(e){}})()||'blue');EYEG=null;return skinSrc(src,mirror).then(function(s2){return make(s2||src,s2?false:mirror,no,name,o.hq==null?hqOn():o.hq)}).then(function(c){PG(90,'마무리 중');return eyeGeo().then(function(g){if(g)c.__eye=g;PG(100,'완성');return c})})};var r=q.then(run,run);q=r.catch(function(){});return r};
 window.JWcoverHQReady=function(src){var e=maskCache.get(src);return !!(e&&e.done)};
+/* 사진 없는 기념 카드(기념 입장권): 사진을 못 찍었거나 안 찍었을 때 글자만으로 만든 카드 (1080×1440) */
+window.JWcoverText=async function(no,name,o){o=o||{};try{await fonts()}catch(e){}
+ var W=1080,H=1440,K=2.25,c=document.createElement('canvas');c.width=W;c.height=H;var g=c.getContext('2d'),INK='#141414',d=o.date?new Date(o.date):new Date();
+ var ds=d.getFullYear()+'.'+('0'+(d.getMonth()+1)).slice(-2)+'.'+('0'+d.getDate()).slice(-2);
+ g.fillStyle='#FFD400';g.fillRect(0,0,W,H);
+ /* 티켓 찢는 선 */
+ g.fillStyle='#F5F0E5';[0,W].forEach(function(x){g.beginPath();g.arc(x,410*K,22*K,0,7);g.fill()});
+ g.strokeStyle=INK;g.lineWidth=3*K;g.lineCap='round';g.setLineDash([3*K,9*K]);g.beginPath();g.moveTo(26*K,410*K);g.lineTo(W-26*K,410*K);g.stroke();g.setLineDash([]);
+ function sp(t,x,y,ls,al){/* 글자 사이를 벌려 쓰기 */var w=0,i;for(i=0;i<t.length;i++)w+=g.measureText(t[i]).width+(i<t.length-1?ls:0);var sx=al=='c'?x-w/2:al=='r'?x-w:x;g.textAlign='left';for(i=0;i<t.length;i++){g.fillText(t[i],sx,y);sx+=g.measureText(t[i]).width+ls}return w}
+ function fit(txt,font,max){var f=font[1];g.font=font[0].replace('%',f);var w=g.measureText(txt).width;if(w>max)f=Math.floor(f*max/w);return f}
+ g.fillStyle=INK;g.textBaseline='alphabetic';
+ /* 맨 위 클럽 이름 */
+ g.font='600 '+Math.round(23*K)+'px JWBC, Impact, sans-serif';sp('JWADONG BADMINTON CLUB',W/2,Math.round(42*K),6.2*K,'c');
+ /* 제목 */
+ g.font='800 '+Math.round(64*K)+'px JWPL, Pretendard, sans-serif';sp('기념 입장권',W/2,Math.round(124*K),2*K,'c');
+ g.fillRect(30*K,158*K,(480-60)*K,3*K);
+ g.font='700 '+Math.round(18*K)+'px JWPL, Pretendard, sans-serif';g.textAlign='left';g.fillText('출석 번호',30*K,Math.round(193*K));
+ /* 큰 번호 + th */
+ var num=String(no),nf=190*K,th=62*K;g.font='italic 800 '+Math.round(nf)+'px JWBC, Impact, sans-serif';var nw=0,i;for(i=0;i<num.length;i++)nw+=g.measureText(num[i]).width-8*K;g.font='italic 800 '+Math.round(th)+'px JWBC, Impact, sans-serif';var tw=g.measureText('th').width+6*K;
+ var maxW=(480-52)*K,sc=1;if(nw+tw>maxW)sc=maxW/(nw+tw);nf*=sc;th*=sc;
+ g.font='italic 800 '+Math.round(nf)+'px JWBC, Impact, sans-serif';var x=26*K;for(i=0;i<num.length;i++){g.fillText(num[i],x,Math.round(196*K+nf*.8));x+=g.measureText(num[i]).width-8*K*sc}
+ g.font='italic 800 '+Math.round(th)+'px JWBC, Impact, sans-serif';g.fillText('th',x+6*K*sc-4*K,Math.round(196*K+nf*.8-nf*.56+th*.02));
+ g.font='800 '+Math.round(26*K)+'px JWPL, Pretendard, sans-serif';g.textAlign='right';g.fillText(num+'번째 출석회원',(480-30)*K,Math.round(384*K));
+ /* 아래 칸: 회원 · 날짜 */
+ g.font='700 '+Math.round(18*K)+'px JWPL, Pretendard, sans-serif';g.textAlign='left';g.fillText('회원',30*K,Math.round(459*K));g.textAlign='right';g.fillText('날짜',(480-30)*K,Math.round(459*K));
+ var nm=String(name||'').replace(/\s+/g,' ').trim(),nmax=(260)*K,fs=fit(nm,['800 %px JWPL, Pretendard, sans-serif',Math.round(58*K)],nmax);g.font='800 '+fs+'px JWPL, Pretendard, sans-serif';g.textAlign='left';g.fillText(nm,30*K,Math.round(466*K+58*K*.8));var nmw=g.measureText(nm).width;
+ g.font='700 '+Math.round(fs*.45)+'px JWPL, Pretendard, sans-serif';g.fillText(' 님',30*K+nmw,Math.round(466*K+58*K*.8));
+ g.font='italic 800 '+Math.round(26*K)+'px JWBC, Impact, sans-serif';g.textAlign='right';g.fillText(ds,(480-30)*K,Math.round(500*K));
+ /* 바코드 (번호·이름마다 달라요) */
+ var seed=0,key=num+nm;for(i=0;i<key.length;i++)seed=(seed*31+key.charCodeAt(i))>>>0;var bx=30*K,end=(480-30)*K;while(bx<end){seed=(seed*1664525+1013904223)>>>0;var bw=((seed>>>24)%3+1)*3.4,gp=((seed>>>20)%3+1)*3.2;if(bx+bw>end)break;g.fillRect(bx,560*K,bw,48*K);bx+=bw+gp}
+ return c};
 window.JWcoverStyles=['blue','mono','swiss','circle','sports'];
 window.JWcoverWarm=function(){/* 찍기 전에 모델·폰트·보정 파일을 미리 준비하고 한 번씩 돌려 둠 (찍는 도중 끊기지 않게). 끝나면 resolve */
  if(window.__warmP)return window.__warmP;

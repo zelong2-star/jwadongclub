@@ -119,6 +119,19 @@ function covBg(g,W,H,st){
     g.strokeStyle=P.line;g.lineWidth=P.lw+2;g.beginPath();g.moveTo(0,-4);g.lineTo(0,h+34);g.moveTo(w,-4);g.lineTo(w,h+34);g.stroke();
     g.lineWidth=P.lw+8;g.beginPath();g.moveTo(-4,0);g.lineTo(w+4,0);g.stroke();
     if(P.acc){g.strokeStyle=P.acc;g.lineWidth=P.lw;g.beginPath();g.moveTo(4,0);g.lineTo(w-4,0);g.stroke()}};
+  var PAL2={4:{line:'#fff',acc:null,lw:5},5:{line:'#fff',acc:'#ffd400',lw:5},6:{line:'#fff',acc:'#ffd400',lw:5,solid:1}};
+  var mShuttle=function(P){g.strokeStyle=P.line;g.fillStyle=P.line;g.lineWidth=P.lw;
+    if(P.solid){g.beginPath();g.moveTo(-18,20);g.lineTo(-52,-62);g.quadraticCurveTo(0,-84,52,-62);g.lineTo(18,20);g.closePath();g.fill()}
+    else{g.beginPath();g.moveTo(-14,18);g.lineTo(-48,-60);g.moveTo(0,16);g.lineTo(0,-66);g.moveTo(14,18);g.lineTo(48,-60);g.stroke();g.beginPath();g.moveTo(-48,-60);g.quadraticCurveTo(0,-82,48,-60);g.stroke()}
+    g.beginPath();g.arc(0,34,19,0,7);if(P.acc){g.fillStyle=P.acc;g.fill()}else if(P.solid){g.fill()}g.stroke()};
+  var mRacket=function(P){g.strokeStyle=P.line;g.lineWidth=P.solid?11:P.lw;g.beginPath();g.ellipse(0,-70,44,58,0,0,7);g.stroke();
+    if(!P.solid){g.lineWidth=2.5;g.beginPath();g.moveTo(-14,-124);g.lineTo(-14,-16);g.moveTo(14,-124);g.lineTo(14,-16);g.moveTo(-40,-92);g.lineTo(40,-92);g.moveTo(-40,-48);g.lineTo(40,-48);g.stroke()}
+    g.lineWidth=P.lw+1;g.lineCap='round';g.beginPath();g.moveTo(0,-12);g.lineTo(0,70);g.stroke();
+    g.strokeStyle=P.acc||P.line;g.lineWidth=P.lw+7;g.beginPath();g.moveTo(0,70);g.lineTo(0,126);g.stroke()};
+  var mNet=function(P){var w=200,h=96;g.strokeStyle=P.line;g.lineWidth=2.5;
+    for(var x=w/6;x<w;x+=w/6){g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke()}for(var y=h/3;y<h;y+=h/3){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}
+    g.lineWidth=P.lw+1;g.beginPath();g.moveTo(0,-6);g.lineTo(0,h+30);g.moveTo(w,-6);g.lineTo(w,h+30);g.stroke();
+    g.strokeStyle=P.acc||P.line;g.lineWidth=P.lw+5;g.beginPath();g.moveTo(-3,0);g.lineTo(w+3,0);g.stroke()};
   var dItem=function(fn,x,y,sc,rot,P){var rr=function(){return (Math.random()-.5)*2};
     for(var pass=0;pass<(P.dbl?2:1);pass++){g.save();g.translate(x+(pass?rr()*2.5:0),y+(pass?rr()*2.5:0));g.rotate((rot+(pass?rr()*.8:0))*Math.PI/180);g.scale(sc,sc);if(P.sh){g.shadowColor='rgba(8,20,64,.6)';g.shadowOffsetX=8;g.shadowOffsetY=9;g.shadowBlur=0}g.globalAlpha=pass?.7:1;fn(P);g.restore()}};
   var crown=function(x,y,sc){T0(x,y,0,function(){g.scale(sc,sc);g.lineWidth=6;g.beginPath();g.moveTo(-34,22);g.lineTo(-40,-18);g.lineTo(-16,2);g.lineTo(0,-28);g.lineTo(16,2);g.lineTo(40,-18);g.lineTo(34,22);g.closePath();g.stroke()})};
@@ -130,11 +143,11 @@ function covBg(g,W,H,st){
   arc(W*.5,H*.45,W*.52,3.55,4.85,6);arc(W*.5,H*.45,W*.58,3.75,4.7,3);arc(W*.5,H*.45,W*.52,-.45,.75,6);arc(W*.5,H*.45,W*.58,-.25,.55,3);
   for(var i=0;i<7;i++){var yy=H*(.38+i*.034);line(W*.07,yy,W*.07+110+Math.random()*30,yy+(Math.random()-.5)*10,4)}
   for(var i2=0;i2<6;i2++){var y2=H*(.5+i2*.034);line(W*.93,y2,W*.93-110-Math.random()*30,y2+(Math.random()-.5)*10,4)}
-  if(window.__dd){var PP=PAL[window.__dd];dItem(drawShuttle,205,640,1.3,-30,PP);dItem(drawRacket,925,610,1.35,22,PP);dItem(drawNet,60,860,.95,-3,PP)}
+  if(window.__dd){var mm=window.__dd>=4;var PP=mm?PAL2[window.__dd]:PAL[window.__dd];dItem(mm?mShuttle:drawShuttle,205,660,mm?1.25:1.3,-30,PP);dItem(mm?mRacket:drawRacket,915,700,mm?1.3:1.35,22,PP);dItem(mm?mNet:drawNet,60,880,mm?1:.95,-3,PP)}
   bolt(850,560,1.2,12);
   [[.14,.2],[.9,.18],[.1,.1]].forEach(function(q){sparkle(W*q[0],H*q[1],q[0]<.2?18:24)});
-  word('스매시!',150,800,84,-9);word('파이팅!',925,450,76,7);word('GO!',990,1010,64,-6);word('클리어~',155,470,62,-5);
-  heart(985,930,17);heart(990,860,17);heart(1010,1075,14);
+  word('스매시!',150,800,84,-9);word('파이팅!',925,450,76,7);word('클리어~',155,470,62,-5);
+  heart(990,860,17);heart(1010,1075,14);
   drop(215,545,9);drop(240,590,7);drop(840,330,9);drop(860,372,7);
   sparkle(60,720,24);sparkle(1000,300,26);sparkle(80,1110,20);sparkle(960,1180,20);sparkle(210,1050,16);sparkle(870,820,16);
   crown(930,90,1.0);

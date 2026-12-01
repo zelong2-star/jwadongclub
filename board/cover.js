@@ -8,7 +8,7 @@ var fontsDP=null;
 function ldf(defs){return Promise.all(defs.map(function(d){var f=new FontFace(d[3]||'JWBC','url('+BASE+d[2]+')',{style:d[0],weight:d[1]});return f.load().then(function(x){document.fonts.add(x)})}))}
 /* 파랑(D) 스타일 글꼴(도현·동해독도)은 스타일이 정해진 뒤에 따로 받음 (미리 받아 둔 기본 글꼴 캐시와 분리) */
 function fonts(){var base=fontsP||(fontsP=ldf([['normal','600','fonts/bc600.woff2'],['italic','600','fonts/bc600i.woff2'],['italic','800','fonts/bc800i.woff2']]).then(function(){return Promise.all(['800 40px Pretendard','700 40px Pretendard','600 40px Pretendard'].map(function(f){return document.fonts.load(f,'출석회원번째홍길동')}))}));
- if(window.__covStyle!='D')return base;if(!fontsDP)fontsDP=ldf([['normal','400','fonts/dh.woff2','JWDH'],['normal','400','fonts/dd.woff2','JWDD']]).catch(function(e){fontsDP=null;throw e});return Promise.all([base,fontsDP])}
+ if(window.__covStyle!='D'&&window.__covStyle!='F')return base;if(!fontsDP)fontsDP=ldf([['normal','400','fonts/dh.woff2','JWDH'],['normal','400','fonts/dd.woff2','JWDD']]).catch(function(e){fontsDP=null;throw e});return Promise.all([base,fontsDP])}
 var ssP=null;
 function getSeg(){if(ssP)return ssP;ssP=(async function(){if(typeof SelfieSegmentation==='undefined')await loadScript(BASE+'face/seg/selfie_segmentation.js');
  var ss=new SelfieSegmentation({locateFile:function(f){return BASE+'face/seg/'+f}});ss.setOptions({modelSelection:0});await ss.initialize();return ss})();ssP.catch(function(){ssP=null});return ssP}
@@ -50,6 +50,10 @@ function cleanAlpha(c){var w=c.width,h=c.height,g=c.getContext('2d'),im=g.getIma
  for(i=0;i<w*h;i++){if(!out[i]&&!keep[i])d[i*4+3]=255}
  var bc=document.createElement('canvas');bc.width=w;bc.height=h;var bg2=bc.getContext('2d');bg2.filter='blur(9px)';bg2.drawImage(kc,0,0);var bdd=bg2.getImageData(0,0,w,h).data;
  for(i=0;i<w*h;i++){if(bdd[i*4+3]>245)d[i*4+3]=255}
+ /* 바깥 영역에서 충분히 먼 안쪽은 전부 불투명 (옷 무늬 때문에 군데군데 비치는 곳 제거) */
+ var oc=document.createElement('canvas');oc.width=w;oc.height=h;var og2=oc.getContext('2d'),od=og2.createImageData(w,h);for(i=0;i<w*h;i++)od.data[i*4+3]=out[i]?255:0;og2.putImageData(od,0,0);
+ var oc2=document.createElement('canvas');oc2.width=w;oc2.height=h;var og3=oc2.getContext('2d');og3.filter='blur(12px)';og3.drawImage(oc,0,0);var odd=og3.getImageData(0,0,w,h).data;
+ for(i=0;i<w*h;i++){if(keep[i]&&odd[i*4+3]<8)d[i*4+3]=255}
  for(i=0;i<w*h;i++){var al=d[i*4+3];if(al&&al<=128&&!keep[i]){var t=(al/255-.38)/.36;t=t<0?0:t>1?1:t;d[i*4+3]=Math.round(t*t*(3-2*t)*255)}/* 약한 반투명(벽·배경이 비치는 곳)은 거의 지우고 */
   if(!zd[i*4+3])d[i*4+3]=0;if(keep[i]){n++;x=i%w;y=(i/w)|0;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
  if(n<w*h*.04)throw new Error('person too small');
@@ -321,6 +325,62 @@ function monoFx(pc,W,H){var g=pc.getContext('2d'),im=g.getImageData(0,0,W,H),d=i
 function gradeM(g,W,H){var im=g.getImageData(0,0,W,H),d=im.data;
  for(var i=0;i<d.length;i+=4){var n=(Math.random()+Math.random()-1)*.022*255;var v=d[i]+n;v=v<0?0:v>255?255:v;d[i]=d[i+1]=d[i+2]=v}g.putImageData(im,0,0)}
 
+/* 프레임 시안 3종: polaroid(즉석사진) / card(선수카드) / circle(원형 배지) */
+async function makeF(src,mirror,no,name,SRC,HQ){
+ await fonts();var img=grab(src,mirror),imgF=grab(src,mirror,3200),m=await getMask(img,SRC,HQ),kind=window.__frame||'polaroid';
+ var W=1080,H=1440,c=document.createElement('canvas');c.width=W;c.height=H;var g=c.getContext('2d'),bb=m.bb,bw=bb[2]-bb[0],bh=bb[3]-bb[1],cx=(bb[0]+bb[2])/2;
+ var d=new Date(),ds=d.getFullYear()+'.'+('0'+(d.getMonth()+1)).slice(-2)+'.'+('0'+d.getDate()).slice(-2),ns=String(no),nm=String(name||'').toUpperCase();
+ var PF=function(w,sz){return w+' '+sz+'px Pretendard, "Noto Sans KR", sans-serif'},BC=function(sz){return 'italic 800 '+sz+'px JWBC, Impact, sans-serif'},HW=function(sz){return '400 '+sz+'px JWDD, Pretendard, sans-serif'};
+ var Y='#FFD400',NV='#14295F';
+ function person(tw,th,pcx,ptop){var s=Math.min(tw/bw,th/bh),ox=pcx-cx*s,oy=ptop-bb[1]*s,pc=document.createElement('canvas');pc.width=W;pc.height=H;var pg=pc.getContext('2d');pg.imageSmoothingQuality='high';pg.drawImage(resizeHQ(imgF,img.width*s,img.height*s),ox,oy);pg.globalCompositeOperation='destination-in';pg.drawImage(m.c,ox,oy,img.width*s,img.height*s);return {pc:pc,s:s,ox:ox,oy:oy}}
+ function fit(txt,font,maxW,sz){g.font=font(sz);while(g.measureText(txt).width>maxW&&sz>24){sz-=2;g.font=font(sz)}return sz}
+ function rr(x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
+ if(kind=='polaroid'){
+  g.fillStyle=Y;g.fillRect(0,0,W,H);
+  g.fillStyle=NV;g.font=PF(800,64);g.textAlign='left';g.letterSpacing='-2px';g.fillText('JWADONG',60,120);g.letterSpacing='4px';g.font=PF(600,22);g.fillText('BADMINTON CLUB · SPECIAL MEMBER ISSUE',62,160);g.letterSpacing='0px';
+  g.save();g.translate(W/2,H*.53);g.rotate(-.05);
+  g.shadowColor='rgba(0,0,0,.28)';g.shadowBlur=40;g.shadowOffsetY=18;g.fillStyle='#fff';g.fillRect(-380,-560,760,1040);g.shadowColor='transparent';
+  /* 사진 칸: 원본 사진(배경 포함)을 얼굴 중심으로 잘라 넣음 */
+  var side=Math.min(bw*1.45,img.width,img.height*.95),sx=Math.max(0,Math.min(img.width-side,cx-side/2)),sy=Math.max(0,Math.min(img.height-side,bb[1]-side*.12)),k=imgF.width/img.width;
+  g.save();g.beginPath();g.rect(-340,-520,680,680);g.clip();g.imageSmoothingQuality='high';g.drawImage(resizeHQ(imgF,imgF.width*(680/(side*k)),imgF.height*(680/(side*k))),-sx*k*(680/(side*k))-340,-sy*k*(680/(side*k))-520);g.restore();
+  g.fillStyle=NV;g.textAlign='center';g.font=HW(54);g.fillText(ns+'번째 출석회원',0,250);var f=fit(nm,function(z){return HW(z)},640,120);g.font=HW(f);g.fillText(nm,0,375);g.font=PF(600,24);g.letterSpacing='3px';g.fillStyle='#777';g.fillText(ds,0,430);g.letterSpacing='0px';
+  /* 테이프 */
+  g.fillStyle='rgba(255,240,150,.78)';g.save();g.translate(-250,-570);g.rotate(-.35);g.fillRect(-70,-20,140,40);g.restore();g.save();g.translate(250,-570);g.rotate(.3);g.fillRect(-70,-20,140,40);g.restore();
+  g.restore();
+  /* 스티커 */
+  g.save();g.translate(880,300);g.rotate(.12);g.fillStyle=NV;g.beginPath();g.arc(0,0,150,0,7);g.fill();g.fillStyle='#fff';g.textAlign='center';var nf=fit(ns,function(z){return BC(z)},200,150);g.font=BC(nf);g.fillText(ns,-6,nf*.28);g.font=PF(800,34);g.fillText('TH',0,nf*.28+48);g.restore();
+ }
+ else if(kind=='card'){
+  var bgd=g.createLinearGradient(0,0,W,H);bgd.addColorStop(0,'#0E1B3D');bgd.addColorStop(1,'#050A1A');g.fillStyle=bgd;g.fillRect(0,0,W,H);
+  var X=110,Y0=90,CW=860,CH=1260;
+  g.save();g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=50;g.shadowOffsetY=20;rr(X,Y0,CW,CH,46);g.fillStyle='#E9B730';g.fill();g.restore();
+  rr(X+14,Y0+14,CW-28,CH-28,36);g.fillStyle='#FFE27A';g.fill();rr(X+30,Y0+30,CW-60,CH-60,28);var cg=g.createLinearGradient(0,Y0,0,Y0+CH);cg.addColorStop(0,'#FFD400');cg.addColorStop(.62,'#FFB000');cg.addColorStop(1,'#F28A00');g.fillStyle=cg;g.fill();
+  g.save();rr(X+30,Y0+30,CW-60,CH-60,28);g.clip();
+  g.fillStyle='rgba(255,255,255,.18)';for(var i=-3;i<12;i++){g.beginPath();g.moveTo(X+i*110,Y0+CH);g.lineTo(X+i*110+90,Y0+CH);g.lineTo(X+i*110+90+500,Y0);g.lineTo(X+i*110+500,Y0);g.fill()}
+  var P=person(CW-120,CH*.66,W/2,Y0+250);vFx(P.pc,W,H);detailFx(P.pc,W,H,null);g.drawImage(P.pc,0,0);
+  /* 하단 네임 플레이트 */
+  g.fillStyle='#0E1B3D';g.fillRect(X+30,Y0+CH-300,CW-60,270);g.fillStyle='#FFD400';g.fillRect(X+30,Y0+CH-300,CW-60,8);
+  g.fillStyle='#fff';g.textAlign='left';var f2=fit(nm,function(z){return PF(800,z)},CW-200,110);g.font=PF(800,f2);g.fillText(nm,X+70,Y0+CH-170);
+  g.fillStyle='#FFD400';g.font=PF(700,34);g.fillText(ns+'번째 출석회원',X+70,Y0+CH-105);g.fillStyle='#9FB0D8';g.font=PF(600,24);g.letterSpacing='3px';g.fillText('JWADONG BADMINTON CLUB · '+ds,X+70,Y0+CH-62);g.letterSpacing='0px';
+  g.restore();
+  /* 등번호 배지 */
+  g.fillStyle='#0E1B3D';g.beginPath();g.arc(X+150,Y0+160,100,0,7);g.fill();g.lineWidth=8;g.strokeStyle='#FFD400';g.stroke();g.fillStyle='#fff';g.textAlign='center';var nf2=fit(ns,function(z){return BC(z)},130,100);g.font=BC(nf2);g.fillText(ns,X+150,Y0+160+nf2*.3);
+  g.fillStyle='#0E1B3D';g.font=PF(800,40);g.textAlign='right';g.letterSpacing='-1px';g.fillText('JWADONG',X+CW-70,Y0+130);g.letterSpacing='0px';
+ }
+ else{
+  g.fillStyle='#F4F2ED';g.fillRect(0,0,W,H);
+  g.fillStyle=NV;g.textAlign='center';g.font=PF(800,150);g.letterSpacing='-6px';var f3=fit('JWADONG',function(z){return PF(800,z)},W-100,150);g.font=PF(800,f3);g.fillText('JWADONG',W/2,190);g.letterSpacing='0px';
+  var CX=W/2,CY=690,R=350;
+  g.fillStyle=NV;g.beginPath();g.arc(CX,CY,R+26,0,7);g.fill();g.fillStyle=Y;g.beginPath();g.arc(CX,CY,R,0,7);g.fill();
+  g.save();g.beginPath();g.arc(CX,CY,R,0,7);g.clip();g.fillStyle='rgba(255,255,255,.35)';for(var i=0;i<14;i++){g.beginPath();g.moveTo(CX,CY);g.arc(CX,CY,R+50,i*.4488,i*.4488+.2244);g.fill()}g.restore();
+  var P2=person(R*1.95,R*2.5,CX,CY-R-60);vFx(P2.pc,W,H);detailFx(P2.pc,W,H,null);
+  g.save();g.beginPath();g.arc(CX,CY,R+26,0,7);g.rect(0,0,W,CY);g.clip();g.drawImage(P2.pc,0,0);g.restore();
+  g.fillStyle=NV;g.textAlign='center';g.font=PF(700,30);g.letterSpacing='8px';g.fillText('SPECIAL MEMBER ISSUE',W/2,1150);g.letterSpacing='0px';
+  var f4=fit(ns,function(z){return BC(z)},420,250);g.textAlign='right';g.font=BC(f4);g.fillText(ns,W/2+50,1380);
+  g.textAlign='left';g.font=PF(700,46);g.fillText('번째',W/2+80,1290);var f5=fit(nm,function(z){return PF(800,z)},400,64);g.font=PF(800,f5);g.fillText(nm,W/2+80,1350);g.fillStyle='#777';g.font=PF(600,24);g.fillText(ds,W/2+80,1390)
+ }
+ stg('5최종',c);return c}
+
 /* SWISS EDITION: 스위스 타이포 · 오프화이트 · 블랙/레드 */
 /* 디테일 강화: 얼굴 미세질감(언샤프) + 국소 대비. 눈·눈썹·입술·머리카락(피부색이 아닌 곳)은 더 또렷하게, 피부는 자연스럽게 */
 function detailFx(pc,W,H,P){var g=pc.getContext('2d'),im=g.getImageData(0,0,W,H),d=im.data,N=W*H,i;
@@ -395,6 +455,7 @@ async function makeS(src,mirror,no,name,SRC,HQ){
 
 async function make(src,mirror,no,name,hq){
  if(window.__covStyle=='S')return makeS(src,mirror,no,name,src,hq);
+ if(window.__covStyle=='F')return makeF(src,mirror,no,name,src,hq);
  IV=(window.__covStyle=='M')?'#F4F4F4':'#F5F0E5';await fonts();var SRC=src,HQ=hq,img=grab(src,mirror),imgF=grab(src,mirror,3200),m=await getMask(img,SRC,HQ);stg('1원본',src);stg('2누끼입력(저해상도)',img);
  var W=1080,H=1440,c=document.createElement('canvas');c.width=W;c.height=H;var g=c.getContext('2d'),bb=m.bb,bw=bb[2]-bb[0],bh=bb[3]-bb[1],cx=(bb[0]+bb[2])/2,s=Math.min(W*.95/bw,H*.86/bh),headTop=H*.18;
  var ox=W*.5-cx*s,oy=headTop-bb[1]*s;if(oy+img.height*s<H)oy=H-img.height*s;
@@ -436,8 +497,8 @@ async function make(src,mirror,no,name,hq){
  g.fillStyle=IV;if((window.__covStyle=='D')){g.save();g.translate(NX,H-52);g.rotate(-.05);g.font='64px JWDD, Pretendard, sans-serif';g.textAlign=NA;g.fillText('오늘의 주인공!',0,0);g.restore()}else{g.font=BC(54,1,600);g.textAlign=NA;g.fillText("Today's Star",NX,H-62)}
  stg('5최종',c);return c}
 /* 카드 스타일: blue(파랑 만화) / mono(흑백) / swiss(스위스) */
-var STY={blue:{__covStyle:'D',__fin:1,__rt:1,__cg:1,__tpn:.9},mono:{__covStyle:'M'},swiss:{__covStyle:'S'},yellow:{__covStyle:'S',__pal:{bg:'#FFD400',ink:'#14295F',acc:'#14295F',num:'#FFFDF5'}}};
-function applyStyle(n){['__covStyle','__fin','__rt','__cg','__tpn','__tpv','__dd','__pal'].forEach(function(k){window[k]=undefined});var d=STY[n]||STY.blue;for(var k in d)window[k]=d[k]}
+var STY={blue:{__covStyle:'D',__fin:1,__rt:1,__cg:1,__tpn:.9},mono:{__covStyle:'M'},swiss:{__covStyle:'S'},polaroid:{__covStyle:'F',__frame:'polaroid'},card:{__covStyle:'F',__frame:'card'},circle:{__covStyle:'F',__frame:'circle'},yellow:{__covStyle:'S',__pal:{bg:'#FFD400',ink:'#14295F',acc:'#14295F',num:'#FFFDF5'}}};
+function applyStyle(n){['__covStyle','__fin','__rt','__cg','__tpn','__tpv','__dd','__pal','__frame'].forEach(function(k){window[k]=undefined});var d=STY[n]||STY.blue;for(var k in d)window[k]=d[k]}
 var q=Promise.resolve();
 /* 만드는 중에 스타일 전역값이 섞이지 않게 한 번에 하나씩 */
 window.JWcover=function(src,mirror,no,name,o){o=o||{};var run=function(){applyStyle(o.style||(function(){try{return localStorage.getItem('jwcov-style')}catch(e){}})()||'blue');return make(src,mirror,no,name,o.hq==null?hqOn():o.hq)};var r=q.then(run,run);q=r.catch(function(){});return r};

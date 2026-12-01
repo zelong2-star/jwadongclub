@@ -532,7 +532,32 @@ var STY={blue:{__covStyle:'D',__fin:1,__rt:1,__cg:1,__tpn:.9},mono:{__covStyle:'
 function applyStyle(n){['__covStyle','__fin','__rt','__cg','__tpn','__tpv','__dd','__pal','__frame'].forEach(function(k){window[k]=undefined});var d=STY[n]||STY.blue;for(var k in d)window[k]=d[k]}
 var q=Promise.resolve();
 /* 만드는 중에 스타일 전역값이 섞이지 않게 한 번에 하나씩 */
-window.JWcover=function(src,mirror,no,name,o){o=o||{};var run=function(){applyStyle(o.style||(function(){try{return localStorage.getItem('jwcov-style')}catch(e){}})()||'blue');return make(src,mirror,no,name,o.hq==null?hqOn():o.hq)};var r=q.then(run,run);q=r.catch(function(){});return r};
+
+/* 얼굴 가리기: 눈 랜드마크 기준으로 막대/선글라스/모자이크를 원본 위에 먼저 얹는다 (이후 누끼·보정은 그대로) */
+async function coverEyes(src,kind){
+ var w0=src.naturalWidth||src.width,h0=src.naturalHeight||src.height,k=Math.min(1,3200/Math.max(w0,h0)),W=Math.round(w0*k),H=Math.round(h0*k);
+ var c=document.createElement('canvas');c.width=W;c.height=H;var g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(src,0,0,W,H);
+ var L=await faceLM(c);if(!L||L.length<48)return c;
+ function avg(a,b){var x=0,y=0,n=b-a+1;for(var i=a;i<=b;i++){x+=L[i].x;y+=L[i].y}return{x:x/n,y:y/n}}
+ var re=avg(36,41),le=avg(42,47),ew=Math.hypot(L[39].x-L[36].x,L[39].y-L[36].y),ew2=Math.hypot(L[45].x-L[42].x,L[45].y-L[42].y),
+  ang=Math.atan2(le.y-re.y,le.x-re.x),d=Math.hypot(le.x-re.x,le.y-re.y),mx=(re.x+le.x)/2,my=(re.y+le.y)/2,E=(ew+ew2)/2;
+ g.save();g.translate(mx,my);g.rotate(ang);
+ if(kind=='bar'){var bw=d+E*2.1,bh=E*1.5;g.fillStyle='#0a0a0a';g.beginPath();g.rect(-bw/2,-bh/2,bw,bh);g.fill()}
+ else if(kind=='sun'){
+  var lw=E*1.75,lh=E*1.25,cx=d/2;g.fillStyle='#0a0a0a';
+  function lens(x){g.beginPath();g.moveTo(x-lw/2,-lh*.42);g.quadraticCurveTo(x,-lh*.58,x+lw/2,-lh*.42);g.lineTo(x+lw/2*.92,lh*.12);g.quadraticCurveTo(x+lw*.3,lh*.62,x,lh*.6);g.quadraticCurveTo(x-lw*.3,lh*.62,x-lw/2*.92,lh*.12);g.closePath();g.fill()}
+  g.lineWidth=E*.14;g.strokeStyle='#0a0a0a';g.beginPath();g.moveTo(-cx+lw*.4,-lh*.3);g.quadraticCurveTo(0,-lh*.55,cx-lw*.4,-lh*.3);g.stroke();
+  g.beginPath();g.moveTo(-cx-lw/2,-lh*.3);g.lineTo(-cx-lw/2-E*1.1,-lh*.2);g.moveTo(cx+lw/2,-lh*.3);g.lineTo(cx+lw/2+E*1.1,-lh*.2);g.stroke();
+  lens(-cx);lens(cx);
+  g.fillStyle='rgba(255,255,255,.28)';[-cx,cx].forEach(function(x){g.beginPath();g.moveTo(x-lw*.34,-lh*.3);g.lineTo(x-lw*.08,-lh*.3);g.lineTo(x-lw*.3,lh*.18);g.lineTo(x-lw*.42,lh*.18);g.closePath();g.fill()})}
+ g.restore();
+ if(kind=='mosaic'){var bw2=d+E*2.1,bh2=E*1.9,cell=Math.max(8,Math.round(E*.55)),px=Math.round(bw2/cell)+2,py=Math.round(bh2/cell)+2,sw=px*cell,sh=py*cell;
+  var t=document.createElement('canvas');t.width=px;t.height=py;var tg=t.getContext('2d');tg.imageSmoothingEnabled=true;
+  g.save();g.translate(mx,my);g.rotate(ang);var m=g.getTransform();g.restore();
+  /* 회전 없이 정사각 격자로: 눈 중심 기준 축 정렬 영역 */
+  var x0=Math.round(mx-sw/2),y0=Math.round(my-sh/2);tg.drawImage(c,x0,y0,sw,sh,0,0,px,py);g.imageSmoothingEnabled=false;g.drawImage(t,0,0,px,py,x0,y0,sw,sh);g.imageSmoothingEnabled=true}
+ return c}
+window.JWcover=function(src,mirror,no,name,o){o=o||{};var run=function(){return Promise.resolve(o.cover?coverEyes(src,o.cover):src).then(function(S2){src=S2;return run2()})},run2=function(){applyStyle(o.style||(function(){try{return localStorage.getItem('jwcov-style')}catch(e){}})()||'blue');return make(src,mirror,no,name,o.hq==null?hqOn():o.hq)};var r=q.then(run,run);q=r.catch(function(){});return r};
 window.JWcoverHQReady=function(src){var e=maskCache.get(src);return !!(e&&e.done)};
 window.JWcoverStyles=['blue','mono','swiss','circle','sports'];
 window.JWcoverWarm=function(){fonts().catch(function(){});getSeg().catch(function(){});

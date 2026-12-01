@@ -70,12 +70,28 @@ function tornPaper(g,mk,ox,oy,iw,ih,W,H){
  og2.globalCompositeOperation='source-over';
  g.save();g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=22;g.shadowOffsetY=8;g.drawImage(out,0,0);g.restore();
 }
+function covBg(g,W,H,st){
+ var P={A:['#0b2a6f','#1c58d6'],B:['#b3120f','#ff4b1f'],C:['#0a0b0f','#1b1f2b']}[st],gr=g.createLinearGradient(0,0,W*.4,H);gr.addColorStop(0,P[1]);gr.addColorStop(1,P[0]);g.fillStyle=gr;g.fillRect(0,0,W,H);
+ g.save();
+ if(st=='A'){g.fillStyle='rgba(255,255,255,.10)';for(var y=0;y<H;y+=26)for(var x=((y/26)%2)*13;x<W;x+=26){var r=Math.max(0,5.5-y/H*4.2);g.beginPath();g.arc(x,y,r,0,7);g.fill()}
+  g.globalAlpha=.16;g.fillStyle='#fff';for(var i=0;i<5;i++){g.beginPath();g.moveTo(W*(.1+i*.2),0);g.lineTo(W*(.16+i*.2),0);g.lineTo(W*(.0+i*.2),H);g.lineTo(W*(-.06+i*.2),H);g.fill()}}
+ if(st=='B'){g.translate(W/2,H*.5);for(var k=0;k<28;k++){g.rotate(Math.PI*2/28);g.fillStyle=k%2?'rgba(255,214,0,.20)':'rgba(255,255,255,.05)';g.beginPath();g.moveTo(0,0);g.lineTo(H,-70);g.lineTo(H,70);g.fill()}g.setTransform(1,0,0,1,0,0);
+  g.fillStyle='rgba(0,0,0,.14)';for(var y2=0;y2<H;y2+=22)for(var x2=((y2/22)%2)*11;x2<W;x2+=22){g.beginPath();g.arc(x2,y2,2.2,0,7);g.fill()}}
+ if(st=='C'){g.fillStyle='#FFD400';g.globalAlpha=.95;g.beginPath();g.moveTo(W*.55,0);g.lineTo(W*.78,0);g.lineTo(W*.38,H);g.lineTo(W*.15,H);g.fill();
+  g.globalAlpha=.22;g.fillStyle='#fff';g.beginPath();g.moveTo(W*.8,0);g.lineTo(W*.84,0);g.lineTo(W*.44,H);g.lineTo(W*.40,H);g.fill();
+  g.globalAlpha=.07;g.strokeStyle='#fff';g.lineWidth=2;for(var j=0;j<H;j+=34){g.beginPath();g.moveTo(0,j);g.lineTo(W,j);g.stroke()}}
+ g.restore()}
+function covGrade(g,W,H,st){var t=document.createElement('canvas');t.width=W;t.height=H;var tg=t.getContext('2d');tg.drawImage(g.canvas,0,0);g.clearRect(0,0,W,H);
+ g.filter=st=='C'?'contrast(1.18) saturate(1.1) brightness(1.02)':'contrast(1.14) saturate(1.22) brightness(1.03)';g.drawImage(t,0,0);g.filter='none';
+ var d=g.getImageData(0,0,W,H),a=d.data;for(var i=0;i<a.length;i+=4){var n=(Math.random()-.5)*14;a[i]+=n;a[i+1]+=n;a[i+2]+=n}g.putImageData(d,0,0)}
+
 async function make(src,mirror,no,name){
  await fonts();var img=grab(src,mirror),m=cleanMask(await seg(img));
  var W=1080,H=1440,c=document.createElement('canvas');c.width=W;c.height=H;var g=c.getContext('2d'),bb=m.bb,bw=bb[2]-bb[0],bh=bb[3]-bb[1],cx=(bb[0]+bb[2])/2,s=Math.min(W*.95/bw,H*.86/bh),headTop=H*.18;
  var ox=W*.5-cx*s,oy=headTop-bb[1]*s;if(oy+img.height*s<H)oy=H-img.height*s;
  var bgS=Math.max(W/img.width,H/img.height)*1.35;g.save();g.filter='blur(28px) brightness(.88) saturate(.92)';g.drawImage(img,W/2-(cx*bgS),H*.1-bb[1]*bgS*.6,img.width*bgS,img.height*bgS);g.restore();
  g.fillStyle='rgba(18,16,14,.25)';g.fillRect(0,0,W,H);
+ if(window.__covStyle)covBg(g,W,H,window.__covStyle);
  /* 뒤: 제호 */
  var BC=function(sz,it,wt){return (it?'italic ':'')+wt+' '+sz+'px JWBC, Impact, sans-serif'};
  g.fillStyle=IV;g.textAlign='center';g.textBaseline='alphabetic';var fs=600;g.font=BC(fs,1,800);while(g.measureText('JWADONG').width>W-60&&fs>60){fs-=6;g.font=BC(fs,1,800)}
@@ -86,7 +102,7 @@ async function make(src,mirror,no,name){
  try{var wm=localStorage.getItem('jwcov-wc');if(wm=='v'||wm=='d')wcFx(pc,W,H,wm,W*.5)}catch(e){try{console.warn('wc',e)}catch(_){}}
  try{if(localStorage.getItem('jwcov-tp')=='1')tornPaper(g,m.c,ox,oy,img.width*s,img.height*s,W,H)}catch(e){try{console.warn('tp',e)}catch(_){}}
  g.save();g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=36;g.shadowOffsetY=6;g.drawImage(pc,0,0);g.restore();
- grade(g,W,H);var vg=g.createRadialGradient(W/2,H*.45,H*.3,W/2,H*.5,H*.8);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.35)');g.fillStyle=vg;g.fillRect(0,0,W,H);
+ if(window.__covStyle)covGrade(g,W,H,window.__covStyle);else grade(g,W,H);var vg=g.createRadialGradient(W/2,H*.45,H*.3,W/2,H*.5,H*.8);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.35)');g.fillStyle=vg;g.fillRect(0,0,W,H);
  /* 앞: 글자 */
  var d=new Date();g.fillStyle=IV;g.font=BC(28,0,600);sp(g,'BADMINTON CLUB · '+MON[d.getMonth()]+' '+d.getFullYear(),W/2+6,62,12,'center');
  g.strokeStyle=IV;g.lineWidth=2;g.beginPath();g.moveTo(60,50);g.lineTo(140,50);g.moveTo(W-140,50);g.lineTo(W-60,50);g.stroke();

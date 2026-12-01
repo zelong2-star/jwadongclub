@@ -66,8 +66,8 @@ async function make(src,mirror,no,name){
  for(var y=y0;y<y1;y+=8){for(var x=0;x<m.c.width;x+=8){var px=ox+x*s;if(md[(y*m.c.width+x)*4+3]>128){if(px<W*.34)L++;else if(px>W*.66)R++}}}
  var left=L<=R,X=left?56:W-56,AL=left?'left':'right',y100=H*.7,NX=left?W-56:56,NA=left?'right':'left',ns=String(no);
  /* 큰 숫자 (이름 뒤): 자릿수가 달라도 폭은 같게 */
- g.save();g.fillStyle=YE;var nf=470;g.font=BC(nf,1,800);var w3=(function(){g.font=BC(470,1,800);return g.measureText('100').width})();g.font=BC(470,1,800);nf=Math.round(470*w3/g.measureText(ns).width);if(nf>470)nf=470;
- g.font=BC(nf,1,800);g.textAlign=NA;g.fillText(ns,NX-(NA=='right'?58:-58),H-80);g.font=BC(Math.round(nf*.22),1,800);g.fillText('th',NX,H-80-nf*.62);g.restore();
+ g.save();g.fillStyle=YE;var nf=400;g.font=BC(nf,1,800);var w3=(function(){g.font=BC(400,1,800);return g.measureText('100').width})();g.font=BC(400,1,800);nf=Math.round(400*w3/g.measureText(ns).width);if(nf>400)nf=400;
+ g.font=BC(nf,1,800);g.textAlign=NA;g.fillText(ns,NX-(NA=='right'?58:-58),H-80);g.font=BC(Math.round(nf*.22),1,800);var nw=(g.font=BC(nf,1,800),g.measureText(ns).width);g.font=BC(Math.round(nf*.22),1,800);if(NA=='left'){g.textAlign='left';g.fillText('th',NX+58+nw+8,H-80-nf*.62)}else g.fillText('th',NX,H-80-nf*.62);g.restore();
  /* 왼쪽(또는 사람 없는 쪽) 문구 */
  g.fillStyle=IV;g.textAlign=AL;g.save();g.shadowColor='rgba(0,0,0,.55)';g.shadowBlur=14;g.font='800 64px Pretendard, sans-serif';g.fillText(ns+'번째',X,y100+86);g.fillStyle=IV;g.font='800 76px Pretendard, sans-serif';g.fillText('출석회원',X,y100+170);g.restore();
  g.fillStyle=YE;g.fillRect(left?X:X-90,y100+198,90,6);

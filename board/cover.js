@@ -62,12 +62,13 @@ function cleanAlpha(c){var w=c.width,h=c.height,g=c.getContext('2d'),im=g.getIma
 var faceP=null;
 function getFaceApi(){if(faceP)return faceP;faceP=(async function(){if(typeof faceapi==='undefined')await loadScript(BASE+'face/face-api.js');
  if(!faceapi.nets.tinyFaceDetector.isLoaded)await faceapi.nets.tinyFaceDetector.loadFromUri(BASE+'face/');if(!faceapi.nets.faceLandmark68TinyNet.isLoaded)await faceapi.nets.faceLandmark68TinyNet.loadFromUri(BASE+'face/');return faceapi})();faceP.catch(function(){faceP=null});return faceP}
+function PG(p,t){try{window.__covProg&&window.__covProg(p,t)}catch(_){}}
 var FLM=new WeakMap();async function faceLM(cv){if(cv&&FLM.has(cv))return FLM.get(cv);var R=await faceLM0(cv);try{if(cv&&R)FLM.set(cv,R)}catch(_){}return R}
-async function faceLM0(cv){try{var fa=await getFaceApi(),r=await fa.detectSingleFace(cv,new fa.TinyFaceDetectorOptions({inputSize:512,scoreThreshold:.4})).withFaceLandmarks(true);return r?r.landmarks.positions:null}catch(e){try{console.warn('face lm',e)}catch(_){}return null}}
+async function faceLM0(cv){PG(66,'얼굴 다듬는 중');try{var fa=await getFaceApi(),r=await fa.detectSingleFace(cv,new fa.TinyFaceDetectorOptions({inputSize:512,scoreThreshold:.4})).withFaceLandmarks(true);return r?r.landmarks.positions:null}catch(e){try{console.warn('face lm',e)}catch(_){}return null}}
 
 async function facePts(img,s,ox,oy){var l=await faceLM(img);return l?l.map(function(p){return{x:p.x*s+ox,y:p.y*s+oy}}):null}
 var maskCache=new WeakMap();
-async function getMask(img,key,hq){if(hq){try{var e=maskCache.get(key);if(!e){e={p:segHQ(img).then(cleanAlpha),done:0};maskCache.set(key,e);e.p.then(function(){e.done=1},function(){maskCache.delete(key)})}return await e.p}catch(er){try{console.warn('hq 실패, 기본 누끼로',er)}catch(_){}}}return cleanMask(await seg(img))}
+async function getMask0(img,key,hq){if(hq){try{var e=maskCache.get(key);if(!e){e={p:segHQ(img).then(cleanAlpha),done:0};maskCache.set(key,e);e.p.then(function(){e.done=1},function(){maskCache.delete(key)})}return await e.p}catch(er){try{console.warn('hq 실패, 기본 누끼로',er)}catch(_){}}}return cleanMask(await seg(img))}
 
 function grade(g,W,H){var im=g.getImageData(0,0,W,H),d=im.data;for(var i=0;i<d.length;i+=4){var r=d[i]/255,gg=d[i+1]/255,b=d[i+2]/255,l=.3*r+.59*gg+.11*b;
  r=.5+(r-.5)*1.06+.035;gg=.5+(gg-.5)*1.06+.03;b=.5+(b-.5)*1.06+.02;r=l+(r-l)*.94;gg=l+(gg-l)*.94;b=l+(b-l)*.94;r=r*1.05+.012;b=b*.92;
@@ -510,6 +511,7 @@ async function makeS(src,mirror,no,name,SRC,HQ){
  g.fillStyle=window.__pal?window.__pal.num:RED;g.textAlign=left?'right':'left';g.fillText(ns,left?W-M+8:M-8,by+nsz*.04-10);g.letterSpacing='0px';
  stg('5최종',c);return c}
 
+async function getMask(a,b,c){PG(15,'인물 오려내는 중');var r=await getMask0(a,b,c);PG(55,'배경 꾸미는 중');return r}
 async function make(src,mirror,no,name,hq){
  if(window.__covStyle=='S')return makeS(src,mirror,no,name,src,hq);
  if(window.__covStyle=='F')return makeF(src,mirror,no,name,src,hq);
@@ -575,7 +577,7 @@ window.JWcoverOverlay=function(base,kind,o){o=o||{};var W=base.width,H=base.heig
  if(kind=='px'&&DWI){var gw=e.d*2.3,gh=gw*DWI.height/DWI.width;g.imageSmoothingEnabled=false;g.drawImage(DWI,-gw/2,-gh*.34,gw,gh)}
  else{var bw=e.d+e.E*2.6,bh=e.E*1.25;g.fillStyle=o.col=='w'?'#FFFFFF':'#000000';g.fillRect(-bw/2,-bh/2,bw,bh)}
  g.restore();return c};
-window.JWcover=function(src,mirror,no,name,o){o=o||{};var run=function(){applyStyle(o.style||(function(){try{return localStorage.getItem('jwcov-style')}catch(e){}})()||'blue');EYEG=null;return make(src,mirror,no,name,o.hq==null?hqOn():o.hq).then(function(c){return eyeGeo().then(function(g){if(g)c.__eye=g;return c})})};var r=q.then(run,run);q=r.catch(function(){});return r};
+window.JWcover=function(src,mirror,no,name,o){o=o||{};var run=function(){PG(6,'준비 중');applyStyle(o.style||(function(){try{return localStorage.getItem('jwcov-style')}catch(e){}})()||'blue');EYEG=null;return make(src,mirror,no,name,o.hq==null?hqOn():o.hq).then(function(c){PG(90,'마무리 중');return eyeGeo().then(function(g){if(g)c.__eye=g;PG(100,'완성');return c})})};var r=q.then(run,run);q=r.catch(function(){});return r};
 window.JWcoverHQReady=function(src){var e=maskCache.get(src);return !!(e&&e.done)};
 window.JWcoverStyles=['blue','mono','swiss','circle','sports'];
 window.JWcoverWarm=function(){window.JWcoverOverlayReady&&window.JWcoverOverlayReady();fonts().catch(function(){});getSeg().catch(function(){});

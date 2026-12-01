@@ -606,7 +606,13 @@ window.JWcoverText=async function(no,name,o){o=o||{};try{await fonts()}catch(e){
  var maxW=(480-52)*K,sc=1;if(nw+tw>maxW)sc=maxW/(nw+tw);nf*=sc;th*=sc;
  g.font='italic 800 '+Math.round(nf)+'px JWBC, Impact, sans-serif';var x=26*K;for(i=0;i<num.length;i++){g.fillText(num[i],x,Math.round(196*K+nf*.8));x+=g.measureText(num[i]).width-8*K*sc}
  g.font='italic 800 '+Math.round(th)+'px JWBC, Impact, sans-serif';g.fillText('th',x+6*K*sc-4*K,Math.round(196*K+nf*.8-nf*.56+th*.02));
- g.font='800 '+Math.round(26*K)+'px JWPL, Pretendard, sans-serif';g.textAlign='right';g.fillText(num+'번째 출석회원',(480-30)*K,Math.round(384*K));
+ g.font='800 '+Math.round(26*K)+'px JWPL, Pretendard, sans-serif';g.textAlign='right';g.fillText(num+'번째 출석회원',(480-30)*K,Math.round(384*K)); /* 교환 상품 원형 도장: 번호 오른쪽 빈 곳 */
+ if(o.prize){var reE=x+6*K*sc-4*K+(g.font='italic 800 '+Math.round(th)+'px JWBC, Impact, sans-serif',g.measureText('th').width),av=(W-50)-(reE+24),R=Math.min(150,av/2);if(R>=60){var s9=R/150,cx9=reE+24+R,cy9=620;g.save();g.translate(cx9,cy9);g.rotate(-.14);
+  g.beginPath();g.arc(0,0,R-2,0,7);g.fillStyle=INK;g.fill();g.beginPath();g.arc(0,0,R-16*s9,0,7);g.strokeStyle='#FFD400';g.lineWidth=5*s9;g.stroke();
+  var wd=String(o.prize).split(/\s+/).slice(0,3),n9=wd.length,fs9=(n9>2?46:56)*s9,mx=1.45*R,k9;for(k9=0;k9<wd.length;k9++){g.font='800 '+fs9+'px JWPL, Pretendard, sans-serif';var w9=g.measureText(wd[k9]).width;if(w9>mx)fs9=Math.floor(fs9*mx/w9)}
+  var lf=26*s9,lh=fs9*1.14,tot=lf*1.5+n9*lh,y0=-tot/2;g.textAlign='center';g.fillStyle='#FFD400';g.font='800 '+lf+'px JWPL, Pretendard, sans-serif';g.fillText('교환 상품',0,y0+lf);
+  g.fillStyle='#fff';g.font='800 '+fs9+'px JWPL, Pretendard, sans-serif';for(k9=0;k9<n9;k9++)g.fillText(wd[k9],0,y0+lf*1.5+fs9*.85+k9*lh);g.restore()}}
+
  /* 아래 칸: 회원 · 날짜 */
  g.font='700 '+Math.round(18*K)+'px JWPL, Pretendard, sans-serif';g.textAlign='left';g.fillText('회원',30*K,Math.round(459*K));g.textAlign='right';g.fillText('날짜',(480-30)*K,Math.round(459*K));
  var nm=String(name||'').replace(/\s+/g,' ').trim(),nmax=(260)*K,fs=fit(nm,['800 %px JWPL, Pretendard, sans-serif',Math.round(58*K)],nmax);g.font='800 '+fs+'px JWPL, Pretendard, sans-serif';g.textAlign='left';g.fillText(nm,30*K,Math.round(466*K+58*K*.8));var nmw=g.measureText(nm).width;
@@ -614,6 +620,8 @@ window.JWcoverText=async function(no,name,o){o=o||{};try{await fonts()}catch(e){
  g.font='italic 800 '+Math.round(26*K)+'px JWBC, Impact, sans-serif';g.textAlign='right';g.fillText(ds,(480-30)*K,Math.round(500*K));
  /* 바코드 (번호·이름마다 달라요) */
  var seed=0,key=num+nm;for(i=0;i<key.length;i++)seed=(seed*31+key.charCodeAt(i))>>>0;var bx=30*K,end=(480-30)*K;while(bx<end){seed=(seed*1664525+1013904223)>>>0;var bw=((seed>>>24)%3+1)*3.4,gp=((seed>>>20)%3+1)*3.2;if(bx+bw>end)break;g.fillRect(bx,560*K,bw,48*K);bx+=bw+gp}
+ if(o.test){g.save();g.translate(1003,132);g.scale(.8,.8);g.rotate(-.21);g.globalAlpha=.88;g.strokeStyle='#E42828';g.fillStyle='#E42828';g.lineWidth=5;g.setLineDash([14,8]);g.beginPath();g.arc(0,0,82,0,7);g.stroke();g.setLineDash([]);g.lineWidth=3;g.beginPath();g.arc(0,0,66,0,7);g.stroke();g.textAlign='center';
+  g.font='900 20px JWPL, sans-serif';g.fillText('★ ★ ★',0,-30);g.font='900 46px JWBC, Impact, sans-serif';g.fillText('TEST',0,18);g.font='800 19px JWPL, sans-serif';g.fillText('시범 운영 중',0,48);g.restore()}
  return c};
 window.JWcoverStyles=['blue','mono','swiss','circle','sports'];
 window.JWcoverWarm=function(){/* 찍기 전에 모델·폰트·보정 파일을 미리 준비하고 한 번씩 돌려 둠 (찍는 도중 끊기지 않게). 끝나면 resolve */

@@ -84,7 +84,6 @@ function resizeHQ(src,tw,th){tw=Math.round(tw);th=Math.round(th);var cur=src,cw=
 var STG=null;function stg(n,cv){if(!window.__covDbg)return;STG=STG||{};var c=document.createElement('canvas');c.width=cv.width||cv.naturalWidth;c.height=cv.height||cv.naturalHeight;c.getContext('2d').drawImage(cv,0,0);STG[n]=c;window.__covStages=STG}
 var MON=['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
 /* 수채화 반반 효과(테스트): 사람 사진 절반을 수채화로 */
-function wcFx(pc,W,H,mode,cx){var pg=pc.getContext('2d'),im=pg.getImageData(0,0,W,H),S=im.data,k=4,sm=document.createElement('canvas');sm.width=W/k|0;sm.height=H/k|0;sm.getContext('2d').drawImage(pc,0,0,sm.width,sm.height);
  var bc=document.createElement('canvas');bc.width=W;bc.height=H;var bg=bc.getContext('2d');bg.imageSmoothingQuality='high';bg.filter='blur(2px) saturate(1.12) brightness(1.1)';bg.drawImage(sm,0,0,W,H);var P=bg.getImageData(0,0,W,H).data;
  var nw=Math.ceil(W/36),nh=Math.ceil(H/36),nc=document.createElement('canvas');nc.width=nw;nc.height=nh;var ng=nc.getContext('2d'),ni=ng.createImageData(nw,nh),sd=7,j;for(j=0;j<ni.data.length;j+=4){sd=(sd*16807)%2147483647;ni.data[j]=ni.data[j+1]=ni.data[j+2]=sd%256;ni.data[j+3]=255}ng.putImageData(ni,0,0);
  var nb=document.createElement('canvas');nb.width=W;nb.height=H;var nq=nb.getContext('2d');nq.imageSmoothingQuality='high';nq.drawImage(nc,0,0,W,H);var N=nq.getImageData(0,0,W,H).data;
@@ -506,7 +505,6 @@ async function make(src,mirror,no,name,hq){
  var pc=document.createElement('canvas');pc.width=W;pc.height=H;var pg=pc.getContext('2d');pg.imageSmoothingQuality='high';pg.drawImage(resizeHQ(imgF,img.width*s,img.height*s),ox,oy);
  pg.globalCompositeOperation='destination-in';pg.drawImage(m.c,ox,oy,img.width*s,img.height*s);
  stg('3누끼직후',pc);if(window.__covStyle=='V'||window.__fin||window.__covStyle=='M')vFx(pc,W,H);if(window.__covStyle=='M')monoFx(pc,W,H);if(window.__covStyle=='V'||window.__fin||window.__covStyle=='M')detailFx(pc,W,H,await facePts(img,s,ox,oy));stg('4보정후',pc);
- try{var wm=localStorage.getItem('jwcov-wc');if(wm=='v'||wm=='d')wcFx(pc,W,H,wm,W*.5)}catch(e){try{console.warn('wc',e)}catch(_){}}
  try{if(window.__covStyle!='M'&&(window.__fin||window.__covStyle=='V'||localStorage.getItem('jwcov-tp')=='1'&&(window.__covStyle!='D'||window.__tpv)))tornPaper(g,m.c,ox,oy,img.width*s,img.height*s,W,H)}catch(e){try{console.warn('tp',e)}catch(_){}}
  mast();
  g.save();if(window.__covStyle!='M'){g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=36;g.shadowOffsetY=6}g.drawImage(pc,0,0);g.restore();

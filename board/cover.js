@@ -44,7 +44,7 @@ function wcFx(pc,W,H,mode,cx){var pg=pc.getContext('2d'),im=pg.getImageData(0,0,
   for(var q=0;q<3;q++){var o=S[j+q],pv=P[j+q],pq=Math.round(pv/30)*30,p=(pv*.6+pq*.4)*f*g;S[j+q]=o*(1-t)+Math.max(0,Math.min(255,p))*t}}
  pg.putImageData(im,0,0)}
 
-function tornPaper(g,mk,ox,oy,iw,ih,W,H){var T=window.__tpv==4?[[3,[247,245,238]],[2.1,[24,66,150,0]]]:window.__tpv==2?[[1,[196,160,112]]]:window.__tpv==3?[[2,[196,160,112]],[1,[247,245,238]]]:[[window.__tpv==1?1.15:1,[247,245,238]]];T.forEach(function(q){tpLayer(g,mk,ox,oy,iw,ih,W,H,q[0],q[1])})}
+function tornPaper(g,mk,ox,oy,iw,ih,W,H){var T=window.__tpv==5?[[.22,[247,245,238]]]:window.__tpv==6?[[.36,[22,18,15,0]],[.2,[247,245,238]]]:window.__tpv==7?[[.4,[247,245,238]]]:window.__tpv==4?[[3,[247,245,238]],[2.1,[24,66,150,0]]]:window.__tpv==2?[[1,[196,160,112]]]:window.__tpv==3?[[2,[196,160,112]],[1,[247,245,238]]]:[[window.__tpv==1?1.15:1,[247,245,238]]];T.forEach(function(q){tpLayer(g,mk,ox,oy,iw,ih,W,H,q[0],q[1])})}
 function tpLayer(g,mk,ox,oy,iw,ih,W,H,Rm,col){
  function cv(w,h){var c=document.createElement('canvas');c.width=w;c.height=h;return c}
  var sil=cv(W,H),sg=sil.getContext('2d');sg.drawImage(mk,ox,oy,iw,ih);
@@ -58,7 +58,7 @@ function tpLayer(g,mk,ox,oy,iw,ih,W,H,Rm,col){
  var n1=nz(26),n2=nz(9),n3=nz(3),ba=bk.getImageData(0,0,W,H).data;
  var out=cv(W,H),og2=out.getContext('2d'),od=og2.createImageData(W,H),d=od.data,N=W*H;
  for(var i=0;i<N;i++){var a=ba[i*4+3],j=i*4;
-  var v=a+(n1[j]-128)*.55+(n2[j]-128)*.32+(n3[j]-128)*.16;
+  var NM=window.__tpn||1,v=a+((n1[j]-128)*.55+(n2[j]-128)*.32+(n3[j]-128)*.16)*NM;
   if(v>128){var edge=v<150?(v-128)/22:1;
    var g1=(n3[j+1]-128)*.12+(n2[j+2]-128)*.06;
    d[j]=col[0]+g1;d[j+1]=col[1]+g1;d[j+2]=col[2]+g1;d[j+3]=Math.round(255*(.35+.65*edge))}}

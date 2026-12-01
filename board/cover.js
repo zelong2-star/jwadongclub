@@ -1,7 +1,7 @@
 /* 기념 사진 표지 만들기 (100·500·1000번째): 사람만 오려내서 제호·큰 숫자·이름 글자 사이에 끼워 넣어요.
    사진은 기기 안에서만 처리돼요(밖으로 나가지 않음). 실패하면 호출한 쪽이 옛 카드로 대신해요. */
 (function(){
-var IV='#F5F0E5',YE='#FFD400',BASE=(function(){var s=document.currentScript;return s&&s.src?s.src.replace(/[^\/]*$/,''):''})();
+var IV='#F5F0E5',YE='#FFD400',BASE=(function(){var s=document.currentScript;return s&&s.src?s.src.replace(/[^\/]*$/,''):''})();var VQ=(function(){var s=document.currentScript;var m=s&&s.src?/\?.*$/.exec(s.src):null;return m?m[0]:''})();
 function loadScript(u){return new Promise(function(ok,no){var s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=function(){no(new Error('load '+u))};document.head.appendChild(s)})}
 var fontsP=null;
 var fontsDP=null;
@@ -577,10 +577,15 @@ window.JWcoverOverlay=function(base,kind,o){o=o||{};var W=base.width,H=base.heig
  if(kind=='px'&&DWI){var gw=e.d*2.3,gh=gw*DWI.height/DWI.width;g.imageSmoothingEnabled=false;g.drawImage(DWI,-gw/2,-gh*.34,gw,gh)}
  else{var bw=e.d+e.E*2.6,bh=e.E*1.25;g.fillStyle=o.col=='w'?'#FFFFFF':'#000000';g.fillRect(-bw/2,-bh/2,bw,bh)}
  g.restore();return c};
-window.JWcover=function(src,mirror,no,name,o){o=o||{};var run=function(){PG(6,'준비 중');applyStyle(o.style||(function(){try{return localStorage.getItem('jwcov-style')}catch(e){}})()||'blue');EYEG=null;return make(src,mirror,no,name,o.hq==null?hqOn():o.hq).then(function(c){PG(90,'마무리 중');return eyeGeo().then(function(g){if(g)c.__eye=g;PG(100,'완성');return c})})};var r=q.then(run,run);q=r.catch(function(){});return r};
+var SKC=new WeakMap();
+/* 피부 보정(BEAUTY 고정): 원본 사진 한 번만 보정해 두고 스타일을 바꿔도 재사용 */
+function skinSrc(src,mirror){if(window.__noSkin)return Promise.resolve(null);if(SKC.has(src))return SKC.get(src);
+ var p=(async function(){try{PG(10,'피부 보정 중');if(!window.JWskin)await loadScript(BASE+'skin.js'+VQ);var cv=grab(src,mirror,1600),fa=await getFaceApi(),r=await fa.detectSingleFace(cv,new fa.TinyFaceDetectorOptions({inputSize:512,scoreThreshold:.4})).withFaceLandmarks(true);if(!r)return null;return window.JWskin(cv,r.landmarks.positions,'beauty')}catch(e){try{console.warn('skin',e)}catch(_){}return null}})();
+ SKC.set(src,p);return p}
+window.JWcover=function(src,mirror,no,name,o){o=o||{};var run=function(){PG(6,'준비 중');applyStyle(o.style||(function(){try{return localStorage.getItem('jwcov-style')}catch(e){}})()||'blue');EYEG=null;return skinSrc(src,mirror).then(function(s2){return make(s2||src,s2?false:mirror,no,name,o.hq==null?hqOn():o.hq)}).then(function(c){PG(90,'마무리 중');return eyeGeo().then(function(g){if(g)c.__eye=g;PG(100,'완성');return c})})};var r=q.then(run,run);q=r.catch(function(){});return r};
 window.JWcoverHQReady=function(src){var e=maskCache.get(src);return !!(e&&e.done)};
 window.JWcoverStyles=['blue','mono','swiss','circle','sports'];
-window.JWcoverWarm=function(){window.JWcoverOverlayReady&&window.JWcoverOverlayReady();fonts().catch(function(){});getSeg().catch(function(){});
+window.JWcoverWarm=function(){if(!window.JWskin)loadScript(BASE+'skin.js'+VQ).catch(function(){});window.JWcoverOverlayReady&&window.JWcoverOverlayReady();fonts().catch(function(){});getSeg().catch(function(){});
  /* 고품질 누끼가 켜져 있으면 카메라 화면을 보는 동안 모델을 미리 받고 한 번 돌려 둠 */
  if(hqOn()){var t=document.createElement('canvas');t.width=t.height=96;var tg=t.getContext('2d');tg.fillStyle='#888';tg.fillRect(0,0,96,96);segHQ(t).catch(function(){})}};
 })();

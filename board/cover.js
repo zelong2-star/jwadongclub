@@ -54,6 +54,13 @@ function cleanAlpha(c){var w=c.width,h=c.height,g=c.getContext('2d'),im=g.getIma
   if(!zd[i*4+3])d[i*4+3]=0;if(keep[i]){n++;x=i%w;y=(i/w)|0;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
  if(n<w*h*.04)throw new Error('person too small');
  g.putImageData(im,0,0);return{c:c,bb:[x0,y0,x1,y1],d:c}}
+/* 얼굴 랜드마크(앱에 이미 있는 face-api 68점): 눈·눈썹·입술만 골라 선명하게 하는 데 사용. 실패하면 null → 기존 방식 */
+var faceP=null;
+function getFaceApi(){if(faceP)return faceP;faceP=(async function(){if(typeof faceapi==='undefined')await loadScript(BASE+'face/face-api.js');
+ if(!faceapi.nets.tinyFaceDetector.isLoaded)await faceapi.nets.tinyFaceDetector.loadFromUri(BASE+'face/');if(!faceapi.nets.faceLandmark68TinyNet.isLoaded)await faceapi.nets.faceLandmark68TinyNet.loadFromUri(BASE+'face/');return faceapi})();faceP.catch(function(){faceP=null});return faceP}
+async function faceLM(cv){try{var fa=await getFaceApi(),r=await fa.detectSingleFace(cv,new fa.TinyFaceDetectorOptions({inputSize:512,scoreThreshold:.4})).withFaceLandmarks(true);return r?r.landmarks.positions:null}catch(e){try{console.warn('face lm',e)}catch(_){}return null}}
+
+async function facePts(img,s,ox,oy){var l=await faceLM(img);return l?l.map(function(p){return{x:p.x*s+ox,y:p.y*s+oy}}):null}
 var maskCache=new WeakMap();
 async function getMask(img,key,hq){if(hq){try{var e=maskCache.get(key);if(!e){e={p:segHQ(img).then(cleanAlpha),done:0};maskCache.set(key,e);e.p.then(function(){e.done=1},function(){maskCache.delete(key)})}return await e.p}catch(er){try{console.warn('hq 실패, 기본 누끼로',er)}catch(_){}}}return cleanMask(await seg(img))}
 
@@ -316,16 +323,21 @@ function gradeM(g,W,H){var im=g.getImageData(0,0,W,H),d=im.data;
 
 /* SWISS EDITION: 스위스 타이포 · 오프화이트 · 블랙/레드 */
 /* 디테일 강화: 얼굴 미세질감(언샤프) + 국소 대비. 눈·눈썹·입술·머리카락(피부색이 아닌 곳)은 더 또렷하게, 피부는 자연스럽게 */
-function detailFx(pc,W,H){var g=pc.getContext('2d'),im=g.getImageData(0,0,W,H),d=im.data,N=W*H,i;
+function detailFx(pc,W,H,P){var g=pc.getContext('2d'),im=g.getImageData(0,0,W,H),d=im.data,N=W*H,i;
  function bl(src,px){var t=document.createElement('canvas');t.width=W;t.height=H;var tg=t.getContext('2d');tg.filter='blur('+px+'px)';tg.drawImage(src,0,0);return tg.getImageData(0,0,W,H).data}
  var sk=document.createElement('canvas');sk.width=W;sk.height=H;var sg=sk.getContext('2d'),si=sg.createImageData(W,H),sd=si.data;
  for(i=0;i<N;i++){var r=d[i*4],gg=d[i*4+1],b=d[i*4+2],cb=128-.1687*r-.3313*gg+.5*b,cr=128+.5*r-.4187*gg-.0813*b,y=.299*r+.587*gg+.114*b;
   var on=d[i*4+3]>250&&cb>=77&&cb<=127&&cr>=133&&cr<=165&&y>60&&y<235;sd[i*4]=sd[i*4+1]=sd[i*4+2]=255;sd[i*4+3]=on?255:0}
- sg.putImageData(si,0,0);var ska=bl(sk,6),b1=bl(pc,1.2),b2=bl(pc,16);
+ sg.putImageData(si,0,0);var ska=bl(sk,6),b1=bl(pc,1.2),b2=bl(pc,16),fm=null;
+ if(P&&P.length>=68){var fc=document.createElement('canvas');fc.width=W;fc.height=H;var fg=fc.getContext('2d'),eyeW=Math.hypot(P[45].x-P[36].x,P[45].y-P[36].y)/3;fg.fillStyle=fg.strokeStyle='#fff';fg.lineJoin=fg.lineCap='round';
+  function poly(a,b,lw){fg.beginPath();for(var k=a;k<=b;k++){k==a?fg.moveTo(P[k].x,P[k].y):fg.lineTo(P[k].x,P[k].y)}fg.closePath();fg.lineWidth=lw;fg.fill();fg.stroke()}
+  function line(a,b,lw){fg.beginPath();for(var k=a;k<=b;k++){k==a?fg.moveTo(P[k].x,P[k].y):fg.lineTo(P[k].x,P[k].y)}fg.lineWidth=lw;fg.stroke()}
+  poly(36,41,eyeW*.45);poly(42,47,eyeW*.45);line(17,21,eyeW*.42);line(22,26,eyeW*.42);poly(48,59,eyeW*.35);   /* 눈·눈썹·입술 */
+  fm=bl(fc,Math.max(2,eyeW*.12))}
  for(i=0;i<N;i++){var j=i*4;if(d[j+3]<250||b1[j+3]<245)continue;
   var L=.299*d[j]+.587*d[j+1]+.114*d[j+2],L1=.299*b1[j]+.587*b1[j+1]+.114*b1[j+2],L2=.299*b2[j]+.587*b2[j+1]+.114*b2[j+2],w=ska[j+3]/255;
   var fine=L-L1;fine=fine>28?28:fine<-28?-28:fine;var loc=L1-L2;loc=loc>40?40:loc<-40?-40:loc;
-  var add=fine*(.80-.42*w)+loc*.20;                           /* 피부 .38 · 눈/입술/머리 .80 */
+  var fw=fm?fm[j+3]/255:0,add=fine*((.80-.42*w)*(fm?(.55+.9*fw):1))+loc*(.20+.25*fw);                           /* 피부 .38 · 눈/입술/머리 .80 */
   for(var c=0;c<3;c++){var v=d[j+c]+add;d[j+c]=v<0?0:v>255?255:v}}
  g.putImageData(im,0,0)}
 
@@ -349,7 +361,7 @@ async function makeS(src,mirror,no,name,SRC,HQ){
  /* 인물 (누끼 깨끗, 그림자 없음) */
  var pc=document.createElement('canvas');pc.width=W;pc.height=H;var pg=pc.getContext('2d');pg.imageSmoothingQuality='high';pg.drawImage(resizeHQ(imgF,img.width*s,img.height*s),ox,oy);
  pg.globalCompositeOperation='destination-in';pg.drawImage(m.c,ox,oy,img.width*s,img.height*s);stg('3누끼직후',pc);
- vFx(pc,W,H);detailFx(pc,W,H);stg('4보정후',pc);
+ vFx(pc,W,H);detailFx(pc,W,H,await facePts(img,s,ox,oy));stg('4보정후',pc);
  /* 누끼 경계: 블러+임계값으로 매끈하게 다듬고 얇은 블랙 테두리 */
  var sm=document.createElement('canvas');sm.width=W;sm.height=H;var sg=sm.getContext('2d');sg.filter='blur(7px)';sg.drawImage(pc,0,0);sg.filter='none';
  var sd=sg.getImageData(0,0,W,H),q=sd.data;for(var k=0;k<q.length;k+=4){q[k]=q[k+1]=q[k+2]=0;q[k+3]=q[k+3]>150?255:0}sg.putImageData(sd,0,0);
@@ -395,7 +407,7 @@ async function make(src,mirror,no,name,hq){
  /* 가운데: 사람 */
  var pc=document.createElement('canvas');pc.width=W;pc.height=H;var pg=pc.getContext('2d');pg.imageSmoothingQuality='high';pg.drawImage(resizeHQ(imgF,img.width*s,img.height*s),ox,oy);
  pg.globalCompositeOperation='destination-in';pg.drawImage(m.c,ox,oy,img.width*s,img.height*s);
- stg('3누끼직후',pc);if(window.__covStyle=='V'||window.__fin||window.__covStyle=='M')vFx(pc,W,H);if(window.__covStyle=='M')monoFx(pc,W,H);if(window.__covStyle=='V'||window.__fin||window.__covStyle=='M')detailFx(pc,W,H);stg('4보정후',pc);
+ stg('3누끼직후',pc);if(window.__covStyle=='V'||window.__fin||window.__covStyle=='M')vFx(pc,W,H);if(window.__covStyle=='M')monoFx(pc,W,H);if(window.__covStyle=='V'||window.__fin||window.__covStyle=='M')detailFx(pc,W,H,await facePts(img,s,ox,oy));stg('4보정후',pc);
  try{var wm=localStorage.getItem('jwcov-wc');if(wm=='v'||wm=='d')wcFx(pc,W,H,wm,W*.5)}catch(e){try{console.warn('wc',e)}catch(_){}}
  try{if(window.__covStyle!='M'&&(window.__fin||window.__covStyle=='V'||localStorage.getItem('jwcov-tp')=='1'&&(window.__covStyle!='D'||window.__tpv)))tornPaper(g,m.c,ox,oy,img.width*s,img.height*s,W,H)}catch(e){try{console.warn('tp',e)}catch(_){}}
  g.save();if(window.__covStyle!='M'){g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=36;g.shadowOffsetY=6}g.drawImage(pc,0,0);g.restore();

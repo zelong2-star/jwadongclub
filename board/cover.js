@@ -436,13 +436,13 @@ async function make(src,mirror,no,name,hq){
  g.fillStyle=IV;if((window.__covStyle=='D')){g.save();g.translate(NX,H-52);g.rotate(-.05);g.font='64px JWDD, Pretendard, sans-serif';g.textAlign=NA;g.fillText('오늘의 주인공!',0,0);g.restore()}else{g.font=BC(54,1,600);g.textAlign=NA;g.fillText("Today's Star",NX,H-62)}
  stg('5최종',c);return c}
 /* 카드 스타일: blue(파랑 만화) / mono(흑백) / swiss(스위스) */
-var STY={blue:{__covStyle:'D',__fin:1,__rt:1,__cg:1,__tpn:.9},mono:{__covStyle:'M'},swiss:{__covStyle:'S'}};
-function applyStyle(n){['__covStyle','__fin','__rt','__cg','__tpn','__tpv','__dd'].forEach(function(k){window[k]=undefined});var d=STY[n]||STY.blue;for(var k in d)window[k]=d[k]}
+var STY={blue:{__covStyle:'D',__fin:1,__rt:1,__cg:1,__tpn:.9},mono:{__covStyle:'M'},swiss:{__covStyle:'S'},yellow:{__covStyle:'S',__pal:{bg:'#FFD400',ink:'#14295F',acc:'#14295F',num:'#FFFDF5'}}};
+function applyStyle(n){['__covStyle','__fin','__rt','__cg','__tpn','__tpv','__dd','__pal'].forEach(function(k){window[k]=undefined});var d=STY[n]||STY.blue;for(var k in d)window[k]=d[k]}
 var q=Promise.resolve();
 /* 만드는 중에 스타일 전역값이 섞이지 않게 한 번에 하나씩 */
 window.JWcover=function(src,mirror,no,name,o){o=o||{};var run=function(){applyStyle(o.style||(function(){try{return localStorage.getItem('jwcov-style')}catch(e){}})()||'blue');return make(src,mirror,no,name,o.hq==null?hqOn():o.hq)};var r=q.then(run,run);q=r.catch(function(){});return r};
 window.JWcoverHQReady=function(src){var e=maskCache.get(src);return !!(e&&e.done)};
-window.JWcoverStyles=['blue','mono','swiss'];
+window.JWcoverStyles=['blue','mono','swiss','yellow'];
 window.JWcoverWarm=function(){fonts().catch(function(){});getSeg().catch(function(){});
  /* 고품질 누끼가 켜져 있으면 카메라 화면을 보는 동안 모델을 미리 받고 한 번 돌려 둠 */
  if(hqOn()){var t=document.createElement('canvas');t.width=t.height=96;var tg=t.getContext('2d');tg.fillStyle='#888';tg.fillRect(0,0,96,96);segHQ(t).catch(function(){})}};

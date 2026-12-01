@@ -73,7 +73,7 @@ function tpLayer(g,mk,ox,oy,iw,ih,W,H,Rm,col,dx,dy){
  g.save();g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=22;g.shadowOffsetY=8;g.drawImage(out,0,0);g.restore();
 }
 function covBg(g,W,H,st){
- var P={E:['#f3ecd8','#f3ecd8'],D:['#2a68bd','#3a7bd0'],A:['#0b2a6f','#1c58d6'],B:['#b3120f','#ff4b1f'],C:['#0a0b0f','#1b1f2b']}[st],gr=g.createLinearGradient(0,0,W*.4,H);gr.addColorStop(0,P[1]);gr.addColorStop(1,P[0]);g.fillStyle=gr;g.fillRect(0,0,W,H);
+ var P={E:['#f3ecd8','#f3ecd8'],D:window.__cg==2?['#163f9a','#3a86e6']:window.__cg==3?['#0a1b44','#1f4fae']:['#2a68bd','#3a7bd0'],A:['#0b2a6f','#1c58d6'],B:['#b3120f','#ff4b1f'],C:['#0a0b0f','#1b1f2b']}[st],gr=g.createLinearGradient(0,0,W*.4,H);gr.addColorStop(0,P[1]);gr.addColorStop(1,P[0]);g.fillStyle=gr;g.fillRect(0,0,W,H);if(st=='D'&&window.__cg==2){var gl=g.createRadialGradient(W*.5,H*.45,20,W*.5,H*.45,W*.75);gl.addColorStop(0,'rgba(140,200,255,.35)');gl.addColorStop(1,'rgba(140,200,255,0)');g.fillStyle=gl;g.fillRect(0,0,W,H)}
  g.save();
 
 
@@ -142,7 +142,7 @@ function covBg(g,W,H,st){
   g.globalAlpha=.07;g.strokeStyle='#fff';g.lineWidth=2;for(var j=0;j<H;j+=34){g.beginPath();g.moveTo(0,j);g.lineTo(W,j);g.stroke()}}
  g.restore()}
 function covGrade(g,W,H,st){var t=document.createElement('canvas');t.width=W;t.height=H;var tg=t.getContext('2d');tg.drawImage(g.canvas,0,0);g.clearRect(0,0,W,H);
- g.filter=st=='C'?'contrast(1.18) saturate(1.1) brightness(1.02)':'contrast(1.14) saturate(1.22) brightness(1.03)';g.drawImage(t,0,0);g.filter='none';
+ g.filter=st=='C'?'contrast(1.18) saturate(1.1) brightness(1.02)':(st=='D'&&window.__cg==2)?'contrast(1.07) saturate(1.06) brightness(1.05) sepia(.06)':(st=='D'&&window.__cg==3)?'contrast(1.14) saturate(.95) brightness(1.0) hue-rotate(-3deg)':'contrast(1.14) saturate(1.22) brightness(1.03)';g.drawImage(t,0,0);g.filter='none';
  var d=g.getImageData(0,0,W,H),a=d.data;for(var i=0;i<a.length;i+=4){var n=(Math.random()-.5)*14;a[i]+=n;a[i+1]+=n;a[i+2]+=n}g.putImageData(d,0,0)}
 
 function vFx(pc,W,H){var g=pc.getContext('2d'),im=g.getImageData(0,0,W,H),d=im.data,N=W*H;

@@ -25,13 +25,11 @@ function cleanMask(m){var w=m.width,h=m.height,c=document.createElement('canvas'
  var e=document.createElement('canvas');e.width=w;e.height=h;var eg=e.getContext('2d');eg.drawImage(o,0,0);eg.globalCompositeOperation='destination-in';var R=Math.max(3,Math.round(w/190));for(var k=0;k<16;k++){var an=k/16*6.2832;eg.drawImage(o,Math.cos(an)*R,Math.sin(an)*R)}
  var s=document.createElement('canvas');s.width=w;s.height=h;var sg=s.getContext('2d');sg.filter='blur(2px)';sg.drawImage(e,0,0);
  return{c:s,bb:[x0,y0,x1,y1],d:s}}
-/* 고품질 누끼 (IS-Net, 브라우저 안에서 실행, 연속 투명도 Soft Alpha). 켜기: localStorage jwcov-hq=1 */
+/* 고품질 누끼 (IS-Net 512, 브라우저 안에서 실행, 연속 투명도 Soft Alpha) */
 var hqP=null;
-function hqOn(){try{return window.__hq||localStorage.getItem('jwcov-hq')=='1'}catch(e){return !!window.__hq}}
-function getHQ(){if(hqP)return hqP;hqP=(async function(){if(typeof removeBackground==='undefined'&&!window.removeBackground)await loadScript(BASE+'face/bgr/bundle.js');return window.removeBackground})();hqP.catch(function(){hqP=null});return hqP}
-async function segHQ(cv){var rb=await getHQ(),blob=await new Promise(function(ok){cv.toBlob(ok,'image/png')});
- var out=await rb(blob,{publicPath:new URL(BASE+'face/bgr/',location.href).href,model:'small',device:'cpu',output:{format:'image/png'}});
- var bm=await createImageBitmap(out),c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return c}
+function hqOn(){try{return window.__hq!=null?!!window.__hq:localStorage.getItem('jwcov-hq')!='0'}catch(e){return true}}
+function getHQ(){if(hqP)return hqP;hqP=(async function(){if(!window.JWbg)await loadScript(BASE+'face/bgr/bundle.js');return window.JWbg})();hqP.catch(function(){hqP=null});return hqP}
+async function segHQ(cv){var f=await getHQ(),m=await f(cv,new URL(BASE+'face/bgr/',location.href).href,768),c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;var g=c.getContext('2d');g.drawImage(cv,0,0);g.globalCompositeOperation='destination-in';g.drawImage(m,0,0);return c}
 /* 연속 알파 유지 + 사람 덩어리만 남김(배경 쪽 잔여물 제거) */
 function cleanAlpha(c){var w=c.width,h=c.height,g=c.getContext('2d'),im=g.getImageData(0,0,w,h),d=im.data,a=new Uint8Array(w*h),i,x,y;
  for(i=0;i<w*h;i++)a[i]=d[i*4+3]>128?1:0;
@@ -44,10 +42,17 @@ function cleanAlpha(c){var w=c.width,h=c.height,g=c.getContext('2d'),im=g.getIma
  var kc=document.createElement('canvas');kc.width=w;kc.height=h;var kg=kc.getContext('2d'),kd=kg.createImageData(w,h);for(i=0;i<w*h;i++)kd.data[i*4+3]=keep[i]?255:0;kg.putImageData(kd,0,0);
  var zc=document.createElement('canvas');zc.width=w;zc.height=h;var zg=zc.getContext('2d'),R=Math.max(6,Math.round(w/90));for(var k=0;k<16;k++){var an=k/16*6.2832;zg.drawImage(kc,Math.cos(an)*R,Math.sin(an)*R)}
  var zd=zg.getImageData(0,0,w,h).data,x0=w,x1=0,y0=h,y1=0,n=0;
+ /* 몸통 안쪽 구멍(옷 무늬 때문에 반투명해진 곳)은 불투명하게 메움: 가장자리에서 닿는 바깥만 투명 유지 */
+ var out=new Uint8Array(w*h),st2=[];for(x=0;x<w;x++){st2.push(x,(h-1)*w+x)}for(y=0;y<h;y++){st2.push(y*w,y*w+w-1)}
+ while(st2.length){var p2=st2.pop();if(out[p2]||keep[p2])continue;out[p2]=1;x=p2%w;y=(p2/w)|0;if(x>0)st2.push(p2-1);if(x<w-1)st2.push(p2+1);if(y>0)st2.push(p2-w);if(y<h-1)st2.push(p2+w)}
+ for(i=0;i<w*h;i++){if(!out[i]&&!keep[i])d[i*4+3]=255}
+ var bc=document.createElement('canvas');bc.width=w;bc.height=h;var bg2=bc.getContext('2d');bg2.filter='blur(9px)';bg2.drawImage(kc,0,0);var bdd=bg2.getImageData(0,0,w,h).data;
+ for(i=0;i<w*h;i++){if(bdd[i*4+3]>245)d[i*4+3]=255}
  for(i=0;i<w*h;i++){if(!zd[i*4+3])d[i*4+3]=0;if(keep[i]){n++;x=i%w;y=(i/w)|0;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
  if(n<w*h*.04)throw new Error('person too small');
  g.putImageData(im,0,0);return{c:c,bb:[x0,y0,x1,y1],d:c}}
-async function getMask(img){if(hqOn()){try{return cleanAlpha(await segHQ(img))}catch(e){try{console.warn('hq 실패, 기본 누끼로',e)}catch(_){}}}return cleanMask(await seg(img))}
+var maskCache=new WeakMap();
+async function getMask(img,key,hq){if(hq){try{var e=maskCache.get(key);if(!e){e={p:segHQ(img).then(cleanAlpha),done:0};maskCache.set(key,e);e.p.then(function(){e.done=1},function(){maskCache.delete(key)})}return await e.p}catch(er){try{console.warn('hq 실패, 기본 누끼로',er)}catch(_){}}}return cleanMask(await seg(img))}
 
 function grade(g,W,H){var im=g.getImageData(0,0,W,H),d=im.data;for(var i=0;i<d.length;i+=4){var r=d[i]/255,gg=d[i+1]/255,b=d[i+2]/255,l=.3*r+.59*gg+.11*b;
  r=.5+(r-.5)*1.06+.035;gg=.5+(gg-.5)*1.06+.03;b=.5+(b-.5)*1.06+.02;r=l+(r-l)*.94;gg=l+(gg-l)*.94;b=l+(b-l)*.94;r=r*1.05+.012;b=b*.92;
@@ -300,9 +305,9 @@ function gradeM(g,W,H){var im=g.getImageData(0,0,W,H),d=im.data;
  for(var i=0;i<d.length;i+=4){var n=(Math.random()+Math.random()-1)*.05*255;var v=d[i]+n;v=v<0?0:v>255?255:v;d[i]=d[i+1]=d[i+2]=v}g.putImageData(im,0,0)}
 
 /* SWISS EDITION: 스위스 타이포 · 오프화이트 · 블랙/레드 */
-async function makeS(src,mirror,no,name){
- await fonts();var img=grab(src,mirror),m=await getMask(img);
- var W=1080,H=1440,M=56,RED='#F7A600',INK='#111',BG='#F4F2ED',c=document.createElement('canvas');c.width=W;c.height=H;var g=c.getContext('2d');
+async function makeS(src,mirror,no,name,SRC,HQ){
+ await fonts();var img=grab(src,mirror),m=await getMask(img,SRC,HQ);
+ var W=1080,H=1440,M=56,RED='#FFD400',INK='#111',BG='#F4F2ED',c=document.createElement('canvas');c.width=W;c.height=H;var g=c.getContext('2d');
  var bb=m.bb,bw=bb[2]-bb[0],bh=bb[3]-bb[1],cx=(bb[0]+bb[2])/2,s=Math.min(W*.95/bw,H*.86/bh);
  var ox=W*.5-cx*s,oy=H*.13-bb[1]*s;if(oy+img.height*s<H)oy=H-img.height*s;
  g.fillStyle=BG;g.fillRect(0,0,W,H);
@@ -349,9 +354,9 @@ async function makeS(src,mirror,no,name){
  g.fillStyle=RED;g.textAlign=left?'right':'left';g.fillText(ns,left?W-M+8:M-8,by+nsz*.04-10);g.letterSpacing='0px';
  return c}
 
-async function make(src,mirror,no,name){
- if(window.__covStyle=='S')return makeS(src,mirror,no,name);
- IV=(window.__covStyle=='M')?'#F4F4F4':'#F5F0E5';await fonts();var img=grab(src,mirror),m=await getMask(img);
+async function make(src,mirror,no,name,hq){
+ if(window.__covStyle=='S')return makeS(src,mirror,no,name,src,hq);
+ IV=(window.__covStyle=='M')?'#F4F4F4':'#F5F0E5';await fonts();var SRC=src,HQ=hq,img=grab(src,mirror),m=await getMask(img,SRC,HQ);
  var W=1080,H=1440,c=document.createElement('canvas');c.width=W;c.height=H;var g=c.getContext('2d'),bb=m.bb,bw=bb[2]-bb[0],bh=bb[3]-bb[1],cx=(bb[0]+bb[2])/2,s=Math.min(W*.95/bw,H*.86/bh),headTop=H*.18;
  var ox=W*.5-cx*s,oy=headTop-bb[1]*s;if(oy+img.height*s<H)oy=H-img.height*s;
  var bgS=Math.max(W/img.width,H/img.height)*1.35;g.save();g.filter=(window.__covStyle=='M'?'grayscale(1) blur(50px) brightness(.5) contrast(1.1)':window.__covStyle=='V'?'blur(48px) brightness(.9) saturate(.45)':'blur(28px) brightness(.88) saturate(.92)');g.drawImage(img,W/2-(cx*bgS),H*.1-bb[1]*bgS*.6,img.width*bgS,img.height*bgS);g.restore();
@@ -390,7 +395,14 @@ async function make(src,mirror,no,name){
  g.fillStyle=YE;g.fillRect(left?NX-110:NX,H-124,110,5);
  g.fillStyle=IV;if((window.__covStyle=='D')){g.save();g.translate(NX,H-52);g.rotate(-.05);g.font='64px JWDD, Pretendard, sans-serif';g.textAlign=NA;g.fillText('오늘의 주인공!',0,0);g.restore()}else{g.font=BC(54,1,600);g.textAlign=NA;g.fillText("Today's Star",NX,H-62)}
  return c}
-window.JWcover=make;
+/* 카드 스타일: blue(파랑 만화) / mono(흑백) / swiss(스위스) */
+var STY={blue:{__covStyle:'D',__fin:1,__rt:1,__cg:1,__tpn:.9},mono:{__covStyle:'M'},swiss:{__covStyle:'S'}};
+function applyStyle(n){['__covStyle','__fin','__rt','__cg','__tpn','__tpv','__dd'].forEach(function(k){window[k]=undefined});var d=STY[n]||STY.blue;for(var k in d)window[k]=d[k]}
+var q=Promise.resolve();
+/* 만드는 중에 스타일 전역값이 섞이지 않게 한 번에 하나씩 */
+window.JWcover=function(src,mirror,no,name,o){o=o||{};var run=function(){applyStyle(o.style||(function(){try{return localStorage.getItem('jwcov-style')}catch(e){}})()||'blue');return make(src,mirror,no,name,o.hq==null?hqOn():o.hq)};var r=q.then(run,run);q=r.catch(function(){});return r};
+window.JWcoverHQReady=function(src){var e=maskCache.get(src);return !!(e&&e.done)};
+window.JWcoverStyles=['blue','mono','swiss'];
 window.JWcoverWarm=function(){fonts().catch(function(){});getSeg().catch(function(){});
  /* 고품질 누끼가 켜져 있으면 카메라 화면을 보는 동안 모델을 미리 받고 한 번 돌려 둠 */
  if(hqOn()){var t=document.createElement('canvas');t.width=t.height=96;var tg=t.getContext('2d');tg.fillStyle='#888';tg.fillRect(0,0,96,96);segHQ(t).catch(function(){})}};

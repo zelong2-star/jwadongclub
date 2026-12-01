@@ -585,7 +585,7 @@ function skinSrc(src,mirror){if(window.__noSkin)return Promise.resolve(null);if(
 window.JWcover=function(src,mirror,no,name,o){o=o||{};var run=function(){PG(6,'준비 중');applyStyle(o.style||(function(){try{return localStorage.getItem('jwcov-style')}catch(e){}})()||'blue');EYEG=null;return skinSrc(src,mirror).then(function(s2){return make(s2||src,s2?false:mirror,no,name,o.hq==null?hqOn():o.hq)}).then(function(c){PG(90,'마무리 중');return eyeGeo().then(function(g){if(g)c.__eye=g;PG(100,'완성');return c})})};var r=q.then(run,run);q=r.catch(function(){});return r};
 window.JWcoverHQReady=function(src){var e=maskCache.get(src);return !!(e&&e.done)};
 window.JWcoverStyles=['blue','mono','swiss','circle','sports'];
-window.JWcoverWarm=function(){if(!window.JWskin)loadScript(BASE+'skin.js'+VQ).catch(function(){});window.JWcoverOverlayReady&&window.JWcoverOverlayReady();fonts().catch(function(){});getSeg().catch(function(){});
+window.JWcoverWarm=function(){/* 카메라가 켜지는 동안 화면이 끊기지 않도록 무거운 준비는 시간차를 두고 */setTimeout(function(){if(!window.JWskin)loadScript(BASE+'skin.js'+VQ).catch(function(){});window.JWcoverOverlayReady&&window.JWcoverOverlayReady();fonts().catch(function(){})},900);setTimeout(function(){getSeg().catch(function(){})},1800);
  /* 고품질 누끼가 켜져 있으면 카메라 화면을 보는 동안 모델을 미리 받고 한 번 돌려 둠 */
  if(hqOn()){var t=document.createElement('canvas');t.width=t.height=96;var tg=t.getContext('2d');tg.fillStyle='#888';tg.fillRect(0,0,96,96);segHQ(t).catch(function(){})}};
 })();

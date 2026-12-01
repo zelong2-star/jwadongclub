@@ -8,7 +8,7 @@ var fontsDP=null;
 function ldf(defs){return Promise.all(defs.map(function(d){var f=new FontFace(d[3]||'JWBC','url('+BASE+d[2]+')',{style:d[0],weight:d[1]});return f.load().then(function(x){document.fonts.add(x)})}))}
 /* 파랑(D) 스타일 글꼴(도현·동해독도)은 스타일이 정해진 뒤에 따로 받음 (미리 받아 둔 기본 글꼴 캐시와 분리) */
 function fonts(){var base=fontsP||(fontsP=ldf([['normal','600','fonts/bc600.woff2'],['italic','600','fonts/bc600i.woff2'],['italic','800','fonts/bc800i.woff2']]).then(function(){return Promise.all(['800 40px Pretendard','700 40px Pretendard','600 40px Pretendard'].map(function(f){return document.fonts.load(f,'출석회원번째홍길동')}))}));
- if(window.__covStyle!='D'&&window.__covStyle!='F')return base;if(!fontsDP)fontsDP=ldf([['normal','400','fonts/dh.woff2','JWDH'],['normal','400','fonts/dd.woff2','JWDD']]).catch(function(e){fontsDP=null;throw e});return Promise.all([base,fontsDP])}
+ if(window.__covStyle!='D'&&window.__covStyle!='F')return base;if(!fontsDP)fontsDP=ldf([['normal','400','fonts/dh.woff2','JWDH'],['normal','400','fonts/dd.woff2','JWDD'],['normal','900','fonts/pf9.woff2','JWPF'],['italic','900','fonts/pf9i.woff2','JWPF']]).catch(function(e){fontsDP=null;throw e});return Promise.all([base,fontsDP])}
 var ssP=null;
 function getSeg(){if(ssP)return ssP;ssP=(async function(){if(typeof SelfieSegmentation==='undefined')await loadScript(BASE+'face/seg/selfie_segmentation.js');
  var ss=new SelfieSegmentation({locateFile:function(f){return BASE+'face/seg/'+f}});ss.setOptions({modelSelection:0});await ss.initialize();return ss})();ssP.catch(function(){ssP=null});return ssP}
@@ -45,7 +45,7 @@ function cleanAlpha(c){var w=c.width,h=c.height,g=c.getContext('2d'),im=g.getIma
  var zc=document.createElement('canvas');zc.width=w;zc.height=h;var zg=zc.getContext('2d'),R=Math.max(6,Math.round(w/90));for(var k=0;k<16;k++){var an=k/16*6.2832;zg.drawImage(kc,Math.cos(an)*R,Math.sin(an)*R)}
  var zd=zg.getImageData(0,0,w,h).data,x0=w,x1=0,y0=h,y1=0,n=0;
  /* 몸통 안쪽 구멍(옷 무늬 때문에 반투명해진 곳)은 불투명하게 메움: 가장자리에서 닿는 바깥만 투명 유지 */
- var out=new Uint8Array(w*h),st2=[];for(x=0;x<w;x++){st2.push(x,(h-1)*w+x)}for(y=0;y<h;y++){st2.push(y*w,y*w+w-1)}
+ var out=new Uint8Array(w*h),st2=[];for(x=0;x<w;x++){st2.push(x)}for(y=0;y<h;y++){st2.push(y*w,y*w+w-1)}
  while(st2.length){var p2=st2.pop();if(out[p2]||keep[p2])continue;out[p2]=1;x=p2%w;y=(p2/w)|0;if(x>0)st2.push(p2-1);if(x<w-1)st2.push(p2+1);if(y>0)st2.push(p2-w);if(y<h-1)st2.push(p2+w)}
  for(i=0;i<w*h;i++){if(!out[i]&&!keep[i])d[i*4+3]=255}
  var bc=document.createElement('canvas');bc.width=w;bc.height=h;var bg2=bc.getContext('2d');bg2.filter='blur(9px)';bg2.drawImage(kc,0,0);var bdd=bg2.getImageData(0,0,w,h).data;
@@ -367,12 +367,42 @@ async function makeF(src,mirror,no,name,SRC,HQ){
   g.fillStyle='#0E1B3D';g.beginPath();g.arc(X+150,Y0+160,100,0,7);g.fill();g.lineWidth=8;g.strokeStyle='#FFD400';g.stroke();g.fillStyle='#fff';g.textAlign='center';var nf2=fit(ns,function(z){return BC(z)},130,100);g.font=BC(nf2);g.fillText(ns,X+150,Y0+160+nf2*.3);
   g.fillStyle='#0E1B3D';g.font=PF(800,40);g.textAlign='right';g.letterSpacing='-1px';g.fillText('JWADONG',X+CW-70,Y0+130);g.letterSpacing='0px';
  }
+ else if(kind=='fashion'){
+  g.fillStyle='#E8DFD6';g.fillRect(0,0,W,H);
+  var PFS=function(z){return '900 '+z+'px JWPF, "Playfair Display", Georgia, serif'},PFI=function(z){return 'italic 900 '+z+'px JWPF, Georgia, serif'};
+  g.fillStyle='#111';g.textAlign='center';var fm=fit('JWADONG',PFS,W-70,330);g.font=PFS(fm);g.letterSpacing='-6px';g.fillText('JWADONG',W/2,150+fm*.78);g.letterSpacing='0px';
+  var PF2=person(W*.98,H*.9,W/2+30,H*.2);vFx(PF2.pc,W,H);detailFx(PF2.pc,W,H,null);g.drawImage(PF2.pc,0,0);
+  g.textAlign='left';g.fillStyle='#111';g.font=PF(600,22);g.letterSpacing='5px';g.fillText('BADMINTON CLUB',56,70);g.textAlign='right';g.fillText(ds,W-56,70);g.letterSpacing='0px';g.fillStyle='#111';g.fillRect(56,90,W-112,2);
+  g.textAlign='center';g.fillStyle='#111';g.font=PF(700,24);g.letterSpacing='6px';g.fillText('THE 100TH MEMBER ISSUE · 출석회원 특별호',W/2,132);g.letterSpacing='0px';
+  g.fillStyle='#fff';g.shadowColor='rgba(0,0,0,.35)';g.shadowBlur=18;var fn2=fit(ns,PFI,520,360);g.font=PFI(fn2);g.textAlign='left';g.fillStyle='#B3123A';g.shadowColor='transparent';g.fillText(ns,50,H-90);
+  g.fillStyle='#111';g.fillRect(W-520,H-210,520-40+40,170);g.fillStyle='#fff';g.textAlign='right';var f6=fit(nm,function(z){return PF(800,z)},420,86);g.font=PF(800,f6);g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=14;g.fillText(nm,W-56,H-110);g.shadowColor='transparent';g.fillStyle='#FFD400';g.font=PF(700,32);g.fillText(ns+'번째 출석회원',W-56,H-62);
+ }
+ else if(kind=='sports'){
+  g.fillStyle='#0B0B0B';g.fillRect(0,0,W,H);
+  g.fillStyle='#D61F26';g.beginPath();g.moveTo(0,340);g.lineTo(W,160);g.lineTo(W,560);g.lineTo(0,760);g.closePath();g.fill();
+  g.fillStyle='#fff';g.textAlign='left';var fs3=fit('JWADONG',BC,W-80,300);g.font=BC(fs3);g.save();g.translate(0,0);g.fillText('JWADONG',40,60+fs3*.78);g.restore();
+  var PS=person(W*.95,H*.86,W*.58,H*.14);vFx(PS.pc,W,H);detailFx(PS.pc,W,H,null);g.drawImage(PS.pc,0,0);
+  g.fillStyle='#fff';g.font=BC(104);g.textAlign='left';g.fillText('SPECIAL',48,700);g.fillText('MEMBER',48,800);g.fillStyle='#FFD400';g.fillText('ISSUE',48,900);
+  g.fillStyle='rgba(0,0,0,.82)';g.fillRect(0,H-250,W,250);g.fillStyle='#FFD400';g.fillRect(0,H-250,W,8);
+  var f7=fit(ns,BC,420,230);g.fillStyle='#FFD400';g.textAlign='left';g.font=BC(f7);g.fillText(ns,40,H-34);g.fillStyle='#fff';g.font=PF(800,40);g.fillText('TH',60+g.measureText(ns).width,H-34-f7*.55);
+  g.textAlign='right';var f8=fit(nm,function(z){return PF(800,z)},420,96);g.font=PF(800,f8);g.fillText(nm,W-50,H-120);g.fillStyle='#fff';g.font=PF(700,34);g.fillText(ns+'번째 출석회원',W-50,H-70);g.fillStyle='#aaa';g.font=PF(600,24);g.fillText(ds,W-50,H-30);
+ }
+ else if(kind=='border'){
+  g.fillStyle='#F7F3EA';g.fillRect(0,0,W,H);
+  var PFS2=function(z){return '900 '+z+'px JWPF, Georgia, serif'};
+  var BX=36;g.fillStyle='#D61F26';g.fillRect(0,0,W,BX);g.fillRect(0,H-BX,W,BX);g.fillRect(0,0,BX,H);g.fillRect(W-BX,0,BX,H);
+  g.fillStyle='#D61F26';var mw=W-300,mh=190;g.fillRect(150,0,mw,mh);g.fillStyle='#fff';g.textAlign='center';var f9=fit('JWADONG',PFS2,mw-60,170);g.font=PFS2(f9);g.fillText('JWADONG',W/2,mh*.5+f9*.32);
+  g.font=PF(700,22);g.letterSpacing='6px';g.fillStyle='#111';g.fillText('BADMINTON CLUB · '+ds,W/2,mh+44);g.letterSpacing='0px';
+  var PB=person(W*.9,H*.82,W/2,H*.2);vFx(PB.pc,W,H);detailFx(PB.pc,W,H,null);g.drawImage(PB.pc,0,0);
+  g.save();g.translate(W-230,H-420);g.fillStyle='#FFD400';g.beginPath();for(var q=0;q<24;q++){var rr2=q%2?120:160,an=q/24*6.2832;g.lineTo(Math.cos(an)*rr2,Math.sin(an)*rr2)}g.closePath();g.fill();g.fillStyle='#D61F26';g.textAlign='center';var f10=fit(ns,BC,170,120);g.font=BC(f10);g.fillText(ns,0,f10*.28);g.font=PF(800,30);g.fillText('TH',0,f10*.28+40);g.restore();
+  g.fillStyle='#F7F3EA';g.fillRect(BX,H-250,600,250-BX);g.fillStyle='#111';g.textAlign='left';g.fillRect(BX+34,H-210,6,150);var f11=fit(nm,function(z){return PF(800,z)},520,100);g.font=PF(800,f11);g.fillText(nm,BX+60,H-125);g.font=PF(700,36);g.fillStyle='#D61F26';g.fillText(ns+'번째 출석회원',BX+60,H-70);
+ }
+
  else{
   g.fillStyle='#F4F2ED';g.fillRect(0,0,W,H);
-  g.fillStyle=NV;g.textAlign='center';g.font=PF(800,150);g.letterSpacing='-6px';var f3=fit('JWADONG',function(z){return PF(800,z)},W-100,150);g.font=PF(800,f3);g.fillText('JWADONG',W/2,190);g.letterSpacing='0px';
+  g.fillStyle=NV;g.textAlign='center';g.font=PF(800,150);g.letterSpacing='-6px';var f3=fit('JWADONG',function(z){return PF(800,z)},W-100,150);g.font=PF(800,f3);g.fillText('JWADONG',W/2,190);g.letterSpacing='0px';g.font=PF(700,28);g.letterSpacing='10px';g.fillText('BADMINTON CLUB',W/2+5,245);g.letterSpacing='0px';
   var CX=W/2,CY=690,R=350;
   g.fillStyle=NV;g.beginPath();g.arc(CX,CY,R+26,0,7);g.fill();g.fillStyle=Y;g.beginPath();g.arc(CX,CY,R,0,7);g.fill();
-  g.save();g.beginPath();g.arc(CX,CY,R,0,7);g.clip();g.fillStyle='rgba(255,255,255,.35)';for(var i=0;i<14;i++){g.beginPath();g.moveTo(CX,CY);g.arc(CX,CY,R+50,i*.4488,i*.4488+.2244);g.fill()}g.restore();
   var P2=person(R*1.95,R*2.5,CX,CY-R-60);vFx(P2.pc,W,H);detailFx(P2.pc,W,H,null);
   g.save();g.beginPath();g.arc(CX,CY,R+26,0,7);g.rect(0,0,W,CY);g.clip();g.drawImage(P2.pc,0,0);g.restore();
   g.fillStyle=NV;g.textAlign='center';g.font=PF(700,30);g.letterSpacing='8px';g.fillText('SPECIAL MEMBER ISSUE',W/2,1150);g.letterSpacing='0px';
@@ -497,7 +527,7 @@ async function make(src,mirror,no,name,hq){
  g.fillStyle=IV;if((window.__covStyle=='D')){g.save();g.translate(NX,H-52);g.rotate(-.05);g.font='64px JWDD, Pretendard, sans-serif';g.textAlign=NA;g.fillText('오늘의 주인공!',0,0);g.restore()}else{g.font=BC(54,1,600);g.textAlign=NA;g.fillText("Today's Star",NX,H-62)}
  stg('5최종',c);return c}
 /* 카드 스타일: blue(파랑 만화) / mono(흑백) / swiss(스위스) */
-var STY={blue:{__covStyle:'D',__fin:1,__rt:1,__cg:1,__tpn:.9},mono:{__covStyle:'M'},swiss:{__covStyle:'S'},polaroid:{__covStyle:'F',__frame:'polaroid'},card:{__covStyle:'F',__frame:'card'},circle:{__covStyle:'F',__frame:'circle'},yellow:{__covStyle:'S',__pal:{bg:'#FFD400',ink:'#14295F',acc:'#14295F',num:'#FFFDF5'}}};
+var STY={blue:{__covStyle:'D',__fin:1,__rt:1,__cg:1,__tpn:.9},mono:{__covStyle:'M'},swiss:{__covStyle:'S'},polaroid:{__covStyle:'F',__frame:'polaroid'},card:{__covStyle:'F',__frame:'card'},circle:{__covStyle:'F',__frame:'circle'},fashion:{__covStyle:'F',__frame:'fashion'},sports:{__covStyle:'F',__frame:'sports'},border:{__covStyle:'F',__frame:'border'},yellow:{__covStyle:'S',__pal:{bg:'#FFD400',ink:'#14295F',acc:'#14295F',num:'#FFFDF5'}}};
 function applyStyle(n){['__covStyle','__fin','__rt','__cg','__tpn','__tpv','__dd','__pal','__frame'].forEach(function(k){window[k]=undefined});var d=STY[n]||STY.blue;for(var k in d)window[k]=d[k]}
 var q=Promise.resolve();
 /* 만드는 중에 스타일 전역값이 섞이지 않게 한 번에 하나씩 */

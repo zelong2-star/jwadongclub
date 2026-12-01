@@ -534,7 +534,7 @@ var q=Promise.resolve();
 /* 만드는 중에 스타일 전역값이 섞이지 않게 한 번에 하나씩 */
 window.JWcover=function(src,mirror,no,name,o){o=o||{};var run=function(){applyStyle(o.style||(function(){try{return localStorage.getItem('jwcov-style')}catch(e){}})()||'blue');return make(src,mirror,no,name,o.hq==null?hqOn():o.hq)};var r=q.then(run,run);q=r.catch(function(){});return r};
 window.JWcoverHQReady=function(src){var e=maskCache.get(src);return !!(e&&e.done)};
-window.JWcoverStyles=['blue','mono','swiss','yellow'];
+window.JWcoverStyles=['blue','mono','swiss','circle','sports'];
 window.JWcoverWarm=function(){fonts().catch(function(){});getSeg().catch(function(){});
  /* 고품질 누끼가 켜져 있으면 카메라 화면을 보는 동안 모델을 미리 받고 한 번 돌려 둠 */
  if(hqOn()){var t=document.createElement('canvas');t.width=t.height=96;var tg=t.getContext('2d');tg.fillStyle='#888';tg.fillRect(0,0,96,96);segHQ(t).catch(function(){})}};

@@ -369,7 +369,8 @@ async function makeS(src,mirror,no,name,SRC,HQ){
  for(var a=0;a<24;a++){ig.drawImage(sm,Math.cos(a*Math.PI/12)*R,Math.sin(a*Math.PI/12)*R)}ig.drawImage(sm,0,0);
  ig.globalCompositeOperation='source-in';ig.fillStyle=INK;ig.fillRect(0,0,W,H);
  pg.globalCompositeOperation='destination-in';pg.drawImage(sm,0,0);
- g.drawImage(sil,0,0);g.drawImage(pc,0,0);
+ window.__tpn=.9;var tpOk=0;try{tornPaper(g,m.c,ox,oy,img.width*s,img.height*s,W,H);tpOk=1}catch(e){try{console.warn('tp',e)}catch(_){}}
+ if(!tpOk)g.drawImage(sil,0,0);g.drawImage(pc,0,0);
  /* 인물 위치에 따라 정보 칼럼 쪽 결정 */
  var md=m.c.getContext('2d').getImageData(0,0,m.c.width,m.c.height).data,L=0,R=0,y0=Math.max(0,Math.floor((H*.6-oy)/s)),y1=Math.min(m.c.height,Math.floor((H*.95-oy)/s));
  for(var y=y0;y<y1;y+=8){for(var x=0;x<m.c.width;x+=8){var px=ox+x*s;if(md[(y*m.c.width+x)*4+3]>128){if(px<W*.34)L++;else if(px>W*.66)R++}}}

@@ -275,7 +275,50 @@ function monoFx(pc,W,H){var g=pc.getContext('2d'),im=g.getImageData(0,0,W,H),d=i
 function gradeM(g,W,H){var im=g.getImageData(0,0,W,H),d=im.data;
  for(var i=0;i<d.length;i+=4){var n=(Math.random()+Math.random()-1)*.05*255;var v=d[i]+n;v=v<0?0:v>255?255:v;d[i]=d[i+1]=d[i+2]=v}g.putImageData(im,0,0)}
 
+/* SWISS EDITION: 스위스 타이포 · 오프화이트 · 블랙/레드 */
+async function makeS(src,mirror,no,name){
+ await fonts();var img=grab(src,mirror),m=cleanMask(await seg(img));
+ var W=1080,H=1440,M=56,RED='#E30613',INK='#111',BG='#F4F2ED',c=document.createElement('canvas');c.width=W;c.height=H;var g=c.getContext('2d');
+ var bb=m.bb,bw=bb[2]-bb[0],bh=bb[3]-bb[1],cx=(bb[0]+bb[2])/2,s=Math.min(W*.95/bw,H*.86/bh);
+ var ox=W*.5-cx*s,oy=H*.13-bb[1]*s;if(oy+img.height*s<H)oy=H-img.height*s;
+ g.fillStyle=BG;g.fillRect(0,0,W,H);
+ var F=function(w,sz){return w+' '+sz+'px Pretendard, "Helvetica Neue", Helvetica, Arial, "Noto Sans KR", sans-serif'};
+ var d=new Date(),ds=d.getFullYear()+'.'+('0'+(d.getMonth()+1)).slice(-2)+'.'+('0'+d.getDate()).slice(-2);
+ /* 그리드: 상단 룰 + 정보행 */
+ g.fillStyle=INK;g.fillRect(M,52,W-2*M,2);
+ g.textBaseline='alphabetic';g.font=F(600,22);g.textAlign='left';g.letterSpacing='3px';g.fillText('BADMINTON CLUB',M,88);
+ g.textAlign='center';g.fillText('SPECIAL MEMBER ISSUE',W/2,88);g.textAlign='right';g.fillText(ds,W-M,88);g.letterSpacing='0px';
+ g.fillStyle=RED;g.fillRect(M,104,28,28);
+ /* 제호 */
+ var fs=300;g.fillStyle=INK;g.textAlign='left';g.letterSpacing='-0.045em';g.font=F(800,fs);
+ while(g.measureText('JWADONG').width>W-2*M+8&&fs>60){fs-=4;g.font=F(800,fs)}
+ g.fillText('JWADONG',M-6,150+fs*.72);g.letterSpacing='0px';
+ /* 인물 (누끼 깨끗, 그림자 없음) */
+ var pc=document.createElement('canvas');pc.width=W;pc.height=H;var pg=pc.getContext('2d');pg.drawImage(img,ox,oy,img.width*s,img.height*s);
+ pg.globalCompositeOperation='destination-in';pg.drawImage(m.c,ox,oy,img.width*s,img.height*s);
+ vFx(pc,W,H);g.drawImage(pc,0,0);
+ /* 인물 위치에 따라 정보 칼럼 쪽 결정 */
+ var md=m.c.getContext('2d').getImageData(0,0,m.c.width,m.c.height).data,L=0,R=0,y0=Math.max(0,Math.floor((H*.6-oy)/s)),y1=Math.min(m.c.height,Math.floor((H*.95-oy)/s));
+ for(var y=y0;y<y1;y+=8){for(var x=0;x<m.c.width;x+=8){var px=ox+x*s;if(md[(y*m.c.width+x)*4+3]>128){if(px<W*.34)L++;else if(px>W*.66)R++}}}
+ var left=L<=R,ns=String(no),colW=300,CX=left?M:W-M-colW,AL='left',TX=CX;
+ /* 하단 정보 칼럼: 가는 룰 + 이름/설명 */
+ var by=H-60;g.fillStyle=BG;g.fillRect(left?0:CX-30,by-350,left?CX+colW+30:W,H);g.fillStyle=INK;
+ g.fillRect(CX,by-330,colW,2);
+ g.fillRect(left?CX+colW+14:CX-16,by-330,2,330);
+ g.textAlign='left';g.font=F(600,22);g.letterSpacing='3px';g.fillText('ATTENDANCE',TX,by-296);g.letterSpacing='0px';
+ g.font=F(700,40);g.fillText(ns+'번째 출석회원',TX,by-240);
+ var nm=String(name||'').toUpperCase(),nf=96;g.font=F(800,nf);while(g.measureText(nm).width>colW&&nf>30){nf-=3;g.font=F(800,nf)}
+ g.fillStyle=INK;g.fillText(nm,TX,by-150+ (96-nf)*.0);
+ g.fillStyle=RED;g.fillRect(TX,by-110,64,6);
+ g.fillStyle=INK;g.font=F(500,22);g.letterSpacing='2px';g.fillText("TODAY'S STAR",TX,by-64);g.fillText(ds,TX,by-30);g.letterSpacing='0px';
+ /* 대형 순번 (레드) */
+ var nsz=480;g.font=F(800,nsz);g.letterSpacing='-0.06em';var tw=g.measureText('100').width,mw=W-2*M-colW-40;
+ var w=g.measureText(ns).width;nsz=Math.round(nsz*Math.min(1,mw/Math.max(w,tw)));if(ns.length<3)nsz=Math.min(nsz,Math.round(480*mw/tw));g.font=F(800,nsz);
+ g.fillStyle=RED;g.textAlign=left?'right':'left';g.fillText(ns,left?W-M+8:M-8,by+nsz*.04-10);g.letterSpacing='0px';
+ return c}
+
 async function make(src,mirror,no,name){
+ if(window.__covStyle=='S')return makeS(src,mirror,no,name);
  IV=(window.__covStyle=='M')?'#F4F4F4':'#F5F0E5';await fonts();var img=grab(src,mirror),m=cleanMask(await seg(img));
  var W=1080,H=1440,c=document.createElement('canvas');c.width=W;c.height=H;var g=c.getContext('2d'),bb=m.bb,bw=bb[2]-bb[0],bh=bb[3]-bb[1],cx=(bb[0]+bb[2])/2,s=Math.min(W*.95/bw,H*.86/bh),headTop=H*.18;
  var ox=W*.5-cx*s,oy=headTop-bb[1]*s;if(oy+img.height*s<H)oy=H-img.height*s;

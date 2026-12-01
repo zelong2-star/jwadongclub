@@ -391,5 +391,7 @@ async function make(src,mirror,no,name){
  g.fillStyle=IV;if((window.__covStyle=='D')){g.save();g.translate(NX,H-52);g.rotate(-.05);g.font='64px JWDD, Pretendard, sans-serif';g.textAlign=NA;g.fillText('오늘의 주인공!',0,0);g.restore()}else{g.font=BC(54,1,600);g.textAlign=NA;g.fillText("Today's Star",NX,H-62)}
  return c}
 window.JWcover=make;
-window.JWcoverWarm=function(){fonts().catch(function(){});getSeg().catch(function(){})};
+window.JWcoverWarm=function(){fonts().catch(function(){});getSeg().catch(function(){});
+ /* 고품질 누끼가 켜져 있으면 카메라 화면을 보는 동안 모델을 미리 받고 한 번 돌려 둠 */
+ if(hqOn()){var t=document.createElement('canvas');t.width=t.height=96;var tg=t.getContext('2d');tg.fillStyle='#888';tg.fillRect(0,0,96,96);segHQ(t).catch(function(){})}};
 })();

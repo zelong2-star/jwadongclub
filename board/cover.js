@@ -585,7 +585,16 @@ function skinSrc(src,mirror){if(window.__noSkin)return Promise.resolve(null);if(
 window.JWcover=function(src,mirror,no,name,o){o=o||{};var run=function(){PG(6,'준비 중');applyStyle(o.style||(function(){try{return localStorage.getItem('jwcov-style')}catch(e){}})()||'blue');EYEG=null;return skinSrc(src,mirror).then(function(s2){return make(s2||src,s2?false:mirror,no,name,o.hq==null?hqOn():o.hq)}).then(function(c){PG(90,'마무리 중');return eyeGeo().then(function(g){if(g)c.__eye=g;PG(100,'완성');return c})})};var r=q.then(run,run);q=r.catch(function(){});return r};
 window.JWcoverHQReady=function(src){var e=maskCache.get(src);return !!(e&&e.done)};
 window.JWcoverStyles=['blue','mono','swiss','circle','sports'];
-window.JWcoverWarm=function(){/* 카메라가 켜지는 동안 화면이 끊기지 않도록 무거운 준비는 시간차를 두고 */setTimeout(function(){if(!window.JWskin)loadScript(BASE+'skin.js'+VQ).catch(function(){});window.JWcoverOverlayReady&&window.JWcoverOverlayReady();fonts().catch(function(){})},900);setTimeout(function(){getSeg().catch(function(){})},1800);
- /* 고품질 누끼가 켜져 있으면 카메라 화면을 보는 동안 모델을 미리 받고 한 번 돌려 둠 */
+window.JWcoverWarm=function(){/* 찍기 전에 모델·폰트·보정 파일을 미리 준비하고 한 번씩 돌려 둠 (찍는 도중 끊기지 않게). 끝나면 resolve */
+ if(window.__warmP)return window.__warmP;
+ var tc=document.createElement('canvas');tc.width=96;tc.height=128;var tg=tc.getContext('2d');tg.fillStyle='#8a7';tg.fillRect(0,0,96,128);
+ var nap=function(ms){return new Promise(function(ok){setTimeout(ok,ms)})},sf=function(f){try{return Promise.resolve(f()).catch(function(){})}catch(e){return Promise.resolve()}};
+ window.__warmP=(async function(){await nap(250);
+  await sf(function(){return window.JWskin?0:loadScript(BASE+'skin.js'+VQ)});await sf(function(){return window.JWcoverOverlayReady&&window.JWcoverOverlayReady()});await nap(30);
+  await sf(fonts);await nap(30);
+  await sf(function(){return seg(tc)});await nap(30);
+  await sf(async function(){var fa=await getFaceApi();await fa.detectSingleFace(tc,new fa.TinyFaceDetectorOptions({inputSize:128,scoreThreshold:.4})).withFaceLandmarks(true)});
+  window.__warmDone=1})();
+ return window.__warmP;
  };
 })();

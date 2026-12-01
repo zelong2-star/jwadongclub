@@ -605,9 +605,9 @@ window.JWcoverText=async function(no,name,o){o=o||{};try{await fonts()}catch(e){
  var num=String(no),nf=190*K,th=62*K;g.font='italic 800 '+Math.round(nf)+'px JWBC, Impact, sans-serif';var nw=0,i;for(i=0;i<num.length;i++)nw+=g.measureText(num[i]).width-8*K;g.font='italic 800 '+Math.round(th)+'px JWBC, Impact, sans-serif';var tw=g.measureText('th').width+6*K;
  var maxW=(480-52)*K,sc=1;if(nw+tw>maxW)sc=maxW/(nw+tw);nf*=sc;th*=sc;
  g.font='italic 800 '+Math.round(nf)+'px JWBC, Impact, sans-serif';var x=26*K;for(i=0;i<num.length;i++){g.fillText(num[i],x,Math.round(196*K+nf*.8));x+=g.measureText(num[i]).width-8*K*sc}
- g.font='italic 800 '+Math.round(th)+'px JWBC, Impact, sans-serif';g.fillText('th',x+6*K*sc-4*K,Math.round(196*K+nf*.8-nf*.56+th*.02));
+ g.font='italic 800 '+Math.round(th)+'px JWBC, Impact, sans-serif';g.fillText('th',x+6*K*sc-4*K+18,Math.round(196*K+nf*.8-nf*.56+th*.02));
  g.font='800 '+Math.round(26*K)+'px JWPL, Pretendard, sans-serif';g.textAlign='right';g.fillText(num+'번째 출석회원',(480-30)*K,Math.round(384*K)); /* 교환 상품 원형 도장: 번호 오른쪽 빈 곳 */
- if(o.prize){var reE=x+6*K*sc-4*K+(g.font='italic 800 '+Math.round(th)+'px JWBC, Impact, sans-serif',g.measureText('th').width),av=(W-50)-(reE+24),R=Math.min(150,av/2);if(R>=60){var s9=R/150,cx9=reE+24+R,cy9=620;g.save();g.translate(cx9,cy9);g.rotate(-.14);
+ if(o.prize){var reE=x+6*K*sc-4*K+18+(g.font='italic 800 '+Math.round(th)+'px JWBC, Impact, sans-serif',g.measureText('th').width),av=(W-50)-(reE+24),R=Math.min(150,av/2);if(R>=60){var s9=R/150,cx9=(reE+24+(W-50))/2,cy9=620;g.save();g.translate(cx9,cy9);g.rotate(.26);
   g.beginPath();g.arc(0,0,R-2,0,7);g.fillStyle=INK;g.fill();g.beginPath();g.arc(0,0,R-16*s9,0,7);g.strokeStyle='#FFD400';g.lineWidth=5*s9;g.stroke();
   var wd=String(o.prize).split(/\s+/).slice(0,3),n9=wd.length,fs9=(n9>2?46:56)*s9,mx=1.45*R,k9;for(k9=0;k9<wd.length;k9++){g.font='800 '+fs9+'px JWPL, Pretendard, sans-serif';var w9=g.measureText(wd[k9]).width;if(w9>mx)fs9=Math.floor(fs9*mx/w9)}
   var lf=26*s9,lh=fs9*1.14,tot=lf*1.5+n9*lh,y0=-tot/2;g.textAlign='center';g.fillStyle='#FFD400';g.font='800 '+lf+'px JWPL, Pretendard, sans-serif';g.fillText('교환 상품',0,y0+lf);

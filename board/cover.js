@@ -404,14 +404,15 @@ async function make(src,mirror,no,name,hq){
  if(window.__covStyle&&window.__covStyle!='V'&&window.__covStyle!='M')covBg(g,W,H,window.__covStyle);
  /* 뒤: 제호 */
  var BC=function(sz,it,wt){return (it?'italic ':'')+wt+' '+sz+'px JWBC, Impact, sans-serif'};
- g.fillStyle=IV;g.textAlign='center';g.textBaseline='alphabetic';var fs=600;g.font=BC(fs,1,800);while(g.measureText('JWADONG').width>W-60&&fs>60){fs-=6;g.font=BC(fs,1,800)}
- g.save();g.translate(W/2,H*.275);g.scale(1,1.2);if(window.__covStyle=='E'){g.lineWidth=11;g.strokeStyle='#15110d';g.lineJoin='round';g.strokeText('JWADONG',0,0)}g.fillText('JWADONG',0,0);g.restore();
+ var mast=function(){ g.fillStyle=IV;g.textAlign='center';g.textBaseline='alphabetic';var fs=600;g.font=BC(fs,1,800);while(g.measureText('JWADONG').width>W-60&&fs>60){fs-=6;g.font=BC(fs,1,800)}
+ g.save();g.translate(W/2,H*.275);g.scale(1,1.2);if(window.__covStyle=='E'){g.lineWidth=11;g.strokeStyle='#15110d';g.lineJoin='round';g.strokeText('JWADONG',0,0)}g.fillText('JWADONG',0,0);g.restore();};
  /* 가운데: 사람 */
  var pc=document.createElement('canvas');pc.width=W;pc.height=H;var pg=pc.getContext('2d');pg.imageSmoothingQuality='high';pg.drawImage(resizeHQ(imgF,img.width*s,img.height*s),ox,oy);
  pg.globalCompositeOperation='destination-in';pg.drawImage(m.c,ox,oy,img.width*s,img.height*s);
  stg('3누끼직후',pc);if(window.__covStyle=='V'||window.__fin||window.__covStyle=='M')vFx(pc,W,H);if(window.__covStyle=='M')monoFx(pc,W,H);if(window.__covStyle=='V'||window.__fin||window.__covStyle=='M')detailFx(pc,W,H,await facePts(img,s,ox,oy));stg('4보정후',pc);
  try{var wm=localStorage.getItem('jwcov-wc');if(wm=='v'||wm=='d')wcFx(pc,W,H,wm,W*.5)}catch(e){try{console.warn('wc',e)}catch(_){}}
  try{if(window.__covStyle!='M'&&(window.__fin||window.__covStyle=='V'||localStorage.getItem('jwcov-tp')=='1'&&(window.__covStyle!='D'||window.__tpv)))tornPaper(g,m.c,ox,oy,img.width*s,img.height*s,W,H)}catch(e){try{console.warn('tp',e)}catch(_){}}
+ mast();
  g.save();if(window.__covStyle!='M'){g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=36;g.shadowOffsetY=6}g.drawImage(pc,0,0);g.restore();
  if(window.__covStyle=='M')gradeM(g,W,H);else if(window.__covStyle=='V')gradeV(g,W,H);else if(window.__fin)gradeF(g,W,H);else if(window.__covStyle=='D'&&window.__rt)gradeR(g,W,H,window.__rt);else if(window.__covStyle)covGrade(g,W,H,window.__covStyle);else grade(g,W,H);var vg=g.createRadialGradient(W/2,H*.45,H*.3,W/2,H*.5,H*.8);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.35)');g.fillStyle=vg;g.fillRect(0,0,W,H);
  /* 앞: 글자 */

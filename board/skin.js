@@ -5,7 +5,7 @@
 (function(){
 var PR={
  natural:  {mid:.50,hi:.92,spot:.35,dd:.30,shine:.30,red:.35,tone:.30,sharp:.20},
- beauty:   {mid:.70,hi:.80,spot:.59,dd:.50,shine:.45,red:.50,tone:.45,sharp:.24},
+ beauty:   {mid:.63,hi:.82,spot:.53,dd:.45,shine:.40,red:.45,tone:.40,sharp:.24},
  celebrity:{mid:.93,hi:.62,spot:.90,dd:.80,shine:.70,red:.75,tone:.70,sharp:.30}
 };
 function box(src,dst,w,h,r,tmp){var x,y,a,b,o,pre=new Float64Array(Math.max(w,h)+1);

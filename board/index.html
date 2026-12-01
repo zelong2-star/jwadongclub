@@ -4123,10 +4123,11 @@ function addWc(after){if(!after||document.getElementById('wcrow'))return;var r=d
  after.parentNode.insertBefore(r,after.nextSibling);
  /* 재용님이 대화에서 준 링크: live.txt 첫 줄 주소가 새로 바뀌면 이 기기의 LIVE 링크로 자동 저장 */
  try{fetch('live.txt?t='+Date.now(),{cache:'no-store'}).then(function(x){return x.ok?x.text():''}).then(function(t){var u=(t||'').split(/\r?\n/).map(function(s){return s.trim()}).filter(function(s){return s&&s[0]!='#'})[0]||'';if(!/^https?:\/\//i.test(u))return;var seen='';try{seen=localStorage.getItem('jwlive-txt')||''}catch(e){}if(u!==seen){try{localStorage.setItem('jwlive-txt',u);localStorage.setItem('jwlive-stream',u)}catch(e){}try{toast('새 LIVE 링크를 받아왔어요',1)}catch(e){}}}).catch(function(){})}catch(e){}}
-/* '출석/대기' 제목을 눌러도 회원명단(출석 이름박스)이 열리게 */
-(function(){var c=document.createElement('style');c.textContent='.wtc .h>b{cursor:pointer}';document.head.appendChild(c);
-document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('.wtc .h>b');if(!b)return;var a=b.parentNode.querySelector('[data-a=att]');if(a){e.preventDefault();a.click()}},false);
-new MutationObserver(function(){[].forEach.call(document.querySelectorAll('.wtc .h>b:not([role])'),function(b){b.setAttribute('role','button');b.setAttribute('tabindex','0');b.setAttribute('aria-label','출석 명단 열기');b.onkeydown=function(e){if(e.key=='Enter'||e.key==' '){e.preventDefault();b.click()}}})}).observe(document.body,{childList:true,subtree:true})})();
+/* '출석/대기' 제목(과 그 줄의 빈 곳)을 눌러도 검색칸을 눌렀을 때와 같은 '아직 출석 안 한 선수' 이름 목록 팝업이 열리게 (키보드는 안 뜸) */
+(function(){var c=document.createElement('style');c.textContent='.wtc .h,.wtc .h>b{cursor:pointer}';document.head.appendChild(c);
+function openWq(){var w=document.getElementById('wq');if(!w)return;w.readOnly=true;w.inputMode='none';if(document.activeElement===w)w.blur();w.focus();if(!document.getElementById('wqd')){try{wqOpen()}catch(_){}}}
+document.addEventListener('click',function(e){var t=e.target,h=t&&t.closest&&t.closest('.wtc .h');if(!h)return;if(t!==h&&!t.closest('.wtc .h>b'))return;e.preventDefault();openWq()},false);
+new MutationObserver(function(){[].forEach.call(document.querySelectorAll('.wtc .h>b:not([role])'),function(b){b.setAttribute('role','button');b.setAttribute('tabindex','0');b.setAttribute('aria-label','출석할 이름 목록 열기');b.onkeydown=function(e){if(e.key=='Enter'||e.key==' '){e.preventDefault();b.click()}}})}).observe(document.body,{childList:true,subtree:true})})();
 function addNp(after){var r=document.createElement('div');r.className='sr';r.id='lvnp';
  function dw(){r.innerHTML='<span class="tn">관리자 비밀번호<small class="mu">회원 폰에서 \'김재용\' 이름 선택·공지 쓰기용 · '+(NPW()?'설정됨':'아직 없음')+'</small></span><span class="fl"><input id="lvnpi" class="in" type="password" autocomplete="off" placeholder="새 비밀번호" style="width:110px"><button class="b o sm" id="lvnpb">저장</button></span>';
   r.querySelector('#lvnpb').onclick=function(){var v=r.querySelector('#lvnpi').value.trim();if(v.length<4){try{toast('비밀번호는 4자 이상으로 해 주세요',1)}catch(e){}return}hash('adm-'+v).then(function(h){try{localStorage.setItem('jwlive-npw',h)}catch(e){}dw();if(CFG.h)push(true);try{toast('관리자 비밀번호를 저장했어요',1)}catch(e){}})}}

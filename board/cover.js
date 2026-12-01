@@ -326,13 +326,16 @@ function gradeM(g,W,H){var im=g.getImageData(0,0,W,H),d=im.data;
  for(var i=0;i<d.length;i+=4){var n=(Math.random()+Math.random()-1)*.022*255;var v=d[i]+n;v=v<0?0:v>255?255:v;d[i]=d[i+1]=d[i+2]=v}g.putImageData(im,0,0)}
 
 /* 프레임 시안 3종: polaroid(즉석사진) / card(선수카드) / circle(원형 배지) */
+/* 머리 중심 x: 마스크 윗부분(머리·머리카락) 평균 위치. 셀카에서 한쪽 팔·어깨 때문에 몸통 중심이 얼굴과 어긋나는 것을 막음 */
+function headCx(m,bb){try{var c=m.c,g=c.getContext('2d'),y0=Math.max(0,Math.round(bb[1])),h=Math.max(4,Math.min(c.height-y0,Math.round((bb[3]-bb[1])*.22))),d=g.getImageData(0,y0,c.width,h).data,sx=0,n=0,x,y;
+ for(y=0;y<h;y++)for(x=0;x<c.width;x++){if(d[(y*c.width+x)*4+3]>128){sx+=x;n++}}if(n>20)return sx/n}catch(e){}return (bb[0]+bb[2])/2}
 async function makeF(src,mirror,no,name,SRC,HQ){
  await fonts();var img=grab(src,mirror),imgF=grab(src,mirror,3200),m=await getMask(img,SRC,HQ),kind=window.__frame||'polaroid';
- var W=1080,H=1440,c=document.createElement('canvas');c.width=W;c.height=H;var g=c.getContext('2d'),bb=m.bb,bw=bb[2]-bb[0],bh=bb[3]-bb[1],cx=(bb[0]+bb[2])/2;
+ var W=1080,H=1440,c=document.createElement('canvas');c.width=W;c.height=H;var g=c.getContext('2d'),bb=m.bb,bw=bb[2]-bb[0],bh=bb[3]-bb[1],cx=headCx(m,bb);
  var d=new Date(),ds=d.getFullYear()+'.'+('0'+(d.getMonth()+1)).slice(-2)+'.'+('0'+d.getDate()).slice(-2),ns=String(no),nm=String(name||'').toUpperCase();
  var PF=function(w,sz){return w+' '+sz+'px JWPL, Pretendard, "Noto Sans KR", sans-serif'},BC=function(sz){return 'italic 800 '+sz+'px JWBC, Impact, sans-serif'},HW=function(sz){return '400 '+sz+'px JWDD, Pretendard, sans-serif'};
  var Y='#FFD400',NV='#14295F';
- function person(tw,th,pcx,ptop){var s=Math.min(tw/bw,th/bh),ox=pcx-cx*s,oy=ptop-bb[1]*s,pc=document.createElement('canvas');EYEG={img:img,s:s,ox:ox,oy:oy};pc.width=W;pc.height=H;var pg=pc.getContext('2d');pg.imageSmoothingQuality='high';pg.drawImage(resizeHQ(imgF,img.width*s,img.height*s),ox,oy);pg.globalCompositeOperation='destination-in';pg.drawImage(m.c,ox,oy,img.width*s,img.height*s);return {pc:pc,s:s,ox:ox,oy:oy}}
+ function person(tw,th,pcx,ptop){var s=Math.max(Math.min(tw/bw,th/bh),th/bh),ox=pcx-cx*s,oy=ptop-bb[1]*s,pc=document.createElement('canvas');EYEG={img:img,s:s,ox:ox,oy:oy};pc.width=W;pc.height=H;var pg=pc.getContext('2d');pg.imageSmoothingQuality='high';pg.drawImage(resizeHQ(imgF,img.width*s,img.height*s),ox,oy);pg.globalCompositeOperation='destination-in';pg.drawImage(m.c,ox,oy,img.width*s,img.height*s);return {pc:pc,s:s,ox:ox,oy:oy}}
  function fit(txt,font,maxW,sz){g.font=font(sz);while(g.measureText(txt).width>maxW&&sz>24){sz-=2;g.font=font(sz)}return sz}
  function rr(x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
  if(kind=='polaroid'){
@@ -436,7 +439,7 @@ async function makeS(src,mirror,no,name,SRC,HQ){
  await fonts();var img=grab(src,mirror),imgF=grab(src,mirror,3200),m=await getMask(img,SRC,HQ);stg('1원본',src);stg('2누끼입력(저해상도)',img);
  var W=1080,H=1440,M=56,RED='#FFD400',INK='#111',BG='#F4F2ED',c=document.createElement('canvas');c.width=W;c.height=H;var g=c.getContext('2d');
  if(window.__pal){BG=window.__pal.bg;INK=window.__pal.ink;RED=window.__pal.acc}
- var bb=m.bb,bw=bb[2]-bb[0],bh=bb[3]-bb[1],cx=(bb[0]+bb[2])/2,s=Math.min(W*.95/bw,H*.86/bh);
+ var bb=m.bb,bw=bb[2]-bb[0],bh=bb[3]-bb[1],cx=headCx(m,bb),s=Math.max(Math.min(W*.95/bw,H*.86/bh),(H-H*.13)/(img.height-bb[1]));
  var ox=W*.5-cx*s,oy=H*.13-bb[1]*s;if(oy+img.height*s<H)oy=H-img.height*s;EYEG={img:img,s:s,ox:ox,oy:oy};
  g.fillStyle=BG;g.fillRect(0,0,W,H);
  var F=function(w,sz){return w+' '+sz+'px JWPL, Pretendard, "Helvetica Neue", Helvetica, Arial, "Noto Sans KR", sans-serif'};
@@ -488,7 +491,7 @@ async function make(src,mirror,no,name,hq){
  if(window.__covStyle=='S')return makeS(src,mirror,no,name,src,hq);
  if(window.__covStyle=='F')return makeF(src,mirror,no,name,src,hq);
  IV=(window.__covStyle=='M')?'#F4F4F4':'#F5F0E5';await fonts();var SRC=src,HQ=hq,img=grab(src,mirror),imgF=grab(src,mirror,3200),m=await getMask(img,SRC,HQ);stg('1원본',src);stg('2누끼입력(저해상도)',img);
- var W=1080,H=1440,c=document.createElement('canvas');c.width=W;c.height=H;var g=c.getContext('2d'),bb=m.bb,bw=bb[2]-bb[0],bh=bb[3]-bb[1],cx=(bb[0]+bb[2])/2,s=Math.min(W*.95/bw,H*.86/bh),headTop=H*.18;
+ var W=1080,H=1440,c=document.createElement('canvas');c.width=W;c.height=H;var g=c.getContext('2d'),bb=m.bb,bw=bb[2]-bb[0],bh=bb[3]-bb[1],cx=headCx(m,bb),headTop=H*.18,s=Math.max(Math.min(W*.95/bw,H*.86/bh),(H-headTop)/(img.height-bb[1]));
  var ox=W*.5-cx*s,oy=headTop-bb[1]*s;if(oy+img.height*s<H)oy=H-img.height*s;EYEG={img:img,s:s,ox:ox,oy:oy};
  var bgS=Math.max(W/img.width,H/img.height)*1.35;g.save();g.filter=(window.__covStyle=='M'?'grayscale(1) blur(50px) brightness(.5) contrast(1.1)':window.__covStyle=='V'?'blur(48px) brightness(.9) saturate(.45)':'blur(28px) brightness(.88) saturate(.92)');g.drawImage(img,W/2-(cx*bgS),H*.1-bb[1]*bgS*.6,img.width*bgS,img.height*bgS);g.restore();
  g.fillStyle='rgba(18,16,14,.25)';g.fillRect(0,0,W,H);

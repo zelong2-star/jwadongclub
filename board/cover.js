@@ -83,16 +83,6 @@ function resizeHQ(src,tw,th){tw=Math.round(tw);th=Math.round(th);var cur=src,cw=
  var o=document.createElement('canvas');o.width=tw;o.height=th;var og=o.getContext('2d');og.imageSmoothingQuality='high';og.drawImage(cur,0,0,tw,th);return o}
 var STG=null;function stg(n,cv){if(!window.__covDbg)return;STG=STG||{};var c=document.createElement('canvas');c.width=cv.width||cv.naturalWidth;c.height=cv.height||cv.naturalHeight;c.getContext('2d').drawImage(cv,0,0);STG[n]=c;window.__covStages=STG}
 var MON=['JANUARY','FEBRUARY','MARCH','APRIL','MAY','JUNE','JULY','AUGUST','SEPTEMBER','OCTOBER','NOVEMBER','DECEMBER'];
-/* 수채화 반반 효과(테스트): 사람 사진 절반을 수채화로 */
- var bc=document.createElement('canvas');bc.width=W;bc.height=H;var bg=bc.getContext('2d');bg.imageSmoothingQuality='high';bg.filter='blur(2px) saturate(1.12) brightness(1.1)';bg.drawImage(sm,0,0,W,H);var P=bg.getImageData(0,0,W,H).data;
- var nw=Math.ceil(W/36),nh=Math.ceil(H/36),nc=document.createElement('canvas');nc.width=nw;nc.height=nh;var ng=nc.getContext('2d'),ni=ng.createImageData(nw,nh),sd=7,j;for(j=0;j<ni.data.length;j+=4){sd=(sd*16807)%2147483647;ni.data[j]=ni.data[j+1]=ni.data[j+2]=sd%256;ni.data[j+3]=255}ng.putImageData(ni,0,0);
- var nb=document.createElement('canvas');nb.width=W;nb.height=H;var nq=nb.getContext('2d');nq.imageSmoothingQuality='high';nq.drawImage(nc,0,0,W,H);var N=nq.getImageData(0,0,W,H).data;
- var L=new Float32Array(W*H),i;for(i=0;i<L.length;i++){j=i*4;L[i]=.3*P[j]+.59*P[j+1]+.11*P[j+2]}
- for(var y=1;y<H-1;y++)for(var x=1;x<W-1;x++){i=y*W+x;j=i*4;if(!S[j+3])continue;
-  var d=mode=='d'?(x-cx)+(y-H*.5)*.55:x-cx,t=1/(1+Math.exp(-(d+(N[j]-128)*.5)/7));if(t<.003)continue;
-  var e=Math.abs(L[i+1]-L[i-1])+Math.abs(L[i+W]-L[i-W]),f=1-Math.min(.5,e/50),g=1+(N[j]-128)/128*.05;
-  for(var q=0;q<3;q++){var o=S[j+q],pv=P[j+q],pq=Math.round(pv/30)*30,p=(pv*.6+pq*.4)*f*g;S[j+q]=o*(1-t)+Math.max(0,Math.min(255,p))*t}}
- pg.putImageData(im,0,0)}
 
 function tornPaper(g,mk,ox,oy,iw,ih,W,H){var T=window.__tpv==5?[[.22,[247,245,238]]]:window.__tpv==6?[[.36,[22,18,15,0]],[.2,[247,245,238]]]:window.__tpv==7?[[.4,[247,245,238]]]:window.__tpv==4?[[3,[247,245,238]],[2.1,[24,66,150,0]]]:window.__tpv==2?[[1,[196,160,112]]]:window.__tpv==3?[[2,[196,160,112]],[1,[247,245,238]]]:[[window.__tpv==1?1.15:1,[247,245,238]]];if(window.__fin)T=[[.62,[232,219,192],-8,5],[.4,[244,236,216],6,-4],[.21,[251,248,238],0,0]];else if(window.__covStyle=='V')T=[[.64,[222,203,172],-9,6],[.42,[238,228,207],7,-4],[.22,[249,245,235],0,0]];T.forEach(function(q){tpLayer(g,mk,ox,oy,iw,ih,W,H,q[0],q[1],q[2],q[3])})}
 function tpLayer(g,mk,ox,oy,iw,ih,W,H,Rm,col,dx,dy){

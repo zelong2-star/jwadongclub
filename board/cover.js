@@ -278,7 +278,7 @@ function gradeM(g,W,H){var im=g.getImageData(0,0,W,H),d=im.data;
 /* SWISS EDITION: 스위스 타이포 · 오프화이트 · 블랙/레드 */
 async function makeS(src,mirror,no,name){
  await fonts();var img=grab(src,mirror),m=cleanMask(await seg(img));
- var W=1080,H=1440,M=56,RED='#E30613',INK='#111',BG='#F4F2ED',c=document.createElement('canvas');c.width=W;c.height=H;var g=c.getContext('2d');
+ var W=1080,H=1440,M=56,RED='#F7A600',INK='#111',BG='#F4F2ED',c=document.createElement('canvas');c.width=W;c.height=H;var g=c.getContext('2d');
  var bb=m.bb,bw=bb[2]-bb[0],bh=bb[3]-bb[1],cx=(bb[0]+bb[2])/2,s=Math.min(W*.95/bw,H*.86/bh);
  var ox=W*.5-cx*s,oy=H*.13-bb[1]*s;if(oy+img.height*s<H)oy=H-img.height*s;
  g.fillStyle=BG;g.fillRect(0,0,W,H);

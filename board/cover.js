@@ -5,7 +5,7 @@ var IV='#F5F0E5',YE='#FFD400',BASE=(function(){var s=document.currentScript;retu
 function loadScript(u){return new Promise(function(ok,no){var s=document.createElement('script');s.src=u;s.onload=ok;s.onerror=function(){no(new Error('load '+u))};document.head.appendChild(s)})}
 var fontsP=null;
 function fonts(){if(fontsP)return fontsP;var defs=[['normal','600','fonts/bc600.woff2'],['italic','600','fonts/bc600i.woff2'],['italic','800','fonts/bc800i.woff2']];
- if(window.__covStyle=='D'){defs=defs.concat([['normal','400','fonts/ys.woff2','JWYS'],['normal','400','fonts/dd.woff2','JWDD']])}
+ if(window.__covStyle=='D'){defs=defs.concat([['normal','400','fonts/dh.woff2','JWDH'],['normal','400','fonts/dd.woff2','JWDD']])}
  fontsP=Promise.all(defs.map(function(d){var f=new FontFace(d[3]||'JWBC','url('+BASE+d[2]+')',{style:d[0],weight:d[1]});return f.load().then(function(x){document.fonts.add(x)})})).then(function(){return Promise.all(['800 40px Pretendard','700 40px Pretendard','600 40px Pretendard'].map(function(f){return document.fonts.load(f,'출석회원번째홍길동')}))});return fontsP}
 var ssP=null;
 function getSeg(){if(ssP)return ssP;ssP=(async function(){if(typeof SelfieSegmentation==='undefined')await loadScript(BASE+'face/seg/selfie_segmentation.js');
@@ -98,23 +98,34 @@ function covBg(g,W,H,st){
   var sparkle=function(x,y,r){g.beginPath();g.moveTo(x,y-r);g.quadraticCurveTo(x,y,x+r*.7,y);g.quadraticCurveTo(x,y,x,y+r);g.quadraticCurveTo(x,y,x-r*.7,y);g.quadraticCurveTo(x,y,x,y-r);g.fill()};
   var heart=function(x,y,r){g.beginPath();g.moveTo(x,y+r*.9);g.bezierCurveTo(x-r*1.6,y-r*.2,x-r*.7,y-r*1.2,x,y-r*.4);g.bezierCurveTo(x+r*.7,y-r*1.2,x+r*1.6,y-r*.2,x,y+r*.9);g.lineWidth=5;g.stroke()};
   var drop=function(x,y,r){g.beginPath();g.moveTo(x,y-r*1.4);g.quadraticCurveTo(x+r,y,x,y+r*.7);g.quadraticCurveTo(x-r,y,x,y-r*1.4);g.lineWidth=4;g.stroke()};
-  var shuttle=function(x,y,sc,rot){T0(x,y,rot,function(){g.scale(sc,sc);g.lineWidth=5;g.beginPath();g.arc(0,34,20,0,7);g.stroke();
-    g.beginPath();g.moveTo(-18,28);g.lineTo(-52,-52);g.moveTo(18,28);g.lineTo(52,-52);g.moveTo(0,16);g.lineTo(0,-58);g.moveTo(-9,22);g.lineTo(-27,-56);g.moveTo(9,22);g.lineTo(27,-56);g.stroke();
-    g.beginPath();g.moveTo(-52,-52);g.quadraticCurveTo(0,-76,52,-52);g.stroke();g.beginPath();g.moveTo(-40,-14);g.quadraticCurveTo(0,0,40,-14);g.stroke()})};
-  var racket=function(x,y,sc,rot){T0(x,y,rot,function(){g.scale(sc,sc);g.lineWidth=6;g.beginPath();g.ellipse(0,-56,46,62,0,0,7);g.stroke();
-    g.lineWidth=2.5;for(var i=-3;i<=3;i++){g.beginPath();g.moveTo(i*12,-56-58*Math.sqrt(Math.max(0,1-Math.pow(i*12/46,2))));g.lineTo(i*12,-56+58*Math.sqrt(Math.max(0,1-Math.pow(i*12/46,2))));g.stroke()}
-    for(var k=-4;k<=4;k++){var yy=-56+k*13,hw=46*Math.sqrt(Math.max(0,1-Math.pow(k*13/62,2)));g.beginPath();g.moveTo(-hw,yy);g.lineTo(hw,yy);g.stroke()}
-    g.lineWidth=7;g.beginPath();g.moveTo(-8,4);g.lineTo(-5,34);g.moveTo(8,4);g.lineTo(5,34);g.stroke();g.lineWidth=11;g.beginPath();g.moveTo(0,34);g.lineTo(0,104);g.stroke()})};
+  var shuttle=function(x,y,sc,rot){T0(x,y,rot,function(){g.scale(sc,sc);
+    var N=14,rimY=-78,rimR=50;
+    /* 깃털 */ for(var i=0;i<N;i++){var t=(i+.5)/N*2-1,x1=t*17,x2=t*rimR;g.beginPath();g.moveTo(x1-3,24);g.lineTo(x2-5,rimY);g.lineTo(x2+5,rimY);g.lineTo(x1+3,24);g.closePath();g.fillStyle='rgba(255,255,255,'+(i%2?.30:.16)+')';g.fill();g.lineWidth=2.6;g.stroke()}
+    g.beginPath();g.ellipse(0,rimY,rimR+5,11,0,0,7);g.fillStyle='rgba(255,255,255,.10)';g.fill();g.lineWidth=5;g.stroke();
+    g.lineWidth=3.5;g.beginPath();g.ellipse(0,-34,34,7,0,0,Math.PI);g.stroke();
+    /* 코르크 */ g.beginPath();g.moveTo(-22,22);g.quadraticCurveTo(-26,60,0,64);g.quadraticCurveTo(26,60,22,22);g.quadraticCurveTo(0,32,-22,22);g.closePath();g.fillStyle='#ffd400';g.fill();g.lineWidth=5;g.strokeStyle='#fff';g.stroke();
+    g.strokeStyle='rgba(21,17,13,.45)';g.lineWidth=3;g.beginPath();g.moveTo(-23,38);g.quadraticCurveTo(0,48,23,38);g.stroke();g.strokeStyle='#fff';
+    g.fillStyle='#fff'})};
+  var racket=function(x,y,sc,rot){T0(x,y,rot,function(){g.scale(sc,sc);var cy=-84,rx=54,ry=70;
+    /* 줄 */ g.save();g.beginPath();g.ellipse(0,cy,rx-6,ry-6,0,0,7);g.clip();g.strokeStyle='rgba(255,255,255,.78)';g.lineWidth=1.8;
+    for(var i=-5;i<=5;i++){g.beginPath();g.moveTo(i*10,cy-ry);g.lineTo(i*10,cy+ry);g.stroke()}for(var k=-7;k<=7;k++){g.beginPath();g.moveTo(-rx,cy+k*10);g.lineTo(rx,cy+k*10);g.stroke()}g.restore();
+    g.strokeStyle='#fff';
+    /* 프레임 (이중선) */ g.lineWidth=9;g.beginPath();g.ellipse(0,cy,rx,ry,0,0,7);g.stroke();g.strokeStyle='#2a68bd';g.lineWidth=2.5;g.beginPath();g.ellipse(0,cy,rx,ry,0,0,7);g.stroke();g.strokeStyle='#fff';
+    g.lineWidth=3;g.beginPath();g.ellipse(0,cy,rx-10,ry-10,0,3.6,4.8);g.stroke();
+    /* 목 (Y) */ g.lineWidth=8;g.beginPath();g.moveTo(-24,cy+ry-8);g.quadraticCurveTo(-14,cy+ry+14,-5,cy+ry+46);g.moveTo(24,cy+ry-8);g.quadraticCurveTo(14,cy+ry+14,5,cy+ry+46);g.stroke();
+    g.lineWidth=10;g.beginPath();g.moveTo(0,cy+ry+22);g.lineTo(0,cy+ry+82);g.stroke();
+    /* 그립 */ var gy=cy+ry+70;g.beginPath();g.moveTo(-11,gy);g.lineTo(11,gy);g.lineTo(13,gy+104);g.quadraticCurveTo(0,gy+116,-13,gy+104);g.closePath();g.fillStyle='#ffd400';g.fill();g.lineWidth=5;g.stroke();
+    g.strokeStyle='rgba(21,17,13,.5)';g.lineWidth=3;for(var w=0;w<6;w++){g.beginPath();g.moveTo(-12,gy+12+w*16);g.lineTo(12,gy+22+w*16);g.stroke()}g.strokeStyle='#fff'})};
   var crown=function(x,y,sc){T0(x,y,0,function(){g.scale(sc,sc);g.lineWidth=6;g.beginPath();g.moveTo(-34,22);g.lineTo(-40,-18);g.lineTo(-16,2);g.lineTo(0,-28);g.lineTo(16,2);g.lineTo(40,-18);g.lineTo(34,22);g.closePath();g.stroke()})};
   var bolt=function(x,y,sc,rot){T0(x,y,rot,function(){g.scale(sc,sc);g.lineWidth=5;g.beginPath();g.moveTo(10,-40);g.lineTo(-14,4);g.lineTo(2,6);g.lineTo(-10,44);g.lineTo(22,-8);g.lineTo(4,-10);g.closePath();g.stroke()})};
   var word=function(t,x,y,sz,rot){T0(x,y,rot,function(){g.font=sz+'px JWDD, "Noto Sans KR", sans-serif';g.textAlign='center';g.fillText(t,0,0)})};
   g.globalAlpha=.95;
   /* 셔틀콕 궤적 */ g.save();g.setLineDash([2,20]);g.lineWidth=6;g.beginPath();g.moveTo(170,640);g.quadraticCurveTo(540,150,900,610);g.stroke();g.restore();
-  shuttle(150,600,1.5,-35);racket(935,700,1.7,28);
+  shuttle(190,700,1.5,-30);racket(925,640,1.4,22);
   for(var i=0;i<3;i++)line(840+i*0,560+i*28,790,552+i*28,5);
   bolt(870,520,1.1,12);sparkle(990,560,22);
-  word('스매시!',150,790,84,-9);word('파이팅!',935,470,76,7);word('GO!',95,960,70,6);word('클리어~',155,470,62,-5);
-  heart(80,870,20);heart(990,860,17);heart(1010,1075,14);
+  word('스매시!',160,880,84,-9);word('파이팅!',935,470,76,7);word('GO!',90,1010,70,6);word('클리어~',155,470,62,-5);
+  heart(70,950,20);heart(990,860,17);heart(1010,1075,14);
   drop(215,545,9);drop(240,590,7);drop(840,330,9);drop(860,372,7);
   sparkle(60,720,24);sparkle(1000,300,26);sparkle(80,1110,20);sparkle(960,1180,20);sparkle(210,1050,16);sparkle(870,820,16);
   crown(930,90,1.0);
@@ -159,12 +170,12 @@ async function make(src,mirror,no,name){
  g.save();g.fillStyle=YE;var nf=400;g.font=BC(nf,1,800);var w3=(function(){g.font=BC(400,1,800);return g.measureText('100').width})();g.font=BC(400,1,800);nf=Math.round(400*w3/g.measureText(ns).width);if(nf>400)nf=400;
  g.font=BC(nf,1,800);g.textAlign=NA;g.fillText(ns,NX-(NA=='right'?58:-58),H-80);g.font=BC(Math.round(nf*.22),1,800);var nw=(g.font=BC(nf,1,800),g.measureText(ns).width);g.font=BC(Math.round(nf*.22),1,800);if(NA=='left'){g.textAlign='left';g.fillText('th',NX+58+nw+8,H-80-nf*.62)}else g.fillText('th',NX,H-80-nf*.62);g.restore();
  /* 왼쪽(또는 사람 없는 쪽) 문구 */
- g.fillStyle=IV;g.textAlign=AL;g.save();g.shadowColor='rgba(0,0,0,.55)';g.shadowBlur=14;g.font=((window.__covStyle=='D')?'400 84px JWYS, Pretendard, sans-serif':'800 64px Pretendard, sans-serif');g.fillText(ns+'번째',X,y100+86);if(window.__covStyle=='D'){g.lineWidth=3.5;g.strokeStyle=IV;g.lineJoin='round';g.strokeText(ns+'번째',X,y100+86)}g.fillStyle=IV;g.font=((window.__covStyle=='D')?'400 96px JWYS, Pretendard, sans-serif':'800 76px Pretendard, sans-serif');g.fillText('출석회원',X,y100+170);if(window.__covStyle=='D'){g.lineWidth=3.5;g.strokeStyle=IV;g.lineJoin='round';g.strokeText('출석회원',X,y100+170)}g.restore();
+ g.fillStyle=IV;g.textAlign=AL;g.save();g.shadowColor='rgba(0,0,0,.55)';g.shadowBlur=14;g.font=((window.__covStyle=='D')?'400 92px JWDH, Pretendard, sans-serif':'800 64px Pretendard, sans-serif');g.fillText(ns+'번째',X,y100+86);g.fillStyle=IV;g.font=((window.__covStyle=='D')?'400 106px JWDH, Pretendard, sans-serif':'800 76px Pretendard, sans-serif');g.fillText('출석회원',X,y100+170);g.restore();
  g.fillStyle=YE;g.fillRect(left?X:X-90,y100+198,90,6);
  g.fillStyle=IV;g.font=BC(28,0,600);['SPECIAL','MEMBER','ISSUE'].forEach(function(t,i){sp(g,t,X,y100+250+i*38,12,AL)});
  /* 이름 (숫자 위) */
- var nm=String(name||'').toUpperCase(),f2=84;g.fillStyle=IV;var NF=(window.__covStyle=='D')?'400 %s JWYS, Pretendard, sans-serif':'700 %s Pretendard, sans-serif';if((window.__covStyle=='D'))f2=104;g.font=NF.replace('%s',f2+'px');g.letterSpacing=(window.__covStyle=='D')?'2px':'8px';while(g.measureText(nm).width>W*.46&&f2>36){f2-=4;g.font=NF.replace('%s',f2+'px')}
- g.save();g.shadowColor='rgba(0,0,0,.35)';g.shadowBlur=10;g.textAlign=NA;g.fillText(nm,NX,H-146);if(window.__covStyle=='D'){g.lineWidth=4;g.strokeStyle=IV;g.lineJoin='round';g.strokeText(nm,NX,H-146)}g.restore();g.letterSpacing='0px';
+ var nm=String(name||'').toUpperCase(),f2=84;g.fillStyle=IV;var NF=(window.__covStyle=='D')?'400 %s JWDH, Pretendard, sans-serif':'700 %s Pretendard, sans-serif';if((window.__covStyle=='D'))f2=104;g.font=NF.replace('%s',f2+'px');g.letterSpacing=(window.__covStyle=='D')?'2px':'8px';while(g.measureText(nm).width>W*.46&&f2>36){f2-=4;g.font=NF.replace('%s',f2+'px')}
+ g.save();g.shadowColor='rgba(0,0,0,.35)';g.shadowBlur=10;g.textAlign=NA;g.fillText(nm,NX,H-146);g.restore();g.letterSpacing='0px';
  g.fillStyle=YE;g.fillRect(left?NX-110:NX,H-124,110,5);
  g.fillStyle=IV;if((window.__covStyle=='D')){g.save();g.translate(NX,H-52);g.rotate(-.05);g.font='64px JWDD, Pretendard, sans-serif';g.textAlign=NA;g.fillText('오늘의 주인공!',0,0);g.restore()}else{g.font=BC(54,1,600);g.textAlign=NA;g.fillText("Today's Star",NX,H-62)}
  return c}

@@ -311,6 +311,39 @@ function monoFx(pc,W,H){var g=pc.getContext('2d'),im=g.getImageData(0,0,W,H),d=i
  im=g.getImageData(0,0,W,H);d=im.data;
  for(i=0;i<N;i++){var jj=i*4;if(d[jj+3]<250)continue;var dv=(d[jj]-bd[jj])*.25,nv=d[jj]+dv;nv=nv<0?0:nv>255?255:nv;d[jj]=d[jj+1]=d[jj+2]=nv}
  g.putImageData(im,0,0)}
+
+/* High Contrast Monochrome 프리셋: 채널 혼합 + 톤 커브 + 국소 대비 + 얼굴 기준 키라이트 + 림라이트. 피부는 질감 유지(고주파 보존), 저주파 얼룩만 살짝 정리 */
+var MP=[
+ {n:'GQ 클래식',mix:[.34,.50,.16],sg:1.35,hg:1.20,lift:.01,cl:.40,cr:18,fine:.24,amb:.46,ks:.58,dir:-1,side:.40,rim:.26,rd:1,even:.14},
+ {n:'NIKE 하드',mix:[.55,.36,.09],sg:1.65,hg:1.38,lift:0,cl:.85,cr:26,fine:.34,amb:.30,ks:.45,dir:1,side:.52,rim:.50,rd:-1,even:.08},
+ {n:'실버 하이키',mix:[.28,.58,.14],sg:.92,hg:1.10,lift:.09,cl:.28,cr:20,fine:.20,amb:.76,ks:.95,dir:-1,side:.16,rim:.14,rd:1,even:.24},
+ {n:'누아르 로우키',mix:[.46,.44,.10],sg:1.85,hg:1.40,lift:0,cl:.55,cr:22,fine:.28,amb:.12,ks:.40,dir:-1,side:.72,rim:.58,rd:1,even:.06}];
+async function monoFxP(pc,W,H,P,fp){var g=pc.getContext('2d'),im=g.getImageData(0,0,W,H),d=im.data,N=W*H,i;
+ var fcx=W*.5,fcy=H*.36,fw=W*.34;if(fp&&fp.length>=17){var sx=0,sy=0;fp.forEach(function(q){sx+=q.x;sy+=q.y});fcx=sx/fp.length;fcy=sy/fp.length;fw=Math.hypot(fp[16].x-fp[0].x,fp[16].y-fp[0].y)||fw}
+ var L=new Float32Array(N),SK=new Uint8Array(N),A=new Uint8Array(N),m=P.mix;
+ for(i=0;i<N;i++){var j=i*4,a=d[j+3];A[i]=a;if(!a)continue;var r=d[j],gg=d[j+1],b=d[j+2];L[i]=(m[0]*r+m[1]*gg+m[2]*b)/255;
+  var cb=128-.1687*r-.3313*gg+.5*b,cr=128+.5*r-.4187*gg-.0813*b;SK[i]=(cb>=77&&cb<=127&&cr>=133&&cr<=173)?1:0}
+ function blurL(arr,px){var c=document.createElement('canvas');c.width=W;c.height=H;var cg=c.getContext('2d'),ci=cg.createImageData(W,H),cd=ci.data;for(var k=0;k<N;k++){var v=Math.max(0,Math.min(255,arr[k]*255));cd[k*4]=cd[k*4+1]=cd[k*4+2]=v;cd[k*4+3]=255}cg.putImageData(ci,0,0);var t=document.createElement('canvas');t.width=W;t.height=H;var tg=t.getContext('2d');tg.filter='blur('+px+'px)';tg.drawImage(c,0,0);var bd=tg.getImageData(0,0,W,H).data,o=new Float32Array(N);for(var k2=0;k2<N;k2++)o[k2]=bd[k2*4]/255;return o}
+ var B1=blurL(L,P.cr),B2=blurL(L,Math.max(28,W*.05)),Bf=blurL(L,2.2);
+ /* 알파 → 림라이트용 가장자리 */
+ var ac=document.createElement('canvas');ac.width=W;ac.height=H;var ag=ac.getContext('2d'),ai=ag.createImageData(W,H),ad=ai.data;for(i=0;i<N;i++){ad[i*4]=ad[i*4+1]=ad[i*4+2]=A[i];ad[i*4+3]=255}ag.putImageData(ai,0,0);
+ var at=document.createElement('canvas');at.width=W;at.height=H;var atg=at.getContext('2d');atg.filter='blur('+Math.round(W*.012)+'px)';atg.drawImage(ac,0,0);var AB=atg.getImageData(0,0,W,H).data;
+ var kx=fcx+P.dir*fw*.55,ky=fcy-fw*.40,sg=fw*P.ks;
+ for(i=0;i<N;i++){if(!A[i])continue;var x=i%W,y=(i/W)|0,l=L[i];
+  /* 저주파 얼룩 정리(피부만, 질감은 그대로) */
+  if(SK[i])l+= (B2[i]-B1[i])*P.even;
+  /* 국소 대비: 중간톤 위주 + 미세 디테일 */
+  var mid=1-Math.pow(2*l-1,2);l+=(l-B1[i])*P.cl*(.35+.65*mid)+(l-Bf[i])*P.fine;
+  l=Math.max(0,Math.min(1,l));
+  /* 톤 커브: 깊은 블랙 + 부드러운 하이라이트 */
+  l=l<.5?.5*Math.pow(2*l,P.sg):1-.5*Math.pow(2*(1-l),P.hg);l+=P.lift*(1-l);
+  /* 방향성 키라이트: 얼굴 중심 기준, 반대쪽 뺨은 어둡게 */
+  var dx=x-kx,dy=y-ky,key=Math.exp(-(dx*dx+dy*dy)/(2*sg*sg)),rel=(x-fcx)/(fw*.7)*(-P.dir),side=rel>0?1-P.side*Math.min(1,rel):1;
+  l=l*(P.amb+(1-P.amb)*key*1.25)*side;
+  /* 림 라이트: 가장자리 안쪽 얇은 띠, 빛 반대쪽 가장자리에 */
+  var e=(A[i]-AB[i*4])/255;if(e>0){var wd=Math.max(0,Math.min(1,(x-fcx)/(fw*.9)*P.rd+.25));l+=e*P.rim*wd*1.6}
+  l=Math.max(0,Math.min(1,l));var v=l*255;d[i*4]=d[i*4+1]=d[i*4+2]=v}
+ g.putImageData(im,0,0)}
 function gradeM(g,W,H){var im=g.getImageData(0,0,W,H),d=im.data;
  for(var i=0;i<d.length;i+=4){var n=(Math.random()+Math.random()-1)*.022*255;var v=d[i]+n;v=v<0?0:v>255?255:v;d[i]=d[i+1]=d[i+2]=v}g.putImageData(im,0,0)}
 
@@ -494,7 +527,7 @@ async function make(src,mirror,no,name,hq){
  /* 가운데: 사람 */
  var pc=document.createElement('canvas');pc.width=W;pc.height=H;var pg=pc.getContext('2d');pg.imageSmoothingQuality='high';pg.drawImage(resizeHQ(imgF,img.width*s,img.height*s),ox,oy);
  pg.globalCompositeOperation='destination-in';pg.drawImage(m.c,ox,oy,img.width*s,img.height*s);
- stg('3누끼직후',pc);if(window.__covStyle=='V'||window.__fin||window.__covStyle=='M')vFx(pc,W,H);if(window.__covStyle=='M')monoFx(pc,W,H);if(window.__covStyle=='V'||window.__fin||window.__covStyle=='M')detailFx(pc,W,H,await facePts(img,s,ox,oy));stg('4보정후',pc);
+ stg('3누끼직후',pc);var MPi=window.__monoP&&window.__covStyle=='M'?MP[window.__monoP-1]:null,FPt=null;if(MPi){FPt=await facePts(img,s,ox,oy);await monoFxP(pc,W,H,MPi,FPt)}else{if(window.__covStyle=='V'||window.__fin||window.__covStyle=='M')vFx(pc,W,H);if(window.__covStyle=='M')monoFx(pc,W,H)}if(window.__covStyle=='V'||window.__fin||window.__covStyle=='M')detailFx(pc,W,H,FPt||await facePts(img,s,ox,oy));stg('4보정후',pc);
  try{if(window.__covStyle!='M'&&(window.__fin||window.__covStyle=='V'||localStorage.getItem('jwcov-tp')=='1'&&(window.__covStyle!='D'||window.__tpv)))tornPaper(g,m.c,ox,oy,img.width*s,img.height*s,W,H)}catch(e){try{console.warn('tp',e)}catch(_){}}
  mast();
  g.save();if(window.__covStyle!='M'){g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=36;g.shadowOffsetY=6}g.drawImage(pc,0,0);g.restore();

@@ -63,7 +63,7 @@ var faceP=null;
 function getFaceApi(){if(faceP)return faceP;faceP=(async function(){if(typeof faceapi==='undefined')await loadScript(BASE+'face/face-api.js');
  if(!faceapi.nets.tinyFaceDetector.isLoaded)await faceapi.nets.tinyFaceDetector.loadFromUri(BASE+'face/');if(!faceapi.nets.faceLandmark68TinyNet.isLoaded)await faceapi.nets.faceLandmark68TinyNet.loadFromUri(BASE+'face/');return faceapi})();faceP.catch(function(){faceP=null});return faceP}
 function PG(p,t){try{window.__covProg&&window.__covProg(p,t)}catch(_){}}
-var FLM=new WeakMap();async function faceLM(cv){if(cv&&FLM.has(cv))return FLM.get(cv);var R=await faceLM0(cv);try{if(cv&&R)FLM.set(cv,R)}catch(_){}return R}
+var FLM=new WeakMap();async function faceLM(cv){if(cv&&cv.__lm)return cv.__lm;if(cv&&FLM.has(cv))return FLM.get(cv);var R=await faceLM0(cv);try{if(cv&&R)FLM.set(cv,R)}catch(_){}return R}
 async function faceLM0(cv){PG(66,'얼굴 다듬는 중');try{var fa=await getFaceApi(),r=await fa.detectSingleFace(cv,new fa.TinyFaceDetectorOptions({inputSize:512,scoreThreshold:.4})).withFaceLandmarks(true);return r?r.landmarks.positions:null}catch(e){try{console.warn('face lm',e)}catch(_){}return null}}
 
 async function facePts(img,s,ox,oy){var l=await faceLM(img);return l?l.map(function(p){return{x:p.x*s+ox,y:p.y*s+oy}}):null}
@@ -79,7 +79,7 @@ function grab(src,mirror,cap){cap=cap||1500;var iw=src.videoWidth||src.naturalWi
  var g=c.getContext('2d');g.imageSmoothingQuality='high';if(mirror){g.translate(c.width,0);g.scale(-1,1)}
  /* 한 번에 확 줄이면 뭉개지므로 절반씩 줄여 가며 마지막에 목표 크기로 */
  var cur=src,cw=iw,ch=ih;while(cw/2>=c.width&&ch/2>=c.height){var t=document.createElement('canvas');t.width=Math.round(cw/2);t.height=Math.round(ch/2);var tg=t.getContext('2d');tg.imageSmoothingQuality='high';tg.drawImage(cur,0,0,t.width,t.height);cur=t;cw=t.width;ch=t.height}
- g.drawImage(cur,0,0,c.width,c.height);return c}
+ g.drawImage(cur,0,0,c.width,c.height);if(src.__lm){var kk=c.width/iw;c.__lm=src.__lm.map(function(p){return{x:mirror?c.width-p.x*kk:p.x*kk,y:p.y*kk}})}return c}
 /* 큰 원본을 인물 크기(tw×th)로 줄이는 함수: 절반씩 줄이기 + 고품질 */
 function resizeHQ(src,tw,th){tw=Math.round(tw);th=Math.round(th);var cur=src,cw=src.width,ch=src.height;while(cw/2>=tw&&ch/2>=th){var t=document.createElement('canvas');t.width=Math.round(cw/2);t.height=Math.round(ch/2);var tg=t.getContext('2d');tg.imageSmoothingQuality='high';tg.drawImage(cur,0,0,t.width,t.height);cur=t;cw=t.width;ch=t.height}
  var o=document.createElement('canvas');o.width=tw;o.height=th;var og=o.getContext('2d');og.imageSmoothingQuality='high';og.drawImage(cur,0,0,tw,th);return o}
@@ -580,7 +580,7 @@ window.JWcoverOverlay=function(base,kind,o){o=o||{};var W=base.width,H=base.heig
 var SKC=new WeakMap();
 /* 피부 보정(BEAUTY 고정): 원본 사진 한 번만 보정해 두고 스타일을 바꿔도 재사용 */
 function skinSrc(src,mirror){if(window.__noSkin)return Promise.resolve(null);if(SKC.has(src))return SKC.get(src);
- var p=(async function(){try{PG(10,'피부 보정 중');if(!window.JWskin)await loadScript(BASE+'skin.js'+VQ);var cv=grab(src,mirror,1600),fa=await getFaceApi(),r=await fa.detectSingleFace(cv,new fa.TinyFaceDetectorOptions({inputSize:512,scoreThreshold:.4})).withFaceLandmarks(true);if(!r)return null;return window.JWskin(cv,r.landmarks.positions,'beauty')}catch(e){try{console.warn('skin',e)}catch(_){}return null}})();
+ var p=(async function(){try{PG(10,'피부 보정 중');if(!window.JWskin)await loadScript(BASE+'skin.js'+VQ);var cv=grab(src,mirror,1600),fa=await getFaceApi(),r=await fa.detectSingleFace(cv,new fa.TinyFaceDetectorOptions({inputSize:512,scoreThreshold:.4})).withFaceLandmarks(true);if(!r)return null;var o2=window.JWskin(cv,r.landmarks.positions,'beauty');try{if(o2&&o2!==cv)o2.__lm=r.landmarks.positions.map(function(p){return{x:p.x,y:p.y}})}catch(_){}return o2}catch(e){try{console.warn('skin',e)}catch(_){}return null}})();
  SKC.set(src,p);return p}
 window.JWcover=function(src,mirror,no,name,o){o=o||{};var run=function(){PG(6,'준비 중');applyStyle(o.style||(function(){try{return localStorage.getItem('jwcov-style')}catch(e){}})()||'blue');EYEG=null;return skinSrc(src,mirror).then(function(s2){return make(s2||src,s2?false:mirror,no,name,o.hq==null?hqOn():o.hq)}).then(function(c){PG(90,'마무리 중');return eyeGeo().then(function(g){if(g)c.__eye=g;PG(100,'완성');return c})})};var r=q.then(run,run);q=r.catch(function(){});return r};
 window.JWcoverHQReady=function(src){var e=maskCache.get(src);return !!(e&&e.done)};

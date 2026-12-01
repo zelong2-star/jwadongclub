@@ -25,6 +25,30 @@ function cleanMask(m){var w=m.width,h=m.height,c=document.createElement('canvas'
  var e=document.createElement('canvas');e.width=w;e.height=h;var eg=e.getContext('2d');eg.drawImage(o,0,0);eg.globalCompositeOperation='destination-in';var R=Math.max(3,Math.round(w/190));for(var k=0;k<16;k++){var an=k/16*6.2832;eg.drawImage(o,Math.cos(an)*R,Math.sin(an)*R)}
  var s=document.createElement('canvas');s.width=w;s.height=h;var sg=s.getContext('2d');sg.filter='blur(2px)';sg.drawImage(e,0,0);
  return{c:s,bb:[x0,y0,x1,y1],d:s}}
+/* 고품질 누끼 (IS-Net, 브라우저 안에서 실행, 연속 투명도 Soft Alpha). 켜기: localStorage jwcov-hq=1 */
+var hqP=null;
+function hqOn(){try{return window.__hq||localStorage.getItem('jwcov-hq')=='1'}catch(e){return !!window.__hq}}
+function getHQ(){if(hqP)return hqP;hqP=(async function(){if(typeof removeBackground==='undefined'&&!window.removeBackground)await loadScript(BASE+'face/bgr/bundle.js');return window.removeBackground})();hqP.catch(function(){hqP=null});return hqP}
+async function segHQ(cv){var rb=await getHQ(),blob=await new Promise(function(ok){cv.toBlob(ok,'image/png')});
+ var out=await rb(blob,{publicPath:new URL(BASE+'face/bgr/',location.href).href,model:'small',device:'cpu',output:{format:'image/png'}});
+ var bm=await createImageBitmap(out),c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return c}
+/* 연속 알파 유지 + 사람 덩어리만 남김(배경 쪽 잔여물 제거) */
+function cleanAlpha(c){var w=c.width,h=c.height,g=c.getContext('2d'),im=g.getImageData(0,0,w,h),d=im.data,a=new Uint8Array(w*h),i,x,y;
+ for(i=0;i<w*h;i++)a[i]=d[i*4+3]>128?1:0;
+ var sx=-1,sy=-1;for(y=h-1;y>h*.6&&sx<0;y-=4)for(x=Math.floor(w*.4);x<w*.6;x+=4)if(a[y*w+x]){sx=x;sy=y;break}
+ if(sx<0)throw new Error('no person');
+ var keep=new Uint8Array(w*h),st=[sy*w+sx];keep[st[0]]=1;while(st.length){var p=st.pop();x=p%w;y=(p/w)|0;
+  if(x>0&&a[p-1]&&!keep[p-1]){keep[p-1]=1;st.push(p-1)}if(x<w-1&&a[p+1]&&!keep[p+1]){keep[p+1]=1;st.push(p+1)}
+  if(y>0&&a[p-w]&&!keep[p-w]){keep[p-w]=1;st.push(p-w)}if(y<h-1&&a[p+w]&&!keep[p+w]){keep[p+w]=1;st.push(p+w)}}
+ /* 사람 영역을 조금 넓힌 허용 구역(머리카락 잔털 포함)을 만들어 그 밖의 반투명 잔여물은 지움 */
+ var kc=document.createElement('canvas');kc.width=w;kc.height=h;var kg=kc.getContext('2d'),kd=kg.createImageData(w,h);for(i=0;i<w*h;i++)kd.data[i*4+3]=keep[i]?255:0;kg.putImageData(kd,0,0);
+ var zc=document.createElement('canvas');zc.width=w;zc.height=h;var zg=zc.getContext('2d'),R=Math.max(6,Math.round(w/90));for(var k=0;k<16;k++){var an=k/16*6.2832;zg.drawImage(kc,Math.cos(an)*R,Math.sin(an)*R)}
+ var zd=zg.getImageData(0,0,w,h).data,x0=w,x1=0,y0=h,y1=0,n=0;
+ for(i=0;i<w*h;i++){if(!zd[i*4+3])d[i*4+3]=0;if(keep[i]){n++;x=i%w;y=(i/w)|0;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
+ if(n<w*h*.04)throw new Error('person too small');
+ g.putImageData(im,0,0);return{c:c,bb:[x0,y0,x1,y1],d:c}}
+async function getMask(img){if(hqOn()){try{return cleanAlpha(await segHQ(img))}catch(e){try{console.warn('hq 실패, 기본 누끼로',e)}catch(_){}}}return cleanMask(await seg(img))}
+
 function grade(g,W,H){var im=g.getImageData(0,0,W,H),d=im.data;for(var i=0;i<d.length;i+=4){var r=d[i]/255,gg=d[i+1]/255,b=d[i+2]/255,l=.3*r+.59*gg+.11*b;
  r=.5+(r-.5)*1.06+.035;gg=.5+(gg-.5)*1.06+.03;b=.5+(b-.5)*1.06+.02;r=l+(r-l)*.94;gg=l+(gg-l)*.94;b=l+(b-l)*.94;r=r*1.05+.012;b=b*.92;
  var n=(Math.random()+Math.random()-1)*.045;d[i]=Math.max(0,Math.min(255,(r+n)*255));d[i+1]=Math.max(0,Math.min(255,(gg+n)*255));d[i+2]=Math.max(0,Math.min(255,(b+n)*255))}g.putImageData(im,0,0)}
@@ -277,7 +301,7 @@ function gradeM(g,W,H){var im=g.getImageData(0,0,W,H),d=im.data;
 
 /* SWISS EDITION: 스위스 타이포 · 오프화이트 · 블랙/레드 */
 async function makeS(src,mirror,no,name){
- await fonts();var img=grab(src,mirror),m=cleanMask(await seg(img));
+ await fonts();var img=grab(src,mirror),m=await getMask(img);
  var W=1080,H=1440,M=56,RED='#F7A600',INK='#111',BG='#F4F2ED',c=document.createElement('canvas');c.width=W;c.height=H;var g=c.getContext('2d');
  var bb=m.bb,bw=bb[2]-bb[0],bh=bb[3]-bb[1],cx=(bb[0]+bb[2])/2,s=Math.min(W*.95/bw,H*.86/bh);
  var ox=W*.5-cx*s,oy=H*.13-bb[1]*s;if(oy+img.height*s<H)oy=H-img.height*s;
@@ -327,7 +351,7 @@ async function makeS(src,mirror,no,name){
 
 async function make(src,mirror,no,name){
  if(window.__covStyle=='S')return makeS(src,mirror,no,name);
- IV=(window.__covStyle=='M')?'#F4F4F4':'#F5F0E5';await fonts();var img=grab(src,mirror),m=cleanMask(await seg(img));
+ IV=(window.__covStyle=='M')?'#F4F4F4':'#F5F0E5';await fonts();var img=grab(src,mirror),m=await getMask(img);
  var W=1080,H=1440,c=document.createElement('canvas');c.width=W;c.height=H;var g=c.getContext('2d'),bb=m.bb,bw=bb[2]-bb[0],bh=bb[3]-bb[1],cx=(bb[0]+bb[2])/2,s=Math.min(W*.95/bw,H*.86/bh),headTop=H*.18;
  var ox=W*.5-cx*s,oy=headTop-bb[1]*s;if(oy+img.height*s<H)oy=H-img.height*s;
  var bgS=Math.max(W/img.width,H/img.height)*1.35;g.save();g.filter=(window.__covStyle=='M'?'grayscale(1) blur(50px) brightness(.5) contrast(1.1)':window.__covStyle=='V'?'blur(48px) brightness(.9) saturate(.45)':'blur(28px) brightness(.88) saturate(.92)');g.drawImage(img,W/2-(cx*bgS),H*.1-bb[1]*bgS*.6,img.width*bgS,img.height*bgS);g.restore();

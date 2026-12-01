@@ -322,21 +322,6 @@ function gradeM(g,W,H){var im=g.getImageData(0,0,W,H),d=im.data;
  for(var i=0;i<d.length;i+=4){var n=(Math.random()+Math.random()-1)*.022*255;var v=d[i]+n;v=v<0?0:v>255?255:v;d[i]=d[i+1]=d[i+2]=v}g.putImageData(im,0,0)}
 
 /* SWISS EDITION: 스위스 타이포 · 오프화이트 · 블랙/레드 */
-/* 영화 화보식 조명: 얼굴 한쪽은 밝게·반대쪽 뺨은 어둡게, 그림자는 차가운 청록·하이라이트는 따뜻하게, 오른쪽 가장자리에 차가운 윤곽빛 */
-function cineFx(pc,W,H,P){var g=pc.getContext('2d'),im=g.getImageData(0,0,W,H),d=im.data,N=W*H,i,cx=W*.5,fw=W*.38,cy=H*.4;
- if(P&&P.length>=68){var mn=1e9,mx=-1e9;for(i=0;i<17;i++){if(P[i].x<mn)mn=P[i].x;if(P[i].x>mx)mx=P[i].x}cx=(mn+mx)/2;fw=Math.max(40,mx-mn);cy=(P[27].y+P[8].y)/2}
- function sm(t){t=t<0?0:t>1?1:t;return t*t*(3-2*t)}
- for(i=0;i<N;i++){var j=i*4;if(d[j+3]<8)continue;var x=i%W,y=(i/W)|0,t=(x-cx)/(fw*.65),sh=t>0?sm(t):0,lf=t<0?sm(-t):0,vy=1+.07*sm(1-(y-cy)/(H*.45));
-  var gain=(1+.09*lf-.30*sh)*vy,r=d[j]*gain,gg=d[j+1]*gain,b=d[j+2]*gain,L=(.299*r+.587*gg+.114*b)/255;
-  var st=(.36-L)/.36;st=st<0?0:st>1?1:st;r*=1-.09*st;b*=1+.07*st;          /* 어두운 곳은 청록 쪽으로 */
-  var hl=(L-.68)/.3;hl=hl<0?0:hl>1?1:hl;r*=1+.035*hl;b*=1-.05*hl;           /* 밝은 곳은 따뜻하게 */
-  d[j]=r>255?255:r;d[j+1]=gg>255?255:gg;d[j+2]=b>255?255:b}
- g.putImageData(im,0,0);
- var rm=document.createElement('canvas');rm.width=W;rm.height=H;var rg=rm.getContext('2d');rg.drawImage(pc,0,0);rg.globalCompositeOperation='source-in';rg.fillStyle='rgb(176,208,255)';rg.fillRect(0,0,W,H);
- rg.globalCompositeOperation='destination-out';rg.drawImage(pc,-9,0);
- var rb=document.createElement('canvas');rb.width=W;rb.height=H;var rbg=rb.getContext('2d');rbg.filter='blur(2.5px)';rbg.drawImage(rm,0,0);
- g.save();g.globalCompositeOperation='source-atop';g.globalAlpha=.6;g.drawImage(rb,0,0);g.restore()}
-
 /* 디테일 강화: 얼굴 미세질감(언샤프) + 국소 대비. 눈·눈썹·입술·머리카락(피부색이 아닌 곳)은 더 또렷하게, 피부는 자연스럽게 */
 function detailFx(pc,W,H,P){var g=pc.getContext('2d'),im=g.getImageData(0,0,W,H),d=im.data,N=W*H,i;
  function bl(src,px){var t=document.createElement('canvas');t.width=W;t.height=H;var tg=t.getContext('2d');tg.filter='blur('+px+'px)';tg.drawImage(src,0,0);return tg.getImageData(0,0,W,H).data}
@@ -376,7 +361,7 @@ async function makeS(src,mirror,no,name,SRC,HQ){
  /* 인물 (누끼 깨끗, 그림자 없음) */
  var pc=document.createElement('canvas');pc.width=W;pc.height=H;var pg=pc.getContext('2d');pg.imageSmoothingQuality='high';pg.drawImage(resizeHQ(imgF,img.width*s,img.height*s),ox,oy);
  pg.globalCompositeOperation='destination-in';pg.drawImage(m.c,ox,oy,img.width*s,img.height*s);stg('3누끼직후',pc);
- vFx(pc,W,H);var PT=await facePts(img,s,ox,oy);cineFx(pc,W,H,PT);detailFx(pc,W,H,PT);stg('4보정후',pc);
+ vFx(pc,W,H);detailFx(pc,W,H,await facePts(img,s,ox,oy));stg('4보정후',pc);
  /* 누끼 경계: 블러+임계값으로 매끈하게 다듬고 얇은 블랙 테두리 */
  var sm=document.createElement('canvas');sm.width=W;sm.height=H;var sg=sm.getContext('2d');sg.filter='blur(7px)';sg.drawImage(pc,0,0);sg.filter='none';
  var sd=sg.getImageData(0,0,W,H),q=sd.data;for(var k=0;k<q.length;k+=4){q[k]=q[k+1]=q[k+2]=0;q[k+3]=q[k+3]>150?255:0}sg.putImageData(sd,0,0);
@@ -422,7 +407,7 @@ async function make(src,mirror,no,name,hq){
  /* 가운데: 사람 */
  var pc=document.createElement('canvas');pc.width=W;pc.height=H;var pg=pc.getContext('2d');pg.imageSmoothingQuality='high';pg.drawImage(resizeHQ(imgF,img.width*s,img.height*s),ox,oy);
  pg.globalCompositeOperation='destination-in';pg.drawImage(m.c,ox,oy,img.width*s,img.height*s);
- stg('3누끼직후',pc);if(window.__covStyle=='V'||window.__fin||window.__covStyle=='M')vFx(pc,W,H);if(window.__covStyle=='M')monoFx(pc,W,H);if(window.__covStyle=='V'||window.__fin||window.__covStyle=='M'){var PT=await facePts(img,s,ox,oy);if(window.__covStyle!='M')cineFx(pc,W,H,PT);detailFx(pc,W,H,PT)}stg('4보정후',pc);
+ stg('3누끼직후',pc);if(window.__covStyle=='V'||window.__fin||window.__covStyle=='M')vFx(pc,W,H);if(window.__covStyle=='M')monoFx(pc,W,H);if(window.__covStyle=='V'||window.__fin||window.__covStyle=='M')detailFx(pc,W,H,await facePts(img,s,ox,oy));stg('4보정후',pc);
  try{var wm=localStorage.getItem('jwcov-wc');if(wm=='v'||wm=='d')wcFx(pc,W,H,wm,W*.5)}catch(e){try{console.warn('wc',e)}catch(_){}}
  try{if(window.__covStyle!='M'&&(window.__fin||window.__covStyle=='V'||localStorage.getItem('jwcov-tp')=='1'&&(window.__covStyle!='D'||window.__tpv)))tornPaper(g,m.c,ox,oy,img.width*s,img.height*s,W,H)}catch(e){try{console.warn('tp',e)}catch(_){}}
  g.save();if(window.__covStyle!='M'){g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=36;g.shadowOffsetY=6}g.drawImage(pc,0,0);g.restore();

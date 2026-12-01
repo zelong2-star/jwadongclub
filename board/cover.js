@@ -344,6 +344,7 @@ function detailFx(pc,W,H,P){var g=pc.getContext('2d'),im=g.getImageData(0,0,W,H)
 async function makeS(src,mirror,no,name,SRC,HQ){
  await fonts();var img=grab(src,mirror),imgF=grab(src,mirror,3200),m=await getMask(img,SRC,HQ);stg('1원본',src);stg('2누끼입력(저해상도)',img);
  var W=1080,H=1440,M=56,RED='#FFD400',INK='#111',BG='#F4F2ED',c=document.createElement('canvas');c.width=W;c.height=H;var g=c.getContext('2d');
+ if(window.__pal){BG=window.__pal.bg;INK=window.__pal.ink;RED=window.__pal.acc}
  var bb=m.bb,bw=bb[2]-bb[0],bh=bb[3]-bb[1],cx=(bb[0]+bb[2])/2,s=Math.min(W*.95/bw,H*.86/bh);
  var ox=W*.5-cx*s,oy=H*.13-bb[1]*s;if(oy+img.height*s<H)oy=H-img.height*s;
  g.fillStyle=BG;g.fillRect(0,0,W,H);
@@ -389,7 +390,7 @@ async function makeS(src,mirror,no,name,SRC,HQ){
  /* 대형 순번 (레드) */
  var nsz=480;g.font=F(800,nsz);g.letterSpacing='-0.06em';var tw=g.measureText('100').width,mw=W-2*M-colW-40;
  var w=g.measureText(ns).width;nsz=Math.round(nsz*Math.min(1,mw/Math.max(w,tw)));if(ns.length<3)nsz=Math.min(nsz,Math.round(480*mw/tw));g.font=F(800,nsz);
- g.fillStyle=RED;g.textAlign=left?'right':'left';g.fillText(ns,left?W-M+8:M-8,by+nsz*.04-10);g.letterSpacing='0px';
+ g.fillStyle=window.__pal?window.__pal.num:RED;g.textAlign=left?'right':'left';g.fillText(ns,left?W-M+8:M-8,by+nsz*.04-10);g.letterSpacing='0px';
  stg('5최종',c);return c}
 
 async function make(src,mirror,no,name,hq){

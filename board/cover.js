@@ -257,14 +257,33 @@ function gradeF(g,W,H){var im=g.getImageData(0,0,W,H),d=im.data;
   var n=(Math.random()+Math.random()-1)*.02;
   d[i]=Math.max(0,Math.min(255,(r+n)*255));d[i+1]=Math.max(0,Math.min(255,(gg+n)*255));d[i+2]=Math.max(0,Math.min(255,(b+n)*255))}g.putImageData(im,0,0)}
 
+function monoFx(pc,W,H){var g=pc.getContext('2d'),im=g.getImageData(0,0,W,H),d=im.data,N=W*H,i;
+ var kx=W*.30,ky=H*.30,sg=W*.40;
+ for(i=0;i<N;i++){var j=i*4;if(!d[j+3])continue;var x=i%W,y=(i/W)|0;
+  var l=(.299*d[j]+.587*d[j+1]+.114*d[j+2])/255;
+  l=l<.5?.5*Math.pow(2*l,1.32):1-.5*Math.pow(2*(1-l),1.18);                 /* 깊은 블랙 + 부드러운 하이라이트 */
+  var dx=x-kx,dy=y-ky,key=Math.exp(-(dx*dx+dy*dy)/(2*sg*sg));
+  var side=x>W*.5?1-.30*Math.min(1,(x-W*.5)/(W*.35)):1;                        /* 렘브란트: 반대쪽 뺨은 어둡게 */
+  l=l*(.66+.62*key)*side;l=Math.max(0,Math.min(1,l));
+  var v=l*255;d[j]=d[j+1]=d[j+2]=v}
+ g.putImageData(im,0,0);
+ /* 선명도: 눈빛·피부결 또렷하게 (언샤프) */
+ var t=document.createElement('canvas');t.width=W;t.height=H;var tg=t.getContext('2d');tg.filter='blur(3px)';tg.drawImage(pc,0,0);var bd=tg.getImageData(0,0,W,H).data;
+ im=g.getImageData(0,0,W,H);d=im.data;
+ for(i=0;i<N;i++){var jj=i*4;if(d[jj+3]<250)continue;var dv=(d[jj]-bd[jj])*.55,nv=d[jj]+dv;nv=nv<0?0:nv>255?255:nv;d[jj]=d[jj+1]=d[jj+2]=nv}
+ g.putImageData(im,0,0)}
+function gradeM(g,W,H){var im=g.getImageData(0,0,W,H),d=im.data;
+ for(var i=0;i<d.length;i+=4){var n=(Math.random()+Math.random()-1)*.05*255;var v=d[i]+n;v=v<0?0:v>255?255:v;d[i]=d[i+1]=d[i+2]=v}g.putImageData(im,0,0)}
+
 async function make(src,mirror,no,name){
- await fonts();var img=grab(src,mirror),m=cleanMask(await seg(img));
+ IV=(window.__covStyle=='M')?'#F4F4F4':'#F5F0E5';await fonts();var img=grab(src,mirror),m=cleanMask(await seg(img));
  var W=1080,H=1440,c=document.createElement('canvas');c.width=W;c.height=H;var g=c.getContext('2d'),bb=m.bb,bw=bb[2]-bb[0],bh=bb[3]-bb[1],cx=(bb[0]+bb[2])/2,s=Math.min(W*.95/bw,H*.86/bh),headTop=H*.18;
  var ox=W*.5-cx*s,oy=headTop-bb[1]*s;if(oy+img.height*s<H)oy=H-img.height*s;
- var bgS=Math.max(W/img.width,H/img.height)*1.35;g.save();g.filter=(window.__covStyle=='V'?'blur(48px) brightness(.9) saturate(.45)':'blur(28px) brightness(.88) saturate(.92)');g.drawImage(img,W/2-(cx*bgS),H*.1-bb[1]*bgS*.6,img.width*bgS,img.height*bgS);g.restore();
+ var bgS=Math.max(W/img.width,H/img.height)*1.35;g.save();g.filter=(window.__covStyle=='M'?'grayscale(1) blur(50px) brightness(.5) contrast(1.1)':window.__covStyle=='V'?'blur(48px) brightness(.9) saturate(.45)':'blur(28px) brightness(.88) saturate(.92)');g.drawImage(img,W/2-(cx*bgS),H*.1-bb[1]*bgS*.6,img.width*bgS,img.height*bgS);g.restore();
  g.fillStyle='rgba(18,16,14,.25)';g.fillRect(0,0,W,H);
+ if(window.__covStyle=='M'){var mg=g.createRadialGradient(W*.42,H*.38,H*.04,W*.5,H*.5,H*.8);mg.addColorStop(0,'rgba(120,120,120,.30)');mg.addColorStop(1,'rgba(6,6,6,.78)');g.fillStyle=mg;g.fillRect(0,0,W,H)}
  if(window.__covStyle=='V'){var rgd=g.createRadialGradient(W*.5,H*.42,H*.05,W*.5,H*.5,H*.75);rgd.addColorStop(0,'rgba(176,144,108,.55)');rgd.addColorStop(1,'rgba(52,38,28,.62)');g.fillStyle=rgd;g.fillRect(0,0,W,H)}
- if(window.__covStyle&&window.__covStyle!='V')covBg(g,W,H,window.__covStyle);
+ if(window.__covStyle&&window.__covStyle!='V'&&window.__covStyle!='M')covBg(g,W,H,window.__covStyle);
  /* 뒤: 제호 */
  var BC=function(sz,it,wt){return (it?'italic ':'')+wt+' '+sz+'px JWBC, Impact, sans-serif'};
  g.fillStyle=IV;g.textAlign='center';g.textBaseline='alphabetic';var fs=600;g.font=BC(fs,1,800);while(g.measureText('JWADONG').width>W-60&&fs>60){fs-=6;g.font=BC(fs,1,800)}
@@ -272,11 +291,11 @@ async function make(src,mirror,no,name){
  /* 가운데: 사람 */
  var pc=document.createElement('canvas');pc.width=W;pc.height=H;var pg=pc.getContext('2d');pg.drawImage(img,ox,oy,img.width*s,img.height*s);
  pg.globalCompositeOperation='destination-in';pg.drawImage(m.c,ox,oy,img.width*s,img.height*s);
- if(window.__covStyle=='V'||window.__fin)vFx(pc,W,H);
+ if(window.__covStyle=='V'||window.__fin||window.__covStyle=='M')vFx(pc,W,H);if(window.__covStyle=='M')monoFx(pc,W,H);
  try{var wm=localStorage.getItem('jwcov-wc');if(wm=='v'||wm=='d')wcFx(pc,W,H,wm,W*.5)}catch(e){try{console.warn('wc',e)}catch(_){}}
- try{if(window.__fin||window.__covStyle=='V'||localStorage.getItem('jwcov-tp')=='1'&&(window.__covStyle!='D'||window.__tpv))tornPaper(g,m.c,ox,oy,img.width*s,img.height*s,W,H)}catch(e){try{console.warn('tp',e)}catch(_){}}
- g.save();g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=36;g.shadowOffsetY=6;g.drawImage(pc,0,0);g.restore();
- if(window.__covStyle=='V')gradeV(g,W,H);else if(window.__fin)gradeF(g,W,H);else if(window.__covStyle=='D'&&window.__rt)gradeR(g,W,H,window.__rt);else if(window.__covStyle)covGrade(g,W,H,window.__covStyle);else grade(g,W,H);var vg=g.createRadialGradient(W/2,H*.45,H*.3,W/2,H*.5,H*.8);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.35)');g.fillStyle=vg;g.fillRect(0,0,W,H);
+ try{if(window.__covStyle!='M'&&(window.__fin||window.__covStyle=='V'||localStorage.getItem('jwcov-tp')=='1'&&(window.__covStyle!='D'||window.__tpv)))tornPaper(g,m.c,ox,oy,img.width*s,img.height*s,W,H)}catch(e){try{console.warn('tp',e)}catch(_){}}
+ g.save();if(window.__covStyle!='M'){g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=36;g.shadowOffsetY=6}g.drawImage(pc,0,0);g.restore();
+ if(window.__covStyle=='M')gradeM(g,W,H);else if(window.__covStyle=='V')gradeV(g,W,H);else if(window.__fin)gradeF(g,W,H);else if(window.__covStyle=='D'&&window.__rt)gradeR(g,W,H,window.__rt);else if(window.__covStyle)covGrade(g,W,H,window.__covStyle);else grade(g,W,H);var vg=g.createRadialGradient(W/2,H*.45,H*.3,W/2,H*.5,H*.8);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.35)');g.fillStyle=vg;g.fillRect(0,0,W,H);
  /* 앞: 글자 */
  var d=new Date();g.fillStyle=window.__covStyle=='E'?'#15110d':IV;g.font=BC(28,0,600);sp(g,'BADMINTON CLUB · '+MON[d.getMonth()]+' '+d.getFullYear(),W/2+6,62,12,'center');
  g.strokeStyle=window.__covStyle=='E'?'#15110d':IV;g.lineWidth=2;g.beginPath();g.moveTo(60,50);g.lineTo(140,50);g.moveTo(W-140,50);g.lineTo(W-60,50);g.stroke();

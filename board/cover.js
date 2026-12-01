@@ -50,7 +50,8 @@ function cleanAlpha(c){var w=c.width,h=c.height,g=c.getContext('2d'),im=g.getIma
  for(i=0;i<w*h;i++){if(!out[i]&&!keep[i])d[i*4+3]=255}
  var bc=document.createElement('canvas');bc.width=w;bc.height=h;var bg2=bc.getContext('2d');bg2.filter='blur(9px)';bg2.drawImage(kc,0,0);var bdd=bg2.getImageData(0,0,w,h).data;
  for(i=0;i<w*h;i++){if(bdd[i*4+3]>245)d[i*4+3]=255}
- for(i=0;i<w*h;i++){if(!zd[i*4+3])d[i*4+3]=0;if(keep[i]){n++;x=i%w;y=(i/w)|0;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
+ for(i=0;i<w*h;i++){var al=d[i*4+3];if(al&&al<=128&&!keep[i]){var t=(al/255-.38)/.36;t=t<0?0:t>1?1:t;d[i*4+3]=Math.round(t*t*(3-2*t)*255)}/* 약한 반투명(벽·배경이 비치는 곳)은 거의 지우고 */
+  if(!zd[i*4+3])d[i*4+3]=0;if(keep[i]){n++;x=i%w;y=(i/w)|0;if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
  if(n<w*h*.04)throw new Error('person too small');
  g.putImageData(im,0,0);return{c:c,bb:[x0,y0,x1,y1],d:c}}
 var maskCache=new WeakMap();

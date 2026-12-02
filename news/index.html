@@ -27,7 +27,7 @@ html,body{margin:0;height:100%;background:#0e1730;color:#fff;font-family:'Preten
 .bt button.p{background:#FFD60A;color:#14213D}
 .demo{font:800 12px 'Pretendard','Noto Sans KR',sans-serif;font-style:normal;background:#E8554E;color:#fff;border-radius:999px;padding:3px 9px}.msg{margin:auto;text-align:center;color:#b8c3e0;padding:24px;font-size:15px;line-height:1.6}
 .cnt{font:700 13px 'Pretendard','Noto Sans KR',sans-serif;color:#b8c3e0;min-width:38px;text-align:right}
-.bt .snd{padding:10px 12px}.emb .top{display:none}.emb .bt .sv{display:none}
+.zm{position:fixed;inset:0;z-index:50;background:#0e1730;overflow:auto;-webkit-overflow-scrolling:touch}.zm img{display:block;width:100%;height:auto}.zm b{position:fixed;right:12px;top:calc(env(safe-area-inset-top) + 10px);background:rgba(28,45,82,.92);color:#fff;border-radius:12px;padding:9px 14px;font:800 14px 'Pretendard','Noto Sans KR',sans-serif}.sl img{cursor:zoom-in}.bt .snd{padding:10px 12px}.emb .top{display:none}.emb .bt .sv{display:none}
 </style>
 </head>
 <body>
@@ -71,6 +71,7 @@ function acx(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
 ['touchstart','pointerdown','keydown'].forEach(n=>document.addEventListener(n,acx,{passive:true}));
 function flip(){if(!SND||!AC||AC.state!='running')return;try{const t=AC.currentTime,n=Math.floor(AC.sampleRate*.28),b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++){const e=Math.pow(1-i/n,2.2)*(i<n*.08?i/(n*.08):1);d[i]=(Math.random()*2-1)*e}const src=AC.createBufferSource();src.buffer=b;const f=AC.createBiquadFilter();f.type='bandpass';f.Q.value=.9;f.frequency.setValueAtTime(1500,t);f.frequency.exponentialRampToValueAtTime(5200,t+.22);const g=AC.createGain();g.gain.value=.55;src.connect(f);f.connect(g);g.connect(AC.destination);src.start(t)}catch(e){}}
 $('snd').textContent=SND?'🔊':'🔇';$('snd').onclick=()=>{SND=!SND;try{localStorage.setItem('jwsnd',SND?'1':'0')}catch(e){}$('snd').textContent=SND?'🔊':'🔇';acx();flip()};
+$('vw').addEventListener('click',e=>{const im=e.target.closest&&e.target.closest('.sl img');if(!im)return;const z=document.createElement('div');z.className='zm';z.innerHTML='<img src="'+im.src+'" alt=""><b>닫기</b>';z.onclick=()=>z.remove();document.body.appendChild(z)});
 $('vw').addEventListener('scroll',()=>{const w=$('vw').clientWidth||1,k=Math.max(0,Math.min(TOT-1,Math.round($('vw').scrollLeft/w)));if(k!=CUR&&TOT){CUR=k;dots();flip()}},{passive:true});
 async function cur(){const u=IMG[YM+'-'+(CUR+1)];if(!u)return null;const b=await (await fetch(u)).blob();return new File([b],'월간좌동_'+YM+'_'+(CUR+1)+'.jpg',{type:'image/jpeg'})}
 $('sv').onclick=async()=>{const u=IMG[YM+'-'+(CUR+1)];if(!u)return;const a=document.createElement('a');a.href=u;a.download='월간좌동_'+YM+'_'+(CUR+1)+'.jpg';document.body.appendChild(a);a.click();a.remove()};

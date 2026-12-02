@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#14213D">
-<meta property="og:type" content="website"><meta property="og:site_name" content="좌동클럽"><meta property="og:title" content="월간좌동"><meta property="og:description" content="좌동배드민턴클럽 이달의 기사 · 기록 · 타이틀 순위 (옆으로 넘겨보기)"><meta property="og:url" content="https://zelong2-star.github.io/jwadongclub/news/"><meta property="og:image" content="https://zelong2-star.github.io/jwadongclub/og.jpg"><meta property="og:locale" content="ko_KR">
-<title>월간좌동 · 좌동배드민턴클럽</title>
+<meta property="og:type" content="website"><meta property="og:site_name" content="좌동클럽"><meta property="og:title" content="월간좌동"><meta property="og:description" content="옆으로 넘겨보는 이달의 기사 · 기록 · 타이틀 순위"><meta property="og:url" content="https://zelong2-star.github.io/jwadongclub/news/"><meta property="og:image" content="https://zelong2-star.github.io/jwadongclub/og.jpg"><meta property="og:locale" content="ko_KR">
+<title>월간좌동</title>
 <style>
 @font-face{font-family:Giants;src:url(../board/fonts/Giants-Bold.ttf) format("truetype");font-weight:700;font-display:swap}
 *{box-sizing:border-box}
@@ -37,20 +37,21 @@ let initializeApp,getFirestore,doc,getDoc;
 const FBA={apiKey:"AIzaSyBPHoNYfDggb2G_HtwrcxnH7CrA0s2Z0QQ",authDomain:"jwadong-duty.firebaseapp.com",projectId:"jwadong-duty",storageBucket:"jwadong-duty.firebasestorage.app",messagingSenderId:"59680339687",appId:"1:59680339687:web:49b8826fb49329820e5442"};
 const $=i=>document.getElementById(i),H=location.hash.replace(/^#/,''),P=new URLSearchParams(H);
 let code=P.get('v')||'';try{if(code)code=decodeURIComponent(code)}catch(e){}
-const DEMO=!!P.get('demo');if(P.get('e'))document.documentElement.classList.add('emb'),document.body.classList.add('emb');
+const DEMO=!!P.get('demo');let DEMOON=DEMO;if(P.get('e'))document.documentElement.classList.add('emb'),document.body.classList.add('emb');
 const msg=t=>{$('vw').innerHTML='<div class="msg">'+t+'</div>';$('dots').innerHTML='';$('cnt').textContent=''};
 const vol=ym=>(+ym.slice(0,4)-2026)*12+(+ym.slice(5,7)-12);
 const lab=ym=>ym.slice(0,4)+'년 '+(+ym.slice(5,7))+'월호 · VOL.'+vol(ym);
 let db,LST=[],IMG={},CUR=0,TOT=0,YM='';
+function sample(){DEMOON=true;document.querySelector('.top h1').insertAdjacentHTML('afterend','<em class="demo">예시</em>');LST=[{ym:'2026-12',tot:5}];$('iss').hidden=true;return open('2026-12')}
 async function init(){
  if(DEMO){document.querySelector('.top h1').insertAdjacentHTML('afterend','<em class="demo">예시</em>');LST=[{ym:'2026-12',tot:5}];$('iss').hidden=true;open('2026-12');return}
  if(!code){msg('링크가 올바르지 않아요.<br>단체방에 올라온 링크로 다시 열어 주세요.');return}
  try{const [A,F]=await Promise.all([import('https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js'),import('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js')]);initializeApp=A.initializeApp;getFirestore=F.getFirestore;doc=F.doc;getDoc=F.getDoc;db=getFirestore(initializeApp(FBA))}catch(e){msg('연결하지 못했어요.<br>인터넷 연결을 확인해 주세요.');return}
  let sn;try{sn=await getDoc(doc(db,'c',code,'ros','jwg0'))}catch(e){msg('불러오지 못했어요.<br>인터넷 연결을 확인해 주세요.');return}
- if(!sn.exists()){msg('아직 올라온 월간좌동이 없어요.<br>월말 정산 뒤에 올라와요.');return}
+ if(!sn.exists()){return sample()}
  try{LST=JSON.parse(sn.data().l)||[]}catch(e){LST=[]}
  LST.sort((a,b)=>a.ym<b.ym?1:-1);
- if(!LST.length){msg('아직 올라온 월간좌동이 없어요.');return}
+ if(!LST.length){return sample()}
  const s=$('iss');s.innerHTML=LST.map(x=>'<option value="'+x.ym+'">'+lab(x.ym)+'</option>').join('');s.hidden=LST.length<2;
  s.onchange=()=>open(s.value);
  const want=P.get('m');open(LST.some(x=>x.ym==want)?want:LST[0].ym)}
@@ -60,7 +61,7 @@ async function open(ym){
  $('vw').scrollLeft=0;dots();
  for(let n=1;n<=TOT;n++){await load(ym,n)}}
 async function load(ym,n){
- const k=ym+'-'+n;let u=IMG[k];if(DEMO&&!u){u='sample/'+n+'.jpg';IMG[k]=u}
+ const k=ym+'-'+n;let u=IMG[k];if(DEMOON&&!u){u='sample/'+n+'.jpg';IMG[k]=u}
  if(!u){try{const d=await getDoc(doc(db,'c',code,'ros','jwg-'+k));u=d.exists()?d.data().img:''}catch(e){u=''}IMG[k]=u}
  if(ym!=YM)return;const sl=document.querySelector('.sl[data-n="'+n+'"]');if(!sl)return;
  sl.innerHTML=u?'<img alt="월간좌동 '+n+'장" src="'+u+'">':'<div class="msg">이 장을 불러오지 못했어요</div>'}
@@ -70,8 +71,8 @@ async function cur(){const u=IMG[YM+'-'+(CUR+1)];if(!u)return null;const b=await
 $('sv').onclick=async()=>{const u=IMG[YM+'-'+(CUR+1)];if(!u)return;const a=document.createElement('a');a.href=u;a.download='월간좌동_'+YM+'_'+(CUR+1)+'.jpg';document.body.appendChild(a);a.click();a.remove()};
 $('sh').onclick=async()=>{
  const url=location.href.replace(/[#&]e=1/,'');
- try{const f=await cur();if(f&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'월간좌동',text:'좌동클럽 월간좌동'});return}}catch(e){if(e&&e.name=='AbortError')return}
- try{if(navigator.share){await navigator.share({title:'월간좌동',text:'좌동클럽 월간좌동 · 옆으로 넘겨보세요',url});return}}catch(e){if(e&&e.name=='AbortError')return}
+ try{const f=await cur();if(f&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'월간좌동',text:'월간좌동'});return}}catch(e){if(e&&e.name=='AbortError')return}
+ try{if(navigator.share){await navigator.share({title:'월간좌동',text:'월간좌동 · 옆으로 넘겨보세요',url});return}}catch(e){if(e&&e.name=='AbortError')return}
  try{await navigator.clipboard.writeText(url);$('sh').textContent='링크 복사됨';setTimeout(()=>$('sh').textContent='공유',1800)}catch(e){}};
 init();
 </script>

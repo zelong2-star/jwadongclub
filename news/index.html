@@ -31,7 +31,7 @@ html,body{margin:0;height:100%;background:#0e1730;color:#fff;font-family:'Preten
 </style>
 </head>
 <body>
-<div class="app" id="app"><div class="top"><h1>월간좌동</h1><select id="iss" hidden></select></div><div class="vw" id="vw"><div class="msg">불러오는 중이에요…</div></div><div class="bt"><div class="dots" id="dots"></div><span class="cnt" id="cnt"></span><button class="snd" id="snd" aria-label="효과음">🔊</button><button class="sv" id="sv">저장</button><button class="p" id="sh">공유</button></div></div>
+<div class="app" id="app"><div class="top"><h1>월간좌동</h1><select id="iss" hidden></select></div><div class="vw" id="vw"><div class="msg">불러오는 중이에요…</div></div><div class="bt"><div class="dots" id="dots"></div><span class="cnt" id="cnt"></span><button class="sv" id="sv">저장</button><button class="p" id="sh">공유</button></div></div>
 <script type="module">
 let initializeApp,getFirestore,doc,getDoc;
 const FBA={apiKey:"AIzaSyBPHoNYfDggb2G_HtwrcxnH7CrA0s2Z0QQ",authDomain:"jwadong-duty.firebaseapp.com",projectId:"jwadong-duty",storageBucket:"jwadong-duty.firebasestorage.app",messagingSenderId:"59680339687",appId:"1:59680339687:web:49b8826fb49329820e5442"};
@@ -67,11 +67,10 @@ async function load(ym,n){
  if(ym!=YM)return;const sls=document.querySelectorAll('.sl[data-n="'+n+'"]');if(!sls.length)return;
  sls.forEach(sl=>{sl.innerHTML=u?'<img alt="월간좌동 '+n+'장" src="'+u+'">':'<div class="msg">이 장을 불러오지 못했어요</div>'})}
 function dots(){$('dots').innerHTML=Array.from({length:TOT},(_,i)=>'<i class="'+(i==CUR?'on':'')+'"></i>').join('');$('cnt').textContent=(CUR+1)+' / '+TOT}
-let AC=null,SND=true;try{SND=localStorage.getItem('jwsnd')!=='0'}catch(e){}
+let AC=null,SND=true;
 function acx(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state=='suspended')AC.resume()}catch(e){}}
 ['touchstart','pointerdown','keydown'].forEach(n=>document.addEventListener(n,acx,{passive:true}));
 function flip(){if(!SND)return;try{if(window.parent!==window&&parent.__snd){parent.__snd('tab');return}}catch(e){}if(!AC||AC.state!='running')return;try{const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=740;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.35,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+.09);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.1)}catch(e){}}
-$('snd').textContent=SND?'🔊':'🔇';$('snd').onclick=()=>{SND=!SND;try{localStorage.setItem('jwsnd',SND?'1':'0')}catch(e){}$('snd').textContent=SND?'🔊':'🔇';acx();flip()};
 $('vw').addEventListener('click',e=>{const im=e.target.closest&&e.target.closest('.sl img');if(!im)return;const z=document.createElement('div');z.className='zm';z.innerHTML='<img src="'+im.src+'" alt=""><b>닫기</b>';z.onclick=()=>z.remove();document.body.appendChild(z)});
 let jt=0;$('vw').addEventListener('scroll',()=>{const v=$('vw'),w=v.clientWidth||1,p=Math.round(v.scrollLeft/w);let k=TOT>1?(p-1+TOT)%TOT:0;k=Math.max(0,Math.min(TOT-1,k));if(k!=CUR&&TOT){CUR=k;dots();flip()}
  if(TOT>1){clearTimeout(jt);jt=setTimeout(()=>{const q=Math.round(v.scrollLeft/w),to=q==0?TOT:q==TOT+1?1:0;if(!to)return;v.style.scrollSnapType='none';v.scrollLeft=to*w;requestAnimationFrame(()=>{v.style.scrollSnapType=''})},140)}},{passive:true});

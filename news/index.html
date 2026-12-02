@@ -57,14 +57,15 @@ async function init(){
  const want=P.get('m');open(LST.some(x=>x.ym==want)?want:LST[0].ym)}
 async function open(ym){
  YM=ym;$('iss').value=ym;const it=LST.find(x=>x.ym==ym);TOT=it?it.tot:0;CUR=0;
- $('vw').innerHTML=Array.from({length:TOT},(_,i)=>'<div class="sl" data-n="'+(i+1)+'"><div class="ph"></div></div>').join('');
- $('vw').scrollLeft=0;dots();
+ const mk=(n,c)=>'<div class="sl" data-n="'+n+'"'+(c?' data-c="1"':'')+'><div class="ph"></div></div>';
+ $('vw').innerHTML=(TOT>1?mk(TOT,1):'')+Array.from({length:TOT},(_,i)=>mk(i+1)).join('')+(TOT>1?mk(1,1):'');
+ $('vw').scrollLeft=TOT>1?$('vw').clientWidth:0;dots();
  for(let n=1;n<=TOT;n++){await load(ym,n)}}
 async function load(ym,n){
  const k=ym+'-'+n;let u=IMG[k];if(DEMOON&&!u){u='sample/'+n+'.jpg';IMG[k]=u}
  if(!u){try{const d=await getDoc(doc(db,'c',code,'ros','jwg-'+k));u=d.exists()?d.data().img:''}catch(e){u=''}IMG[k]=u}
- if(ym!=YM)return;const sl=document.querySelector('.sl[data-n="'+n+'"]');if(!sl)return;
- sl.innerHTML=u?'<img alt="월간좌동 '+n+'장" src="'+u+'">':'<div class="msg">이 장을 불러오지 못했어요</div>'}
+ if(ym!=YM)return;const sls=document.querySelectorAll('.sl[data-n="'+n+'"]');if(!sls.length)return;
+ sls.forEach(sl=>{sl.innerHTML=u?'<img alt="월간좌동 '+n+'장" src="'+u+'">':'<div class="msg">이 장을 불러오지 못했어요</div>'})}
 function dots(){$('dots').innerHTML=Array.from({length:TOT},(_,i)=>'<i class="'+(i==CUR?'on':'')+'"></i>').join('');$('cnt').textContent=(CUR+1)+' / '+TOT}
 let AC=null,SND=true;try{SND=localStorage.getItem('jwsnd')!=='0'}catch(e){}
 function acx(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state=='suspended')AC.resume()}catch(e){}}
@@ -72,7 +73,8 @@ function acx(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();
 function flip(){if(!SND||!AC||AC.state!='running')return;try{const t=AC.currentTime;[[0,1100,420,.5],[.1,1450,520,.45]].forEach(x=>{const o=AC.createOscillator(),g=AC.createGain(),a=t+x[0];o.type='sine';o.frequency.setValueAtTime(x[1],a);o.frequency.exponentialRampToValueAtTime(x[2],a+.07);g.gain.setValueAtTime(0,a);g.gain.linearRampToValueAtTime(x[3],a+.006);g.gain.exponentialRampToValueAtTime(.0001,a+.07);o.connect(g);g.connect(AC.destination);o.start(a);o.stop(a+.09)})}catch(e){}}
 $('snd').textContent=SND?'🔊':'🔇';$('snd').onclick=()=>{SND=!SND;try{localStorage.setItem('jwsnd',SND?'1':'0')}catch(e){}$('snd').textContent=SND?'🔊':'🔇';acx();flip()};
 $('vw').addEventListener('click',e=>{const im=e.target.closest&&e.target.closest('.sl img');if(!im)return;const z=document.createElement('div');z.className='zm';z.innerHTML='<img src="'+im.src+'" alt=""><b>닫기</b>';z.onclick=()=>z.remove();document.body.appendChild(z)});
-$('vw').addEventListener('scroll',()=>{const w=$('vw').clientWidth||1,k=Math.max(0,Math.min(TOT-1,Math.round($('vw').scrollLeft/w)));if(k!=CUR&&TOT){CUR=k;dots();flip()}},{passive:true});
+let jt=0;$('vw').addEventListener('scroll',()=>{const v=$('vw'),w=v.clientWidth||1,p=Math.round(v.scrollLeft/w);let k=TOT>1?(p-1+TOT)%TOT:0;k=Math.max(0,Math.min(TOT-1,k));if(k!=CUR&&TOT){CUR=k;dots();flip()}
+ if(TOT>1){clearTimeout(jt);jt=setTimeout(()=>{const q=Math.round(v.scrollLeft/w),to=q==0?TOT:q==TOT+1?1:0;if(!to)return;v.style.scrollSnapType='none';v.scrollLeft=to*w;requestAnimationFrame(()=>{v.style.scrollSnapType=''})},140)}},{passive:true});
 async function cur(){const u=IMG[YM+'-'+(CUR+1)];if(!u)return null;const b=await (await fetch(u)).blob();return new File([b],'월간좌동_'+YM+'_'+(CUR+1)+'.jpg',{type:'image/jpeg'})}
 $('sv').onclick=async()=>{const u=IMG[YM+'-'+(CUR+1)];if(!u)return;const a=document.createElement('a');a.href=u;a.download='월간좌동_'+YM+'_'+(CUR+1)+'.jpg';document.body.appendChild(a);a.click();a.remove()};
 $('sh').onclick=async()=>{

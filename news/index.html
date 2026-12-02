@@ -27,11 +27,11 @@ html,body{margin:0;height:100%;background:#0e1730;color:#fff;font-family:'Preten
 .bt button.p{background:#FFD60A;color:#14213D}
 .demo{font:800 12px 'Pretendard','Noto Sans KR',sans-serif;font-style:normal;background:#E8554E;color:#fff;border-radius:999px;padding:3px 9px}.msg{margin:auto;text-align:center;color:#b8c3e0;padding:24px;font-size:15px;line-height:1.6}
 .cnt{font:700 13px 'Pretendard','Noto Sans KR',sans-serif;color:#b8c3e0;min-width:38px;text-align:right}
-.emb .top{display:none}.emb .bt .sv{display:none}
+.bt .snd{padding:10px 12px}.emb .top{display:none}.emb .bt .sv{display:none}
 </style>
 </head>
 <body>
-<div class="app" id="app"><div class="top"><h1>월간좌동</h1><select id="iss" hidden></select></div><div class="vw" id="vw"><div class="msg">불러오는 중이에요…</div></div><div class="bt"><div class="dots" id="dots"></div><span class="cnt" id="cnt"></span><button class="sv" id="sv">저장</button><button class="p" id="sh">공유</button></div></div>
+<div class="app" id="app"><div class="top"><h1>월간좌동</h1><select id="iss" hidden></select></div><div class="vw" id="vw"><div class="msg">불러오는 중이에요…</div></div><div class="bt"><div class="dots" id="dots"></div><span class="cnt" id="cnt"></span><button class="snd" id="snd" aria-label="효과음">🔊</button><button class="sv" id="sv">저장</button><button class="p" id="sh">공유</button></div></div>
 <script type="module">
 let initializeApp,getFirestore,doc,getDoc;
 const FBA={apiKey:"AIzaSyBPHoNYfDggb2G_HtwrcxnH7CrA0s2Z0QQ",authDomain:"jwadong-duty.firebaseapp.com",projectId:"jwadong-duty",storageBucket:"jwadong-duty.firebasestorage.app",messagingSenderId:"59680339687",appId:"1:59680339687:web:49b8826fb49329820e5442"};
@@ -66,7 +66,12 @@ async function load(ym,n){
  if(ym!=YM)return;const sl=document.querySelector('.sl[data-n="'+n+'"]');if(!sl)return;
  sl.innerHTML=u?'<img alt="월간좌동 '+n+'장" src="'+u+'">':'<div class="msg">이 장을 불러오지 못했어요</div>'}
 function dots(){$('dots').innerHTML=Array.from({length:TOT},(_,i)=>'<i class="'+(i==CUR?'on':'')+'"></i>').join('');$('cnt').textContent=(CUR+1)+' / '+TOT}
-$('vw').addEventListener('scroll',()=>{const w=$('vw').clientWidth||1,k=Math.max(0,Math.min(TOT-1,Math.round($('vw').scrollLeft/w)));if(k!=CUR&&TOT){CUR=k;dots()}},{passive:true});
+let AC=null,SND=true;try{SND=localStorage.getItem('jwsnd')!=='0'}catch(e){}
+function acx(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state=='suspended')AC.resume()}catch(e){}}
+['touchstart','pointerdown','keydown'].forEach(n=>document.addEventListener(n,acx,{passive:true}));
+function flip(){if(!SND||!AC||AC.state!='running')return;try{const t=AC.currentTime,n=Math.floor(AC.sampleRate*.28),b=AC.createBuffer(1,n,AC.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++){const e=Math.pow(1-i/n,2.2)*(i<n*.08?i/(n*.08):1);d[i]=(Math.random()*2-1)*e}const src=AC.createBufferSource();src.buffer=b;const f=AC.createBiquadFilter();f.type='bandpass';f.Q.value=.9;f.frequency.setValueAtTime(1500,t);f.frequency.exponentialRampToValueAtTime(5200,t+.22);const g=AC.createGain();g.gain.value=.55;src.connect(f);f.connect(g);g.connect(AC.destination);src.start(t)}catch(e){}}
+$('snd').textContent=SND?'🔊':'🔇';$('snd').onclick=()=>{SND=!SND;try{localStorage.setItem('jwsnd',SND?'1':'0')}catch(e){}$('snd').textContent=SND?'🔊':'🔇';acx();flip()};
+$('vw').addEventListener('scroll',()=>{const w=$('vw').clientWidth||1,k=Math.max(0,Math.min(TOT-1,Math.round($('vw').scrollLeft/w)));if(k!=CUR&&TOT){CUR=k;dots();flip()}},{passive:true});
 async function cur(){const u=IMG[YM+'-'+(CUR+1)];if(!u)return null;const b=await (await fetch(u)).blob();return new File([b],'월간좌동_'+YM+'_'+(CUR+1)+'.jpg',{type:'image/jpeg'})}
 $('sv').onclick=async()=>{const u=IMG[YM+'-'+(CUR+1)];if(!u)return;const a=document.createElement('a');a.href=u;a.download='월간좌동_'+YM+'_'+(CUR+1)+'.jpg';document.body.appendChild(a);a.click();a.remove()};
 $('sh').onclick=async()=>{

@@ -25,7 +25,7 @@ html,body{margin:0;height:100%;background:#0e1730;color:#fff;font-family:'Preten
 .dots i{width:7px;height:7px;border-radius:50%;background:#3a4c78}.dots i.on{background:#FFD60A;width:20px;border-radius:4px}
 .bt button{border:0;border-radius:12px;padding:10px 14px;font:800 14px 'Pretendard','Noto Sans KR',sans-serif;background:#1c2d52;color:#fff}
 .bt button.p{background:#FFD60A;color:#14213D}
-.msg{margin:auto;text-align:center;color:#b8c3e0;padding:24px;font-size:15px;line-height:1.6}
+.demo{font:800 12px 'Pretendard','Noto Sans KR',sans-serif;font-style:normal;background:#E8554E;color:#fff;border-radius:999px;padding:3px 9px}.msg{margin:auto;text-align:center;color:#b8c3e0;padding:24px;font-size:15px;line-height:1.6}
 .cnt{font:700 13px 'Pretendard','Noto Sans KR',sans-serif;color:#b8c3e0;min-width:38px;text-align:right}
 .emb .top{display:none}.emb .bt .sv{display:none}
 </style>
@@ -33,19 +33,19 @@ html,body{margin:0;height:100%;background:#0e1730;color:#fff;font-family:'Preten
 <body>
 <div class="app" id="app"><div class="top"><h1>월간좌동</h1><select id="iss" hidden></select></div><div class="vw" id="vw"><div class="msg">불러오는 중이에요…</div></div><div class="bt"><div class="dots" id="dots"></div><span class="cnt" id="cnt"></span><button class="sv" id="sv">저장</button><button class="p" id="sh">공유</button></div></div>
 <script type="module">
-import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
-import {getFirestore,doc,getDoc} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+let initializeApp,getFirestore,doc,getDoc;
 const FBA={apiKey:"AIzaSyBPHoNYfDggb2G_HtwrcxnH7CrA0s2Z0QQ",authDomain:"jwadong-duty.firebaseapp.com",projectId:"jwadong-duty",storageBucket:"jwadong-duty.firebasestorage.app",messagingSenderId:"59680339687",appId:"1:59680339687:web:49b8826fb49329820e5442"};
 const $=i=>document.getElementById(i),H=location.hash.replace(/^#/,''),P=new URLSearchParams(H);
 let code=P.get('v')||'';try{if(code)code=decodeURIComponent(code)}catch(e){}
-if(P.get('e'))document.documentElement.classList.add('emb'),document.body.classList.add('emb');
+const DEMO=!!P.get('demo');if(P.get('e'))document.documentElement.classList.add('emb'),document.body.classList.add('emb');
 const msg=t=>{$('vw').innerHTML='<div class="msg">'+t+'</div>';$('dots').innerHTML='';$('cnt').textContent=''};
 const vol=ym=>(+ym.slice(0,4)-2026)*12+(+ym.slice(5,7)-12);
 const lab=ym=>ym.slice(0,4)+'년 '+(+ym.slice(5,7))+'월호 · VOL.'+vol(ym);
 let db,LST=[],IMG={},CUR=0,TOT=0,YM='';
 async function init(){
+ if(DEMO){document.querySelector('.top h1').insertAdjacentHTML('afterend','<em class="demo">예시</em>');LST=[{ym:'2026-12',tot:5}];$('iss').hidden=true;open('2026-12');return}
  if(!code){msg('링크가 올바르지 않아요.<br>단체방에 올라온 링크로 다시 열어 주세요.');return}
- try{db=getFirestore(initializeApp(FBA))}catch(e){msg('연결하지 못했어요.');return}
+ try{const [A,F]=await Promise.all([import('https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js'),import('https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js')]);initializeApp=A.initializeApp;getFirestore=F.getFirestore;doc=F.doc;getDoc=F.getDoc;db=getFirestore(initializeApp(FBA))}catch(e){msg('연결하지 못했어요.<br>인터넷 연결을 확인해 주세요.');return}
  let sn;try{sn=await getDoc(doc(db,'c',code,'ros','jwg0'))}catch(e){msg('불러오지 못했어요.<br>인터넷 연결을 확인해 주세요.');return}
  if(!sn.exists()){msg('아직 올라온 월간좌동이 없어요.<br>월말 정산 뒤에 올라와요.');return}
  try{LST=JSON.parse(sn.data().l)||[]}catch(e){LST=[]}
@@ -60,7 +60,7 @@ async function open(ym){
  $('vw').scrollLeft=0;dots();
  for(let n=1;n<=TOT;n++){await load(ym,n)}}
 async function load(ym,n){
- const k=ym+'-'+n;let u=IMG[k];
+ const k=ym+'-'+n;let u=IMG[k];if(DEMO&&!u){u='sample/'+n+'.jpg';IMG[k]=u}
  if(!u){try{const d=await getDoc(doc(db,'c',code,'ros','jwg-'+k));u=d.exists()?d.data().img:''}catch(e){u=''}IMG[k]=u}
  if(ym!=YM)return;const sl=document.querySelector('.sl[data-n="'+n+'"]');if(!sl)return;
  sl.innerHTML=u?'<img alt="월간좌동 '+n+'장" src="'+u+'">':'<div class="msg">이 장을 불러오지 못했어요</div>'}

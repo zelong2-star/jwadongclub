@@ -16,8 +16,8 @@ html,body{margin:0;height:100%;background:#0e1730;color:#fff;font-family:'Preten
 .top select{margin-left:auto;background:#1c2d52;color:#fff;border:1px solid #2a3c66;border-radius:10px;padding:7px 10px;font:700 13px 'Pretendard','Noto Sans KR',sans-serif;max-width:60%}
 .vw{flex:1;min-height:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .vw::-webkit-scrollbar{display:none}
-.sl{flex:none;width:100%;scroll-snap-align:center;scroll-snap-stop:always;display:flex;align-items:center;justify-content:center;padding:4px 12px}
-.sl img{max-width:100%;max-height:100%;border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.45);background:#14213D}
+.sl{flex:none;width:100%;box-sizing:border-box;scroll-snap-align:center;scroll-snap-stop:always;display:flex;align-items:flex-start;justify-content:center;padding:4px 8px;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+.sl img{display:block;width:100%;height:auto;border-radius:14px;box-shadow:0 8px 28px rgba(0,0,0,.45);background:#14213D}
 .sl .ph{width:70%;aspect-ratio:1080/2060;max-height:100%;border-radius:14px;background:#1c2d52;animation:p 1.2s infinite alternate}
 @keyframes p{to{opacity:.5}}
 .bt{display:flex;align-items:center;gap:10px;padding:8px 14px calc(10px + env(safe-area-inset-bottom))}
@@ -27,11 +27,11 @@ html,body{margin:0;height:100%;background:#0e1730;color:#fff;font-family:'Preten
 .bt button.p{background:#FFD60A;color:#14213D}
 .demo{font:800 12px 'Pretendard','Noto Sans KR',sans-serif;font-style:normal;background:#E8554E;color:#fff;border-radius:999px;padding:3px 9px}.msg{margin:auto;text-align:center;color:#b8c3e0;padding:24px;font-size:15px;line-height:1.6}
 .cnt{font:700 13px 'Pretendard','Noto Sans KR',sans-serif;color:#b8c3e0;min-width:38px;text-align:right}
-.zm{position:fixed;inset:0;z-index:50;background:#0e1730;overflow:auto;-webkit-overflow-scrolling:touch}.zm img{display:block;width:100%;height:auto}.zm b{position:fixed;right:12px;top:calc(env(safe-area-inset-top) + 10px);background:rgba(28,45,82,.92);color:#fff;border-radius:12px;padding:9px 14px;font:800 14px 'Pretendard','Noto Sans KR',sans-serif}.sl img{cursor:zoom-in}.bt .snd{padding:10px 12px}.emb .top{display:none}.emb .bt .sv{display:none}
+.zm{position:fixed;inset:0;z-index:50;background:#0e1730;overflow:auto;-webkit-overflow-scrolling:touch}.zm img{display:block;width:100%;height:auto}.zm b{position:fixed;right:12px;top:calc(env(safe-area-inset-top) + 10px);background:rgba(28,45,82,.92);color:#fff;border-radius:12px;padding:9px 14px;font:800 14px 'Pretendard','Noto Sans KR',sans-serif}.fs{display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 14px 0;color:#b8c3e0;font:700 13px 'Pretendard','Noto Sans KR',sans-serif}.fs button{border:0;border-radius:10px;min-width:48px;padding:6px 10px;background:#1c2d52;color:#b8c3e0;font:800 15px 'Pretendard','Noto Sans KR',sans-serif}.fs button.on{background:#FFD60A;color:#14213D}.emb .top{display:none}.emb .bt .sv{display:none}
 </style>
 </head>
 <body>
-<div class="app" id="app"><div class="top"><h1>월간좌동</h1><select id="iss" hidden></select></div><div class="vw" id="vw"><div class="msg">불러오는 중이에요…</div></div><div class="bt"><div class="dots" id="dots"></div><span class="cnt" id="cnt"></span><button class="sv" id="sv">저장</button><button class="p" id="sh">공유</button></div></div>
+<div class="app" id="app"><div class="top"><h1>월간좌동</h1><select id="iss" hidden></select></div><div class="vw" id="vw"><div class="msg">불러오는 중이에요…</div></div><div class="fs" id="fs"><span>글자 크기</span><button data-l="0" style="font-size:14px">가</button><button data-l="1" style="font-size:18px">가</button><button data-l="2" style="font-size:22px">가</button></div><div class="bt"><div class="dots" id="dots"></div><span class="cnt" id="cnt"></span><button class="sv" id="sv">저장</button><button class="p" id="sh">공유</button></div></div>
 <script type="module">
 let initializeApp,getFirestore,doc,getDoc;
 const FBA={apiKey:"AIzaSyBPHoNYfDggb2G_HtwrcxnH7CrA0s2Z0QQ",authDomain:"jwadong-duty.firebaseapp.com",projectId:"jwadong-duty",storageBucket:"jwadong-duty.firebasestorage.app",messagingSenderId:"59680339687",appId:"1:59680339687:web:49b8826fb49329820e5442"};
@@ -41,7 +41,7 @@ const DEMO=!!P.get('demo');let DEMOON=DEMO;if(P.get('e'))document.documentElemen
 const msg=t=>{$('vw').innerHTML='<div class="msg">'+t+'</div>';$('dots').innerHTML='';$('cnt').textContent=''};
 const vol=ym=>(+ym.slice(0,4)-2026)*12+(+ym.slice(5,7)-12);
 const lab=ym=>ym.slice(0,4)+'년 '+(+ym.slice(5,7))+'월호 · VOL.'+vol(ym);
-let db,LST=[],IMG={},CUR=0,TOT=0,YM='';
+let db,LST=[],IMG={},CUR=0,TOT=0,YM='',LV=0;try{LV=Math.max(0,Math.min(2,+localStorage.getItem('jwfs')||0))}catch(e){}const SX=['','-b','-c'],DX=['','b','c'];
 function sample(){DEMOON=true;document.querySelector('.top h1').insertAdjacentHTML('afterend','<em class="demo">예시</em>');LST=[{ym:'2026-12',tot:5}];$('iss').hidden=true;return open('2026-12')}
 async function init(){
  if(DEMO){document.querySelector('.top h1').insertAdjacentHTML('afterend','<em class="demo">예시</em>');LST=[{ym:'2026-12',tot:5}];$('iss').hidden=true;open('2026-12');return}
@@ -55,27 +55,31 @@ async function init(){
  const s=$('iss');s.innerHTML=LST.map(x=>'<option value="'+x.ym+'">'+lab(x.ym)+'</option>').join('');s.hidden=LST.length<2;
  s.onchange=()=>open(s.value);
  const want=P.get('m');open(LST.some(x=>x.ym==want)?want:LST[0].ym)}
-async function open(ym){
- YM=ym;$('iss').value=ym;const it=LST.find(x=>x.ym==ym);TOT=it?it.tot:0;CUR=0;
+async function open(ym,keep){
+ YM=ym;$('iss').value=ym;const it=LST.find(x=>x.ym==ym);TOT=it?it.tot:0;const keepCur=keep?CUR:0;CUR=0;
+ if(LV>0&&!DEMOON&&TOT){try{const d=await getDoc(doc(db,'c',code,'ros','jwg-'+ym+'-1'+SX[LV]));if(d.exists()&&d.data().tot)TOT=d.data().tot}catch(e){}}
+ const lv=LV;CUR=Math.min(keepCur,Math.max(0,TOT-1));
  const mk=(n,c)=>'<div class="sl" data-n="'+n+'"'+(c?' data-c="1"':'')+'><div class="ph"></div></div>';
  $('vw').innerHTML=(TOT>1?mk(TOT,1):'')+Array.from({length:TOT},(_,i)=>mk(i+1)).join('')+(TOT>1?mk(1,1):'');
- $('vw').scrollLeft=TOT>1?$('vw').clientWidth:0;dots();
- for(let n=1;n<=TOT;n++){await load(ym,n)}}
+ $('vw').scrollLeft=TOT>1?$('vw').clientWidth*(CUR+1):0;dots();
+ for(let n=1;n<=TOT;n++){if(lv!=LV)return;await load(ym,n)}}
 async function load(ym,n){
- const k=ym+'-'+n;let u=IMG[k];if(DEMOON&&!u){u='sample/'+n+'.jpg';IMG[k]=u}
- if(!u){try{const d=await getDoc(doc(db,'c',code,'ros','jwg-'+k));u=d.exists()?d.data().img:''}catch(e){u=''}IMG[k]=u}
- if(ym!=YM)return;const sls=document.querySelectorAll('.sl[data-n="'+n+'"]');if(!sls.length)return;
+ const lv=LV,k=ym+'-'+n+SX[lv];let u=IMG[k];if(DEMOON&&!u){u='sample/'+n+DX[lv]+'.jpg';IMG[k]=u}
+ if(!u){try{const d=await getDoc(doc(db,'c',code,'ros','jwg-'+k));u=d.exists()?d.data().img:''}catch(e){u=''}
+  if(!u&&lv>0){const k0=ym+'-'+n;u=IMG[k0]||'';if(!u){try{const d=await getDoc(doc(db,'c',code,'ros','jwg-'+k0));u=d.exists()?d.data().img:''}catch(e){u=''}IMG[k0]=u}}IMG[k]=u}
+ if(ym!=YM||lv!=LV)return;const sls=document.querySelectorAll('.sl[data-n="'+n+'"]');if(!sls.length)return;
  sls.forEach(sl=>{sl.innerHTML=u?'<img alt="월간좌동 '+n+'장" src="'+u+'">':'<div class="msg">이 장을 불러오지 못했어요</div>'})}
 function dots(){$('dots').innerHTML=Array.from({length:TOT},(_,i)=>'<i class="'+(i==CUR?'on':'')+'"></i>').join('');$('cnt').textContent=(CUR+1)+' / '+TOT}
 let AC=null,SND=true;
 function acx(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state=='suspended')AC.resume()}catch(e){}}
 ['touchstart','pointerdown','keydown'].forEach(n=>document.addEventListener(n,acx,{passive:true}));
 function flip(){if(!SND)return;try{if(window.parent!==window&&parent.__snd){parent.__snd('tab');return}}catch(e){}if(!AC||AC.state!='running')return;try{const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type='sine';o.frequency.value=740;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.35,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+.09);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.1)}catch(e){}}
-$('vw').addEventListener('click',e=>{const im=e.target.closest&&e.target.closest('.sl img');if(!im)return;const z=document.createElement('div');z.className='zm';z.innerHTML='<img src="'+im.src+'" alt=""><b>닫기</b>';z.onclick=()=>z.remove();document.body.appendChild(z)});
+const fsb=()=>document.querySelectorAll('#fs button').forEach(b=>b.classList.toggle('on',+b.dataset.l==LV));fsb();
+document.querySelectorAll('#fs button').forEach(b=>b.onclick=()=>{const l=+b.dataset.l;if(l==LV)return;LV=l;try{localStorage.setItem('jwfs',String(l))}catch(e){}fsb();if(YM)open(YM,true)});
 let jt=0;$('vw').addEventListener('scroll',()=>{const v=$('vw'),w=v.clientWidth||1,p=Math.round(v.scrollLeft/w);let k=TOT>1?(p-1+TOT)%TOT:0;k=Math.max(0,Math.min(TOT-1,k));if(k!=CUR&&TOT){CUR=k;dots();flip()}
  if(TOT>1){clearTimeout(jt);jt=setTimeout(()=>{const q=Math.round(v.scrollLeft/w),to=q==0?TOT:q==TOT+1?1:0;if(!to)return;v.style.scrollSnapType='none';v.scrollLeft=to*w;requestAnimationFrame(()=>{v.style.scrollSnapType=''})},140)}},{passive:true});
-async function cur(){const u=IMG[YM+'-'+(CUR+1)];if(!u)return null;const b=await (await fetch(u)).blob();return new File([b],'월간좌동_'+YM+'_'+(CUR+1)+'.jpg',{type:'image/jpeg'})}
-$('sv').onclick=async()=>{const u=IMG[YM+'-'+(CUR+1)];if(!u)return;const a=document.createElement('a');a.href=u;a.download='월간좌동_'+YM+'_'+(CUR+1)+'.jpg';document.body.appendChild(a);a.click();a.remove()};
+async function cur(){const u=IMG[YM+'-'+(CUR+1)+SX[LV]]||IMG[YM+'-'+(CUR+1)];if(!u)return null;const b=await (await fetch(u)).blob();return new File([b],'월간좌동_'+YM+'_'+(CUR+1)+'.jpg',{type:'image/jpeg'})}
+$('sv').onclick=async()=>{const u=IMG[YM+'-'+(CUR+1)+SX[LV]]||IMG[YM+'-'+(CUR+1)];if(!u)return;const a=document.createElement('a');a.href=u;a.download='월간좌동_'+YM+'_'+(CUR+1)+'.jpg';document.body.appendChild(a);a.click();a.remove()};
 $('sh').onclick=async()=>{
  const url=location.href.replace(/[#&]e=1/,'');
  try{const f=await cur();if(f&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'월간좌동',text:'월간좌동'});return}}catch(e){if(e&&e.name=='AbortError')return}

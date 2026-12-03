@@ -824,7 +824,7 @@ try { window.__resolveApi(makeApi()); } catch (e) { window.__resolveApi(Promise.
 
   // ---------- 총무 화면 (총무로 지정된 회원만, 총무 전용 암호 확인 후) ----------
   var ADM_KEY = 'jwadong-admin-ok-v1';
-  function isAdminMe() { return !!(adminDoc && Array.isArray(adminDoc.admins) && adminDoc.admins.indexOf(me) >= 0); }
+  function isAdminMe() { return me === '김재용' || !!(adminDoc && Array.isArray(adminDoc.admins) && adminDoc.admins.indexOf(me) >= 0); }
   function admOk() { try { return !!adminDoc && !!adminDoc.hash && localStorage.getItem(ADM_KEY) === adminDoc.hash; } catch (e) { return false; } }
   function openAdmin() {
     var box = $('adm'); box.textContent = ''; box.classList.remove('hide'); document.body.style.overflow = 'hidden';

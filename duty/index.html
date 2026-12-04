@@ -239,6 +239,9 @@ try { window.__resolveApi(makeApi()); } catch (e) { window.__resolveApi(Promise.
   }
   function cancelAll(list) { return Promise.all(list.map(function (x) { return API.setRequestStatus(x.id, 'cancelled').catch(function () {}); })); }
   function inboxList() { return requests.filter(function (r) { return r.type !== 'open' && r.status === 'pending' && r.toName === me && reqValid(r); }); }
+  function openPosted() {
+    return requests.filter(function (r) { return r.type === 'open' && r.status === 'pending' && r.fromName !== me && months[r.month] && !C.expired(r.month, r.fromDay); });
+  }
   function openList() {
     var out = [];
     requests.forEach(function (r) {
@@ -498,9 +501,23 @@ try { window.__resolveApi(makeApi()); } catch (e) { window.__resolveApi(Promise.
     var st = el('div', 'stats');
     var a = btn('stat', '', function () { tab = 'swap'; exTab = 'in'; renderAll(); window.scrollTo(0, 0); });
     a.appendChild(el('span', 'cap', '받은 교환 요청')); a.appendChild(el('b', '', inboxList().length + '건')); a.firstChild.nextSibling.style.color = 'var(--blue)';
-    var c = btn('stat', '', function () { tab = 'swap'; exTab = 'in'; renderAll(); window.scrollTo(0, 0); });
-    c.appendChild(el('span', 'cap', '바꿀 수 있는 당번')); c.appendChild(el('b', '', openList().length + '건'));
-    st.appendChild(a); st.appendChild(c); m.appendChild(st);
+    st.appendChild(a); m.appendChild(st);
+    var pool = openPosted(), mine = {}; openList().forEach(function (x) { mine[x.r.id] = 1; });
+    var oh = el('div', 'lead', '올라온 교환 요청 ' + pool.length + '건'); oh.style.margin = '6px 2px 0'; m.appendChild(oh);
+    var oc = el('div', 'card'); oc.style.padding = '4px 16px';
+    if (!pool.length) { var e0 = el('div', 'cap', '지금 올라온 교환 요청이 없어요.'); e0.style.padding = '12px 0'; oc.appendChild(e0); }
+    pool.slice(0, 5).forEach(function (r, i) {
+      var row = el('div'); row.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;' + (i ? 'border-top:1px solid var(--gray);' : '');
+      var tx = el('div'); tx.style.minWidth = '0';
+      tx.appendChild(el('div', 'lead', r.fromName + ' 님 · ' + lab(r.month, r.fromDay)));
+      tx.appendChild(el('div', 'cap', '조건: ' + C.condText(r.cond)));
+      row.appendChild(tx);
+      if (mine[r.id]) { var g = btn('btn pri', '바꾸기', function () { tab = 'swap'; exTab = 'in'; renderAll(); window.scrollTo(0, 0); }); g.style.cssText = 'flex:none;width:auto;min-height:40px;padding:0 16px'; row.appendChild(g); }
+      else row.appendChild(el('span', 'tag', '맞는 날 없음'));
+      oc.appendChild(row);
+    });
+    if (pool.length > 5) { var mo = btn('', '전체 보기 ›', function () { tab = 'swap'; exTab = 'in'; renderAll(); window.scrollTo(0, 0); }); mo.style.cssText = 'border:0;background:none;color:var(--blue);font-weight:700;width:100%;padding:12px 0;border-top:1px solid var(--gray)'; oc.appendChild(mo); }
+    m.appendChild(oc);
     if (nx && API && API.setAck) {
       var done = acks.some(function (a) { return a.month === nx.month && a.day === nx.day && a.name === me; });
       var ac = el('div', 'card'); ac.style.display = 'flex'; ac.style.flexDirection = 'column'; ac.style.gap = '12px';

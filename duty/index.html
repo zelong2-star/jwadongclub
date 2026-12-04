@@ -530,6 +530,21 @@ try { window.__resolveApi(makeApi()); } catch (e) { window.__resolveApi(Promise.
     card.appendChild(list);
 
     m.appendChild(card);
+    // 다음 당번 안내: 클럽 전체의 앞으로 당번 (날짜순 3일치)
+    var nxl = [];
+    keys.forEach(function (k) { sortedDays(k).forEach(function (d) { if (nxl.length < 3 && !C.isPast(k, d) && namesOf(k, d).length) nxl.push({ month: k, day: d }); }); });
+    var nc = el('div', 'card'); nc.appendChild(el('div', 'lead', '다음 당번 안내')); nc.lastChild.style.marginBottom = '12px';
+    var nlist = el('div', 'list');
+    if (!nxl.length) nlist.appendChild(el('div', 'cap', '새 당번표가 올라오면 여기에 보여요.'));
+    nxl.forEach(function (s2) {
+      var it = el('div', 'it'); var l = el('div'), dd2 = dayDiff(s2.month, s2.day), ns = namesOf(s2.month, s2.day), mine = ns.indexOf(me) >= 0;
+      l.appendChild(el('div', 'd', lab(s2.month, s2.day) + '  ' + (dd2 === 0 ? '오늘' : 'D-' + dd2)));
+      l.appendChild(el('div', 'n', ns.map(function (n) { return n === me ? n + '(나)' : n; }).join(', ')));
+      it.appendChild(l);
+      if (mine) it.appendChild(el('span', 'tag green', '내 당번'));
+      nlist.appendChild(it);
+    });
+    nc.appendChild(nlist); m.appendChild(nc);
   }
 
   // ---------- 당번표 ----------

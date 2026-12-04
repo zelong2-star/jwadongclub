@@ -188,7 +188,8 @@ try { window.__resolveApi(makeApi()); } catch (e) { window.__resolveApi(Promise.
   function $(id) { return document.getElementById(id); }
   function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; }
   function btn(cls, text, fn) { var b = el('button', cls, text); b.type = 'button'; if (fn) b.addEventListener('click', fn); return b; }
-  function save(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  var DEMO = /[?&]demo=1/.test(location.search);   // 샘플 데이터로 보기: 주소 끝에 ?demo=1 (저장·전송 안 함)
+  function save(k, v) { if (DEMO) return; try { localStorage.setItem(k, v); } catch (e) {} }
   function show(id) { ['wait', 'gate', 'picker', 'err'].forEach(function (s) { $(s).classList.toggle('hide', s !== id); }); $('boot').classList.toggle('hide', id === 'app'); $('app').classList.toggle('hide', id !== 'app'); }
   function toast(t) { var n = $('toast'); n.textContent = t; n.classList.remove('hide'); clearTimeout(toastT); toastT = setTimeout(function () { n.classList.add('hide'); }, 4500); }
   function toggle(arr, v) { var i = arr.indexOf(v); if (i >= 0) arr.splice(i, 1); else arr.push(v); }
@@ -1131,7 +1132,27 @@ try { window.__resolveApi(makeApi()); } catch (e) { window.__resolveApi(Promise.
   $('search').addEventListener('input', function () { renderNames($('search').value.trim()); });
 
   var started = false;
-  window.dutyApiReady.then(function (api) {
+  function demoApi() {
+    return fetch('data.json').then(function (r) { return r.json(); }).then(function (d) {
+      var ms = {}; Object.keys(d.months).forEach(function (k) { ms[k] = d.months[k]; });
+      var now = Date.now(), rq = [
+        { id: 'd1', type: 'open', status: 'pending', month: '2026-12', fromDay: 5, fromJ: 0, fromName: '김미라', cond: { mode: 'except', dows: [], dates: [] }, at: now - 3e5 },
+        { id: 'd2', type: 'open', status: 'pending', month: '2026-12', fromDay: 12, fromJ: 0, fromName: '박영근', cond: { mode: 'dow', dows: [0], dates: [] }, at: now - 6e5 },
+        { id: 'd3', type: 'open', status: 'pending', month: '2026-12', fromDay: 9, fromJ: 0, fromName: '서은경', cond: { mode: 'except', dows: [], dates: [] }, at: now - 9e5 }
+      ];
+      var no = function () { return Promise.resolve({ ok: false, reason: 'demo' }); };
+      return {
+        setPin: function () { return Promise.resolve(); },
+        subscribeMonths: function (cb) { setTimeout(function () { cb(ms); }, 0); return function () {}; },
+        subscribeRequests: function (cb) { setTimeout(function () { cb(rq); }, 0); return function () {}; },
+        subscribeLog: function (cb) { setTimeout(function () { cb([]); }, 0); return function () {}; },
+        subscribeAcks: function (cb) { setTimeout(function () { cb([]); }, 0); return function () {}; },
+        setAck: function () { return Promise.resolve(); }, createRequest: no, createOpenRequest: no, acceptRequest: no, setRequestStatus: no
+      };
+    });
+  }
+  if (DEMO) { pin = 'demo'; me = '이완'; var db0 = document.createElement('div'); db0.textContent = '샘플 데이터 · 저장·전송 안 돼요'; db0.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:99;background:#FEE500;color:#222;text-align:center;font:700 12px system-ui;padding:3px'; document.body.appendChild(db0); }
+  (DEMO ? demoApi() : window.dutyApiReady).then(function (api) {
     started = true; API = api;
     if (pin) connect(pin); else show('gate');
   }).catch(function () { started = true; show('err'); });

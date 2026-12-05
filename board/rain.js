@@ -1,6 +1,6 @@
 /* 비 테마 (실험실) — A 빗줄기+물결 / B 어두운 비+번개 / C 유리창 빗방울. 켜진 기기에서만 불러와요. */
 (function(){if(window.JWrain)return;
-var K='jwrain',S={on:0,st:'S',snd:1,lv:2};try{Object.assign(S,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
+var K='jwrain',S={on:0,st:'S',snd:1,lv:2,auto:0,au:0},WS='',RD=null;try{Object.assign(S,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
 var PR={S:{nm:'봄비',n:44,v:[360,540],l:[10,16],a:[.4,.7],sl:.1,tint:'rgba(150,190,150,.07)',col:'rgb(70,125,105)',w:1.3,rip:1,fl:0,rp:7,snd:{lo:1500,hi:10000,g:.3,bed:.45,cr:28,ca:.55,lw:0,pl:0,th:0}},
  J:{nm:'장맛비',n:190,v:[950,1450],l:[22,40],a:[.4,.8],sl:.26,tint:'rgba(15,25,45,.42)',col:'rgb(185,208,245)',w:1.5,rip:1,fl:1,rp:14,snd:{lo:250,hi:9000,g:.7,bed:1,cr:170,ca:.9,lw:.5,pl:0,th:1}}};
 if(!PR[S.st])S.st='S';if(!(S.lv>=1&&S.lv<=3))S.lv=2;
@@ -43,10 +43,21 @@ function go(){stop();if(rd){frame(16);return}last=0;raf=requestAnimationFrame(lo
 function stop(){if(raf)cancelAnimationFrame(raf);raf=0}
 function apply(){if(S.on){build();cv.style.display='';seed();go()}else{stop();if(cv)cv.style.display='none'}sSync()}
 function row(after){if(!after||document.getElementById('rnrow'))return;var r=document.createElement('div');r.className='sr';r.id='rnrow';r.style.flexWrap='wrap';
- function dw(){r.innerHTML='<span class="tn">비 테마 (테스트)<small class="mu">화면에 비가 내려요 · 켜면 이 기기 화면에만 보여요</small></span><span class="fl"><button class="b sm'+(S.on?' g':' o')+'" id="rnon">'+(S.on?'끄기':'켜기')+'</button></span>'+(S.on?'<span class="fl" style="flex-basis:100%;flex-wrap:wrap;gap:6px;margin-top:8px">'+['S','J'].map(function(k){return'<button class="b sm '+(S.st===k?'g':'o')+'" data-r="'+k+'">'+NAMES[k]+'</button>'}).join('')+'<span style="width:8px"></span>'+[1,2,3].map(function(k){return'<button class="b sm '+(S.lv===k?'g':'o')+'" data-l="'+k+'">'+LV[k].nm+'</button>'}).join('')+'<span style="width:8px"></span><button class="b sm '+(S.snd?'g':'o')+'" id="rnsn">빗소리</button></span>':'');
-  r.querySelector('#rnon').onclick=function(){S.on=S.on?0:1;sv();apply();dw()};
+ function dw(){r.innerHTML='<span class="tn">비 테마 (테스트)<small class="mu">화면에 비가 내려요 · 켜면 이 기기 화면에만 보여요</small></span><span class="fl"><button class="b sm'+(S.on?' g':' o')+'" id="rnon">'+(S.on?'끄기':'켜기')+'</button><button class="b sm'+(S.auto?' g':' o')+'" id="rnau" style="margin-left:6px">비 오면 자동</button></span>'+(S.auto&&WS?'<small class="mu" style="flex-basis:100%;margin-top:4px">'+WS+'</small>':'')+(S.on?'<span class="fl" style="flex-basis:100%;flex-wrap:wrap;gap:6px;margin-top:8px">'+['S','J'].map(function(k){return'<button class="b sm '+(S.st===k?'g':'o')+'" data-r="'+k+'">'+NAMES[k]+'</button>'}).join('')+'<span style="width:8px"></span>'+[1,2,3].map(function(k){return'<button class="b sm '+(S.lv===k?'g':'o')+'" data-l="'+k+'">'+LV[k].nm+'</button>'}).join('')+'<span style="width:8px"></span><button class="b sm '+(S.snd?'g':'o')+'" id="rnsn">빗소리</button></span>':'');
+  RD=dw;r.querySelector('#rnon').onclick=function(){S.on=S.on?0:1;S.au=0;sv();apply();dw()};r.querySelector('#rnau').onclick=function(){S.auto=S.auto?0:1;if(!S.auto&&S.au){S.au=0;S.on=0;apply()}if(!S.auto)WS='';sv();dw();wxLoop()};
   r.querySelectorAll('[data-l]').forEach(function(b){b.onclick=function(){S.lv=+b.dataset.l;sv();seed();dw()}});var sn=r.querySelector('#rnsn');if(sn)sn.onclick=function(){S.snd=S.snd?0:1;sv();sSync();dw()};r.querySelectorAll('[data-r]').forEach(function(b){b.onclick=function(){S.st=b.dataset.r;sv();sStop();apply();dw()}})}
  dw();after.parentNode.insertBefore(r,after.nextSibling)}
+
+/* 비 오면 자동: 좌동(부산) 현재 강수량을 Open-Meteo에서 확인 — 인터넷 연결 필요. 자동으로 켠 것만 자동으로 꺼요. */
+var WT=0,WB=0;
+function wx(){if(!S.auto||document.hidden||WB)return;if(navigator.onLine===false){WS='인터넷에 연결되면 확인해요';RD&&RD();return}WB=1;
+ fetch('https://api.open-meteo.com/v1/forecast?latitude=35.17&longitude=129.18&current=precipitation,rain&timezone=Asia%2FSeoul',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){WB=0;var c=j.current||{},mm=Math.max(+c.precipitation||0,+c.rain||0),on=mm>=0.1;
+  if(on){var lv=mm<1?1:mm<4?2:3,st=mm>=2.5?'J':'S';if(!S.on||S.au){var ch=!S.on||S.lv!==lv||S.st!==st;S.on=1;S.au=1;S.lv=lv;S.st=st;sv();if(ch){apply()}}WS='지금 비 와요 ('+mm.toFixed(1)+'mm/h)'+(S.au?' · 자동으로 켜졌어요':'')}
+  else{if(S.on&&S.au){S.on=0;S.au=0;sv();apply();WS='비가 그쳐서 껐어요'}else WS='지금 비 안 와요'}
+  RD&&RD()}).catch(function(){WB=0;WS='날씨를 확인하지 못했어요'})}
+function wxLoop(){clearInterval(WT);if(S.auto){wx();WT=setInterval(wx,600000)}}
+document.addEventListener('visibilitychange',function(){if(!document.hidden)wx()});addEventListener('online',wx);
 window.JWrain={row:row,apply:apply,state:function(){return S}};
 if(S.on)apply();
+wxLoop();
 })();

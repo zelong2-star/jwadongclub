@@ -4,7 +4,7 @@ var K='jwxmas',B=(document.currentScript&&document.currentScript.src||location.h
 var D={on:0,snow:1,santa:1,lights:1,orn:1,red:1,night:0,music:0,sfx:1,jazz:1,big:0,love:0},S=Object.assign({},D);
 try{Object.assign(S,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
 function sv(){try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}}
-function VOLV(){try{return typeof ST!=='undefined'&&ST.vol!=null?ST.vol:60}catch(e){return 60}}
+function VOLV(){try{if(typeof ST==='undefined')return 60;return ST.vx!=null?ST.vx:(ST.vol!=null?ST.vol:60)}catch(e){return 60}}
 function sndOn(){try{return typeof ST==='undefined'||!!ST.snd}catch(e){return true}}
 var rd=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let AC,MG,DL,RV,musOn=false,sfxOn=true,tim=null;
@@ -187,6 +187,6 @@ function row(after){if(!after||document.getElementById('xmrow'))return;var r=doc
   r.querySelector('#xmon').onclick=function(){S.on=S.on?0:1;sv();apply();dw()};
   r.querySelectorAll('[data-x]').forEach(function(b){b.onclick=function(){set(b.dataset.x,!S[b.dataset.x]);dw()}})}
  dw();after.parentNode.insertBefore(r,after.nextSibling)}
-window.JWxmas={dbg:function(){return [AC&&AC.state,AC&&AC.currentTime,musOn,sg,ni]},row:row,apply:apply,state:function(){return S},end:function(){if(!S.on||!S.sfx||!sndOn())return;setTimeout(function(){ac();SX.end();setTimeout(function(){try{if(window.XSA)XSA.pause();var a=window.XHO||(window.XHO=new Audio(B+'xmas/hoho.mp3'));a.currentTime=0;a.volume=Math.min(1,VOLV()/60);a.play().catch(function(){})}catch(e){}},650)},0)}};
+window.JWxmas={vol:function(){try{if(MG)MG.gain.value=VOLV()/100}catch(e){}},dbg:function(){return [AC&&AC.state,AC&&AC.currentTime,musOn,sg,ni]},row:row,apply:apply,state:function(){return S},end:function(){if(!S.on||!S.sfx||!sndOn())return;setTimeout(function(){ac();SX.end();setTimeout(function(){try{if(window.XSA)XSA.pause();var a=window.XHO||(window.XHO=new Audio(B+'xmas/hoho.mp3'));a.currentTime=0;a.volume=Math.min(1,VOLV()/60);a.play().catch(function(){})}catch(e){}},650)},0)}};
 if(S.on)(document.body?apply:function(){document.addEventListener('DOMContentLoaded',apply)})();
 })();

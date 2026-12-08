@@ -13,7 +13,7 @@ function rnd(a,b){return a+Math.random()*(b-a)}
 /* 빗소리(합성): 가는 빗소리 노이즈 + 잔 물방울 — 앱 소리 설정을 따라요 */
 var AC,MG,NS,dtm=0;
 function sOK(){try{return !!S.on&&!!S.snd&&(typeof ST==='undefined'||!!ST.snd)&&!document.hidden}catch(e){return false}}
-function vol(){try{return Math.min(1,(typeof VOLV==='function'?VOLV():60)/60)}catch(e){return 1}}
+function vol(){try{var v=(typeof ST!=='undefined'&&ST.vr!=null)?ST.vr:60;return Math.max(0,Math.min(1.5,v/60))}catch(e){return 1}}
 function sStart(){if(!sOK()||NS)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
  var go=function(){if(!sOK()||NS)return;var q=P().snd,sr=AC.sampleRate,L=sr*8,bf=AC.createBuffer(2,L,sr);for(var c=0;c<2;c++){var d=bf.getChannelData(c),lw=0,ph=Math.random()*6.28;for(var i=0;i<L;i++){var w=Math.random()*2-1;lw=lw*.985+w*.015;var m=1+.14*Math.sin(2*Math.PI*i/L*3+ph)+.09*Math.sin(2*Math.PI*i/L*7+ph*2);d[i]=(w*q.bed+lw*q.lw*14)*m*.5}
   var nc=Math.round(q.cr*8);for(var k=0;k<nc;k++){var p0=Math.floor(Math.random()*(L-400)),len=40+Math.floor(Math.random()*160),am=q.ca*Math.pow(Math.random(),2.2)*1.6,pv=0;for(var z=0;z<len;z++){var x=Math.random()*2-1;pv=x-pv*.5;d[p0+z]+=pv*am*Math.exp(-z/(len*.3))}}
@@ -57,7 +57,7 @@ function wx(){if(!S.auto||document.hidden||WB)return;if(navigator.onLine===false
   RD&&RD()}).catch(function(){WB=0;WS='날씨를 확인하지 못했어요'})}
 function wxLoop(){clearInterval(WT);if(S.auto){wx();WT=setInterval(wx,600000)}}
 document.addEventListener('visibilitychange',function(){if(!document.hidden)wx()});addEventListener('online',wx);
-window.JWrain={row:row,apply:apply,state:function(){return S}};
+window.JWrain={row:row,apply:apply,state:function(){return S},vol:function(){try{if(MG&&NS)MG.gain.setTargetAtTime(P().snd.g*vol(),AC.currentTime,.1)}catch(e){}}};
 if(S.on)apply();
 wxLoop();
 })();

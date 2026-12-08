@@ -868,7 +868,7 @@ try { window.__resolveApi(makeApi()); } catch (e) { window.__resolveApi(Promise.
   function adminCard(m) {
     var c = el('div', 'card'); c.style.display = 'flex'; c.style.flexDirection = 'column'; c.style.gap = '10px';
     c.appendChild(el('div', 'lead', '총무'));
-    if (!adminDoc.hash) { c.appendChild(el('div', 'cap', '총무 전용 암호가 아직 정해지지 않았어요. 총무 화면에서 먼저 암호를 정해 주세요.')); m.appendChild(c); return; }
+    if (!adminDoc || !adminDoc.hash) { c.appendChild(el('div', 'cap', '총무 전용 암호가 아직 정해지지 않았어요. 아래 버튼으로 총무 화면에서 먼저 암호를 정해 주세요.')); c.appendChild(btn('btn pri', '총무 암호 정하러 가기', function () { location.href = 'admin.html'; })); m.appendChild(c); return; }
     if (admOk()) { c.appendChild(btn('btn pri', '총무 화면 열기', openAdmin)); m.appendChild(c); return; }
     if (!admPrompt) { c.appendChild(btn('btn pri', '총무 화면 열기', function () { admPrompt = true; renderAll(); })); m.appendChild(c); return; }
     var inp = el('input', 'field'); inp.type = 'password'; inp.placeholder = '총무 전용 암호'; inp.autocomplete = 'off'; inp.setAttribute('aria-label', '총무 전용 암호');

@@ -178,7 +178,7 @@ try { window.__resolveApi(makeApi()); } catch (e) { window.__resolveApi(Promise.
   var roster = null, adminDoc = null, admPrompt = false, notices = [], tab = 'home', sv = 'cal', selDay = null, exTab = 'in', flow = null;
   var unsubs = [], connected = false, toastT = 0;
   var PIN_KEY = 'jwadong-pin-v1', ME_KEY = 'jwadong-me-v1', VIEW_KEY = 'jwadong-view-v2';
-  var URL_APP = 'https://zelong2-star.github.io/jwadongclub/duty/', URL_LINK = 'https://zelong2-star.github.io/jwadongclub/board/?phone=1#t=duty';   // 공유 링크는 통합앱(당번표 탭)으로
+  var URL_APP = 'https://zelong2-star.github.io/jwadongclub/duty/', URL_LINK = 'https://zelong2-star.github.io/jwadongclub/board/?phone=1#t=duty'; function LNK() { var u = URL_LINK; try { if (pin) u += '&v=' + encodeURIComponent(pin); } catch (e) {} return u; }   // 공유 링크는 통합앱(당번표 탭)으로
   var KAKAO_KEY = 'dc69bf31ed2b2b673a737561a98602c4', KAKAO_SDK = 'https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js';
   var REASON = { locked: '이 달은 교환이 마감됐어요.', expired: '이미 지난 날짜의 요청이에요.', past: '이미 지난 날짜는 바꿀 수 없어요.', self: '내가 올린 요청이에요.', cond: '조건에 맞지 않는 날이에요.', stale: '그 사이 당번이 바뀌어서 처리하지 못했어요.', dup: '이미 같은 날 당번이라 바꿀 수 없어요.', done: '이미 다른 분이 수락했거나 취소된 요청이에요.', gone: '요청이 사라졌어요.' };
   var STATUS_KO = { pending: '답을 기다리는 중', accepted: '수락됨 (반영 완료)', declined: '거절됨', cancelled: '취소함', stale: '당번이 바뀌어 처리되지 않음' };
@@ -338,7 +338,7 @@ try { window.__resolveApi(makeApi()); } catch (e) { window.__resolveApi(Promise.
     }
     loadKakao().then(function (K) {
       if (!K.isInitialized()) K.init(KAKAO_KEY);
-      var link = { mobileWebUrl: URL_LINK, webUrl: URL_LINK };
+      var link = { mobileWebUrl: LNK(), webUrl: LNK() };
       if (card) {
         var btns = (card.buttons || ['요청 확인하기']).map(function (t) { return { title: t, link: link }; });
         cardImage(K, card).then(function (u) {
@@ -634,7 +634,7 @@ try { window.__resolveApi(makeApi()); } catch (e) { window.__resolveApi(Promise.
       var dt = new DataTransfer(); dt.items.add(new File([o.b], 'duty.png', { type: 'image/png' }));
       return K.Share.uploadImage({ file: dt.files }).then(function (r) {
         var u = r && r.infos && r.infos.original && r.infos.original.url; if (!u) throw new Error('upload');
-        var link = { mobileWebUrl: URL_LINK, webUrl: URL_LINK };
+        var link = { mobileWebUrl: LNK(), webUrl: LNK() };
         K.Share.sendDefault({ objectType: 'feed', content: { title: p[1] + '월 당번표', description: '', imageUrl: u, imageWidth: o.cv.width, imageHeight: o.cv.height, link: link }, buttons: [{ title: '당번표 열기', link: link }] });
         $('toast').classList.add('hide');
       });
@@ -912,7 +912,7 @@ try { window.__resolveApi(makeApi()); } catch (e) { window.__resolveApi(Promise.
   // ---------- 교환 흐름 ----------
   function doneInfo(aN, aFrom, aTo, bN, bFrom, bTo) {
     return { a: [aN, aFrom, aTo], b: [bN, bFrom, bTo],
-      nudge: '[당번 교환 완료] ' + aN + ' ' + aFrom + ' → ' + aTo + ' / ' + bN + ' ' + bFrom + ' → ' + bTo + '\n' + URL_LINK,
+      nudge: '[당번 교환 완료] ' + aN + ' ' + aFrom + ' → ' + aTo + ' / ' + bN + ' ' + bFrom + ' → ' + bTo + '\n' + LNK(),
       card: { banner: 'swap', stamp: '✅ 당번 교환 완료', title: aN + ' ↔ ' + bN + ' 교환 완료', desc: aN + ' ' + aFrom + '→' + aTo + ' · ' + bN + ' ' + bFrom + '→' + bTo, buttons: ['당번표 보기'] } };
   }
   function openSwapped(info) {

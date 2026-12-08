@@ -164,6 +164,7 @@ try { window.__resolveApi(makeApi()); } catch (e) { window.__resolveApi(Promise.
   <div id="hdr">
     <h1>좌동클럽 총무</h1>
     <p class="sub">당번표 · 교환 · 회원 명단을 관리해요.</p>
+    <a href="index.html" style="display:inline-block;margin-top:10px;padding:9px 16px;border-radius:12px;background:#fff;color:#1b2540;font-weight:700;font-size:14px;text-decoration:none;box-shadow:0 1px 3px rgba(0,0,0,.12)">← 당번표 앱으로 나가기</a>
   </div>
 
   <section id="wait" class="card">불러오는 중이에요…</section>
@@ -698,7 +699,7 @@ try { window.__resolveApi(makeApi()); } catch (e) { window.__resolveApi(Promise.
     var lines = [];
     ackRows().forEach(function (r) { var miss = r.names.filter(function (n) { return !ackedOf(r.k, r.d, n); }); if (miss.length) lines.push(C.label(r.k, r.d) + ' ' + miss.join(', ')); });
     if (!lines.length) return;
-    var t = '[당번 확인] 아래 당번이신 분은 당번표 앱 홈에서 "확인했어요"를 눌러 주세요.\n' + lines.join('\n') + '\nhttps://zelong2-star.github.io/jwadongclub/duty/';
+    var t = '[당번 확인] 아래 당번이신 분은 당번표 앱 홈에서 "확인했어요"를 눌러 주세요.\n' + lines.join('\n') + '\nhttps://zelong2-star.github.io/jwadongclub/duty/' + (pin ? '#p=' + encodeURIComponent(pin) : '');
     try { navigator.clipboard.writeText(t).then(function () { setStatus('미확인 안내 문구를 복사했어요. 카톡에 붙여넣어 주세요.'); }, function () { setStatus('복사 권한이 없어요.'); }); } catch (e) { setStatus('복사 권한이 없어요.'); }
   });
 
@@ -927,7 +928,7 @@ try { window.__resolveApi(makeApi()); } catch (e) { window.__resolveApi(Promise.
   function todayText(x, off) {
     var lead = off === 0 ? '[오늘 당번]' : off === 1 ? '[내일 당번]' : '[당번 안내]';
     var when = off === 0 ? '오늘' : off === 1 ? '내일' : C.label(x.k, x.d);
-    return lead + ' ' + C.label(x.k, x.d) + ' ' + x.names.join(' · ') + ' 님, ' + when + ' 당번이에요. 못 나오면 당번표 앱에서 교환 요청해 주세요.\n' + APP_URL2;
+    return lead + ' ' + C.label(x.k, x.d) + ' ' + x.names.join(' · ') + ' 님, ' + when + ' 당번이에요. 못 나오면 당번표 앱에서 교환 요청해 주세요.\n' + APP_URL2 + (pin ? '#p=' + encodeURIComponent(pin) : '');
   }
   function todayKakao(x, off) {
     var when = off === 0 ? '오늘' : off === 1 ? '내일' : C.label(x.k, x.d);
@@ -1058,7 +1059,7 @@ try { window.__resolveApi(makeApi()); } catch (e) { window.__resolveApi(Promise.
   // ---------- 회원 앱과 같은 교환 요청 흐름 (선택한 회원 이름으로 요청) ----------
   (function () {
     var me = null, flow = null, toastT = 0;
-    var URL_APP = 'https://zelong2-star.github.io/jwadongclub/duty/', URL_LINK = 'https://zelong2-star.github.io/jwadongclub/board/?phone=1#t=duty';
+    var URL_APP = 'https://zelong2-star.github.io/jwadongclub/duty/', URL_LINK = 'https://zelong2-star.github.io/jwadongclub/board/?phone=1#t=duty'; function LNK() { var u = URL_LINK; try { if (pin) u += '&v=' + encodeURIComponent(pin); } catch (e) {} return u; }
     var KAKAO_KEY = 'dc69bf31ed2b2b673a737561a98602c4', KAKAO_SDK = 'https://t1.kakaocdn.net/kakao_js_sdk/2.7.4/kakao.min.js';
     var I = { swap: 'M7 7h12l-3-3M17 17H5l3 3', l: 'M15 6l-6 6 6 6', r: 'M9 6l6 6-6 6' };
     function btn(cls, text, fn) { var b = el('button', cls, text); b.type = 'button'; if (fn) b.addEventListener('click', fn); return b; }
@@ -1198,7 +1199,7 @@ try { window.__resolveApi(makeApi()); } catch (e) { window.__resolveApi(Promise.
     }
     loadKakao().then(function (K) {
       if (!K.isInitialized()) K.init(KAKAO_KEY);
-      var link = { mobileWebUrl: URL_LINK, webUrl: URL_LINK };
+      var link = { mobileWebUrl: LNK(), webUrl: LNK() };
       if (card) {
         var btns = (card.buttons || ['요청 확인하기']).map(function (t) { return { title: t, link: link }; });
         return cardImage(K, card).then(function (u) {
@@ -1223,7 +1224,7 @@ try { window.__resolveApi(makeApi()); } catch (e) { window.__resolveApi(Promise.
         K.Share.uploadImage({ file: dt.files }).then(function (r) { var u = r && r.infos && r.infos.original && r.infos.original.url; u ? res(u) : rej(new Error('nourl')); }, rej);
       });
       return up.then(function (u) {
-        var link = { mobileWebUrl: URL_LINK, webUrl: URL_LINK };
+        var link = { mobileWebUrl: LNK(), webUrl: LNK() };
         var base = { objectType: 'feed', content: { imageUrl: u, imageWidth: w, imageHeight: h, link: link }, buttons: [{ title: '교환 요청 바로가기', link: link }, { title: '당번표 열기', link: link }] };
         try { base.content.title = ''; K.Share.sendDefault(base); }
         catch (e) { base.content.title = name; K.Share.sendDefault(base); }

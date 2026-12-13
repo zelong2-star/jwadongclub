@@ -10,21 +10,26 @@ var rd=matchMedia('(prefers-reduced-motion:reduce)').matches,cv,cx,W,H,dpr,raf=0
 var NAMES={S:'봄비',J:'장맛비'};
 function rnd(a,b){return a+Math.random()*(b-a)}
 
-/* 빗소리(합성): 가는 빗소리 노이즈 + 잔 물방울 — 앱 소리 설정을 따라요 */
-var AC,MG,NS,dtm=0;
+/* 빗소리(합성): 실제 시간당 강수량(mm)에 따라 세기·밀도·질감이 부드럽게 바뀌는 연속 변화 — 앱 소리 설정을 따라요. 천둥은 소리에서 뺐어요 */
+var AC,MG,NS=null,dtm=0,MMV=null;
 function sOK(){try{return !!S.on&&!!S.snd&&(typeof ST==='undefined'||!!ST.snd)&&!document.hidden}catch(e){return false}}
 function vol(){try{var v=(typeof ST!=='undefined'&&ST.vr!=null)?ST.vr:60;return Math.max(0,Math.min(1.5,v/60))}catch(e){return 1}}
+function curMM(){if(S.auto&&MMV!=null&&S.au)return MMV;var m={S:[.4,1.5,3.5],J:[7,16,35]}[S.st]||[1,3,6];return m[Math.max(0,Math.min(2,(S.lv||2)-1))]}
+function lvl(mm){return Math.max(0,Math.min(1,Math.log10(1+Math.max(0,mm))/Math.log10(41)))}
+function mixP(){var T=lvl(curMM()),lg=function(a,b){return a+(b-a)*T},bg=.06+1.15*Math.pow(T,1.6);return{T:T,lo:.62*Math.pow(T,2.2),b1:.3*bg,b2:.26*bg,b3:.12*bg,dn:1/lg(5,55),dv:lg(.1,.4),pl:T>.7}}
+function pinkArr(n){var a=new Float32Array(n),b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;for(var i=0;i<n;i++){var w=Math.random()*2-1;b0=.99886*b0+w*.0555179;b1=.99332*b1+w*.0750759;b2=.969*b2+w*.153852;b3=.8665*b3+w*.3104856;b4=.55*b4+w*.5329522;b5=-.7616*b5-w*.016898;a[i]=(b0+b1+b2+b3+b4+b5+b6+w*.5362)*.11;b6=w*.115926}return a}
+function pinkBuf(){var sr=AC.sampleRate,L=Math.floor(sr*24),xf=Math.floor(sr*1.5),bf=AC.createBuffer(2,L,sr);for(var c=0;c<2;c++){var x=pinkArr(L+xf),o=bf.getChannelData(c);for(var i=0;i<L;i++)o[i]=x[i];for(var i=0;i<xf;i++){var t=i/xf;o[i]=x[i]*Math.sin(t*Math.PI/2)+x[L+i]*Math.cos(t*Math.PI/2)}}return bf}
 function sStart(){if(!sOK()||NS)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
- var go=function(){if(!sOK()||NS)return;var q=P().snd,sr=AC.sampleRate,L=sr*8,bf=AC.createBuffer(2,L,sr);for(var c=0;c<2;c++){var d=bf.getChannelData(c),lw=0,ph=Math.random()*6.28;for(var i=0;i<L;i++){var w=Math.random()*2-1;lw=lw*.985+w*.015;var m=1+.14*Math.sin(2*Math.PI*i/L*3+ph)+.09*Math.sin(2*Math.PI*i/L*7+ph*2);d[i]=(w*q.bed+lw*q.lw*14)*m*.5}
-  var nc=Math.round(q.cr*8);for(var k=0;k<nc;k++){var p0=Math.floor(Math.random()*(L-400)),len=40+Math.floor(Math.random()*160),am=q.ca*Math.pow(Math.random(),2.2)*1.6,pv=0;for(var z=0;z<len;z++){var x=Math.random()*2-1;pv=x-pv*.5;d[p0+z]+=pv*am*Math.exp(-z/(len*.3))}}
-  for(var k=0;k<q.pl*8;k++){var p0=Math.floor(Math.random()*(L-2500)),len=900,f0=260+Math.random()*340,am=.5*(.4+Math.random()*.6);for(var z=0;z<len;z++){var tt=z/sr;d[p0+z]+=Math.sin(2*Math.PI*f0*(1+.5*Math.exp(-tt*30))*tt)*Math.exp(-tt*55)*am}}
-  var ss=0;for(var i=0;i<L;i++)ss+=d[i]*d[i];var gk=.2/Math.sqrt(ss/L);for(var i=0;i<L;i++)d[i]=Math.tanh(d[i]*gk*1.2)*.9;}
-  var n=AC.createBufferSource();n.buffer=bf;n.loop=true;var hp=AC.createBiquadFilter();hp.type='highpass';hp.frequency.value=q.lo;var lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=q.hi;
-  MG=AC.createGain();MG.gain.value=0;n.connect(hp);hp.connect(lp);lp.connect(MG);MG.connect(AC.destination);n.start();NS=n;MG.gain.setTargetAtTime(q.g*vol(),AC.currentTime,.6)};
+ var go=function(){if(!sOK()||NS)return;var out=AC.createGain();out.gain.value=0;var tl=AC.createBiquadFilter();tl.type='lowpass';tl.frequency.value=9000;out.connect(tl);tl.connect(AC.destination);MG=out;
+  var buf=pinkBuf(),spec=[['lowpass',400,0],['bandpass',1500,.6],['bandpass',3200,.7],['bandpass',5200,.9]],L=[],nodes=[];
+  spec.forEach(function(l,i){var n=AC.createBufferSource();n.buffer=buf;n.loop=true;var f=AC.createBiquadFilter();f.type=l[0];f.frequency.value=l[1];if(l[2])f.Q.value=l[2];var g=AC.createGain();g.gain.value=0;var lfo=AC.createOscillator(),lg=AC.createGain();lfo.frequency.value=.07+i*.05;lg.gain.value=.02;lfo.connect(lg);lg.connect(g.gain);n.connect(f);f.connect(g);g.connect(out);n.start(0,Math.random()*20);lfo.start();L.push(g);nodes.push(n,lfo)});
+  var E={out:out,L:L,nodes:nodes};NS=E;sApply(1);out.gain.setTargetAtTime(vol(),AC.currentTime,.8);sDrops()};
  if(AC.state==='suspended'){AC.resume().then(go).catch(function(){});var once=function(){document.removeEventListener('pointerdown',once,true);try{AC.resume().then(go)}catch(e){}};document.addEventListener('pointerdown',once,true)}else go()}catch(e){}}
-function sDrops(){clearTimeout(dtm);if(!NS||!sOK())return;var q=P().snd;try{var t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.type='sine';var f=q.dlo+Math.random()*(q.dhi-q.dlo);o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(f*1.3,t+.02);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(q.da*vol()*(.3+Math.random()*.7),t+.002);g.gain.exponentialRampToValueAtTime(.0001,t+.04);o.connect(g);g.connect(MG);o.start(t);o.stop(t+.06)}catch(e){}dtm=setTimeout(sDrops,1000/q.dr*(.5+Math.random()))}
-function thunder(){if(!NS||!sOK())return;try{var t=AC.currentTime,L=Math.floor(AC.sampleRate*3.4),bf=AC.createBuffer(1,L,AC.sampleRate),d=bf.getChannelData(0),y=0;for(var i=0;i<L;i++){var tt=i/AC.sampleRate;y=y*.985+(Math.random()*2-1)*.015;d[i]=y*3*(1-Math.exp(-tt*6))*Math.exp(-tt/1.0)*(1+.5*Math.sin(tt*9)*Math.exp(-tt/1.4))}var n=AC.createBufferSource();n.buffer=bf;var g=AC.createGain();g.gain.value=.9*vol();var lp=AC.createBiquadFilter();lp.type='lowpass';lp.frequency.value=180;n.connect(lp);lp.connect(g);g.connect(AC.destination);n.start(t)}catch(e){}}
-function sStop(){clearTimeout(dtm);var n=NS,g=MG;NS=null;if(n&&g){try{g.gain.setTargetAtTime(0,AC.currentTime,.25);setTimeout(function(){try{n.stop()}catch(e){}},1200)}catch(e){}}}
+function sApply(fast){if(!NS||!AC)return;try{var m=mixP(),t=AC.currentTime,k=fast?.3:3,v=[m.lo,m.b1,m.b2,m.b3];NS.L.forEach(function(g,i){g.gain.setTargetAtTime(v[i],t,k)});NS.out.gain.setTargetAtTime(vol(),t,.5)}catch(e){}}
+function sDrops(){clearTimeout(dtm);if(!NS||!sOK())return;var m=mixP(),E=NS;try{var t=AC.currentTime,sr=AC.sampleRate,len=Math.floor(sr*(.006+Math.random()*.014)),bf=AC.createBuffer(1,len,sr),d=bf.getChannelData(0);for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/(len*.16));var n=AC.createBufferSource();n.buffer=bf;var f=AC.createBiquadFilter();f.type='bandpass';f.frequency.value=2600+Math.random()*3600;f.Q.value=.9+Math.random()*1.2;var g=AC.createGain();g.gain.value=m.dv*(.2+Math.random()*.8)*(curMM()<.05?0:1);var p=AC.createStereoPanner?AC.createStereoPanner():null;if(p){p.pan.value=Math.random()*2-1;n.connect(f);f.connect(g);g.connect(p);p.connect(E.out)}else{n.connect(f);f.connect(g);g.connect(E.out)}n.start(t);
+}catch(e){}dtm=setTimeout(sDrops,m.dn*1000*(.4+Math.random()*1.2))}
+function thunder(){}
+function sStop(){clearTimeout(dtm);var E=NS;NS=null;if(E){try{E.out.gain.setTargetAtTime(0,AC.currentTime,.25);setTimeout(function(){E.nodes.forEach(function(n){try{n.stop()}catch(e){}})},1500)}catch(e){}}}
 function sSync(){if(sOK())sStart();else sStop()}
 document.addEventListener('visibilitychange',sSync);
 function build(){if(cv)return;cv=document.createElement('canvas');cv.id='jwrain';cv.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:59;pointer-events:none';cx=cv.getContext('2d');document.body.appendChild(cv);fe=document.createElement('div');fe.style.cssText='position:fixed;inset:0;z-index:59;pointer-events:none;background:#fff;opacity:0';document.body.appendChild(fe);addEventListener('resize',size);document.addEventListener('visibilitychange',function(){if(document.hidden)stop();else if(S.on)go()});size()}
@@ -45,19 +50,19 @@ function apply(){if(S.on){build();cv.style.display='';seed();go()}else{stop();if
 function row(after){if(!after||document.getElementById('rnrow'))return;var r=document.createElement('div');r.className='sr';r.id='rnrow';r.style.flexWrap='wrap';
  function dw(){r.innerHTML='<span class="tn">비 테마 (테스트)<small class="mu">화면에 비가 내려요 · 켜면 이 기기 화면에만 보여요</small></span><span class="fl"><button class="b sm'+(S.on?' g':' o')+'" id="rnon">'+(S.on?'끄기':'켜기')+'</button><button class="b sm'+(S.auto?' g':' o')+'" id="rnau" style="margin-left:6px">비 오면 자동</button></span>'+(S.auto&&WS?'<small class="mu" style="flex-basis:100%;margin-top:4px">'+WS+'</small>':'')+(S.on?'<span class="fl" style="flex-basis:100%;flex-wrap:wrap;gap:6px;margin-top:8px">'+['S','J'].map(function(k){return'<button class="b sm '+(S.st===k?'g':'o')+'" data-r="'+k+'">'+NAMES[k]+'</button>'}).join('')+'<span style="width:8px"></span>'+[1,2,3].map(function(k){return'<button class="b sm '+(S.lv===k?'g':'o')+'" data-l="'+k+'">'+LV[k].nm+'</button>'}).join('')+'<span style="width:8px"></span><button class="b sm '+(S.snd?'g':'o')+'" id="rnsn">빗소리</button></span>':'');
   RD=dw;r.querySelector('#rnon').onclick=function(){S.on=S.on?0:1;S.au=0;sv();apply();dw()};r.querySelector('#rnau').onclick=function(){S.auto=S.auto?0:1;if(!S.auto&&S.au){S.au=0;S.on=0;apply()}if(!S.auto)WS='';sv();dw();wxLoop()};
-  r.querySelectorAll('[data-l]').forEach(function(b){b.onclick=function(){S.lv=+b.dataset.l;sv();seed();dw()}});var sn=r.querySelector('#rnsn');if(sn)sn.onclick=function(){S.snd=S.snd?0:1;sv();sSync();dw()};r.querySelectorAll('[data-r]').forEach(function(b){b.onclick=function(){S.st=b.dataset.r;sv();sStop();apply();dw()}})}
+  r.querySelectorAll('[data-l]').forEach(function(b){b.onclick=function(){S.lv=+b.dataset.l;sv();seed();sApply(1);dw()}});var sn=r.querySelector('#rnsn');if(sn)sn.onclick=function(){S.snd=S.snd?0:1;sv();sSync();dw()};r.querySelectorAll('[data-r]').forEach(function(b){b.onclick=function(){S.st=b.dataset.r;sv();sStop();apply();dw()}})}
  dw();after.parentNode.insertBefore(r,after.nextSibling)}
 
 /* 비 오면 자동: 좌동(부산) 현재 강수량을 Open-Meteo에서 확인 — 인터넷 연결 필요. 자동으로 켠 것만 자동으로 꺼요. */
 var WT=0,WB=0;
 function wx(){if(!S.auto||document.hidden||WB)return;if(navigator.onLine===false){WS='인터넷에 연결되면 확인해요';RD&&RD();return}WB=1;
- fetch('https://api.open-meteo.com/v1/forecast?latitude=35.17&longitude=129.18&current=precipitation,rain&timezone=Asia%2FSeoul',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){WB=0;var c=j.current||{},mm=Math.max(+c.precipitation||0,+c.rain||0),on=mm>=0.1;
+ fetch('https://api.open-meteo.com/v1/forecast?latitude=35.17&longitude=129.18&current=precipitation,rain&timezone=Asia%2FSeoul',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){WB=0;var c=j.current||{},mm=Math.max(+c.precipitation||0,+c.rain||0),on=mm>=0.1;MMV=mm;
   if(on){var lv=mm<1?1:mm<4?2:3,st=mm>=2.5?'J':'S';if(!S.on||S.au){var ch=!S.on||S.lv!==lv||S.st!==st;S.on=1;S.au=1;S.lv=lv;S.st=st;sv();if(ch){apply()}}WS='지금 비 와요 ('+mm.toFixed(1)+'mm/h)'+(S.au?' · 자동으로 켜졌어요':'')}
   else{if(S.on&&S.au){S.on=0;S.au=0;sv();apply();WS='비가 그쳐서 껐어요'}else WS='지금 비 안 와요'}
-  RD&&RD()}).catch(function(){WB=0;WS='날씨를 확인하지 못했어요'})}
+  sApply();RD&&RD()}).catch(function(){WB=0;WS='날씨를 확인하지 못했어요'})}
 function wxLoop(){clearInterval(WT);if(S.auto){wx();WT=setInterval(wx,600000)}}
 document.addEventListener('visibilitychange',function(){if(!document.hidden)wx()});addEventListener('online',wx);
-window.JWrain={row:row,apply:apply,state:function(){return S},vol:function(){try{if(MG&&NS)MG.gain.setTargetAtTime(P().snd.g*vol(),AC.currentTime,.1)}catch(e){}}};
+window.JWrain={row:row,apply:apply,state:function(){return S},vol:function(){sApply()}};
 if(S.on)apply();
 wxLoop();
 })();

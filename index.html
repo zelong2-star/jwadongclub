@@ -311,6 +311,7 @@ input[type=date],input[type=search],input[type=text]{width:100%;min-height:44px;
 .pgrid .so .mt{margin-left:0;font-size:11.5px}
 .pick.multi .pgrid .so b{max-width:calc(100% - 20px)}
 .pgrid .so:disabled{opacity:.45}
+.pgrid .so{flex-direction:row;align-items:center;justify-content:center;gap:5px;min-height:42px;padding:6px 8px;border-radius:21px;flex-wrap:nowrap}.pgrid .so .mt{font-size:11px;flex:none}.pgrid .so .ck{right:-3px;top:-6px;width:18px;height:18px;background:var(--surface)}.pgrid .so .ck:empty{display:none}.gdot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;background:#378ADD}.gdot.f{background:#D4537E}.gtg{display:flex;justify-content:space-between;align-items:center;width:100%;margin:12px 0 4px;min-height:38px;padding:0 12px;border:1px dashed var(--line);border-radius:12px;background:transparent;color:var(--muted);font-size:13px;cursor:pointer}
 .so.on{border-color:var(--hero);background:var(--icbg);box-shadow:inset 0 0 0 1px var(--hero)}
 .so .ck{position:absolute;right:7px;top:7px;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font:800 11.5px/1 var(--body);font-style:normal;color:#fff}
 .so.on .ck{background:var(--hero);border-color:var(--hero)}
@@ -2302,14 +2303,13 @@ function openGame(id, pre) {
     else if (b.id === 'gNs') { if (!draft.ns) gcEvent('입력-승패만'); draft.ns = !draft.ns; draft.res = draft.ns ? draft.res : undefined; drawGame(sh); }
     else if (b.dataset.fill) { gcEvent('입력-자주함께한사람'); const n = b.dataset.fill, isD = draft.mode === 'd'; if (isD && !draft.partner) draft.partner = n; else if (!draft.opp[0]) draft.opp[0] = n; else if (isD && !draft.opp[1]) draft.opp[1] = n; else { toast('빈 자리가 없어요. 칸을 눌러 바꿔 주세요.'); return; } drawGame(sh); }
     else if (b.id === 'gLast') { gcEvent('입력-직전멤버'); const last = sorted().pop(); if (last) { draft.mode = last.mode; draft.partner = last.partner || ''; draft.opp = [...(last.opp || []), '', ''].slice(0, 2); drawGame(sh); toast('직전 경기 멤버를 불러왔어요'); } }
-    else if (b.id === 'gSave') { if (!draft.id && !draft.chk && !readyMsg()) { showChk(sh); } else commitGame(); }
+    else if (b.id === 'gSave') commitGame();
     else if (b.id === 'gCard') { const og = games.find(x => x.id === draft.id); if (og) openResultCard(og); }
     else if (b.id === 'gDel') { sh.querySelector('#gConfirm').hidden = false; sh.querySelector('#gConfirm').scrollIntoView({ block: 'nearest' }); }
     else if (b.id === 'gNo') sh.querySelector('#gConfirm').hidden = true;
     else if (b.id === 'gYes') { gcEvent('경기-삭제'); const id = draft.id, old = games.find(x => x.id === id); closeSheet(); deleteGame(id).then(() => toast('경기를 삭제했어요', [{ label: '되돌리기', fn: () => saveGame(old).then(() => toast('되돌렸어요')) }]), () => toast('삭제하지 못했어요. 다시 시도해 주세요.')); }
   });
   sh.addEventListener('input', e => {
-    unchk(sh);
     if (e.target.id === 'gDate') { draft.date = e.target.value || today(); const t = sh.querySelector('#gDateTxt'); if (t) t.textContent = shortDate(draft.date); }
     if (e.target.id === 'gMy') draft.my = e.target.value.replace(/\D/g, '').slice(0, 2);
     if (e.target.id === 'gTheir') draft.their = e.target.value.replace(/\D/g, '').slice(0, 2);
@@ -2320,17 +2320,14 @@ function shortDate(d) { const [Y, M, D] = d.split('-').map(Number); return (d ==
 function slotBtn(key, label, val) {
   return `<button type="button" class="slot ${val ? 'on' : ''}" data-slot="${key}">${val ? `<b>${esc(val)}</b>` : `<span class="ph">+ ${label}</span>`}</button>`;
 }
-function unchk(sh) { if (!draft || !draft.chk) return; draft.chk = false; const c = sh.querySelector('#gChk'); if (c) c.innerHTML = ''; const b = sh.querySelector('#gSave'); if (b) b.textContent = '저장'; }
-function showChk(sh) {
-  const d = draft, isD = d.mode === 'd', mine = isD ? `${me} + ${d.partner}` : me, their = d.opp.filter(Boolean).slice(0, isD ? 2 : 1).join(' + ');
+function drawChk(sh) {
+  const c = sh.querySelector('#gChk'); if (!c) return;
+  const d = draft; if (d.id || readyMsg()) { c.innerHTML = ''; return; }
+  const isD = d.mode === 'd', mine = isD ? `${me} + ${d.partner}` : me, their = d.opp.filter(Boolean).slice(0, isD ? 2 : 1).join(' + ');
   const sc = d.ns ? (d.res === 'w' ? '우리 승' : '상대 승') : `${d.my} : ${d.their}`;
-  d.chk = true;
-  sh.querySelector('#gChk').innerHTML = `<div class="gchk"><b>맞나요?</b><span>${esc(mine)} <i>vs</i> ${esc(their)}</span><strong>${esc(sc)}</strong></div>`;
-  const b = sh.querySelector('#gSave'); if (b) b.textContent = '맞아요, 저장';
-  sh.querySelector('#gChk').scrollIntoView({ block: 'nearest' });
+  c.innerHTML = `<div class="gchk"><b>이렇게 기록돼요</b><span>${esc(mine)} <i>vs</i> ${esc(their)}</span><strong>${esc(sc)}</strong></div>`;
 }
 function drawGame(sh) {
-  unchk(sh);
   const d = draft, isD = d.mode === 'd';
   const hasLast = games.length > 0 && !d.id;
   sh.querySelector('#gBody').innerHTML = `
@@ -2381,6 +2378,7 @@ function readyMsg() {
 }
 function drawVerdict(sh) {
   const v = sh.querySelector('#gVerdict'), m = readyMsg();
+  try { drawChk(sh); } catch (e) {}
   if (draft.ns) { v.innerHTML = draft.res ? `<span class="${draft.res}">${draft.res === 'w' ? '승리' : '패배'}</span>` + (m ? `<br><span class="h">${m}</span>` : '') : `<span class="h">${m}</span>`; sh.querySelector('#gSave').disabled = !!m; return; }
   if (draft.my !== '' && draft.their !== '') {
     const a = +draft.my, b = +draft.their;
@@ -2442,16 +2440,19 @@ function openPicker(slot, gsh) {
     return `<button type="button" class="so${on ? ' on' : ''}" data-n="${esc(n)}" ${dis ? 'disabled' : ''} aria-pressed="${on}"><b>${esc(gs ? n.replace('게스트', '') : n)}</b>${mt ? `<span class="mt">${esc(mt)}</span>` : ''}${multi ? `<i class="ck">${on ? sel.indexOf(n) + 1 : ''}</i>` : ''}</button>`; };
   const grid = (arr, noG) => `<div class="pgrid">${arr.map(n => row(n, noG)).join('')}</div>`;
   const byG = arr => { const m = arr.filter(n => infoOf(n).g === '남'), f = arr.filter(n => infoOf(n).g === '여'), u = arr.filter(n => !['남', '여'].includes(infoOf(n).g));
-    return (m.length ? `<div class="swh">남성부 <span>${m.length}</span></div>` + grid(m, 1) : '') + (f.length ? `<div class="swh">여성부 <span>${f.length}</span></div>` + grid(f, 1) : '') + (u.length ? `<div class="swh">성별 미입력 <span>${u.length}</span></div>` + grid(u) : ''); };
+    const sec = (L, nm, c) => L.length ? `<div class="swh"><i class="gdot ${c}"></i>${nm} <span>${L.length}</span></div>` + grid(L, 1) : '';
+    const M = sec(m, '남성부', ''), F = sec(f, '여성부', 'f');
+    return (infoOf(me).g === '여' ? F + M : M + F) + (u.length ? `<div class="swh">성별 미입력 <span>${u.length}</span></div>` + grid(u) : ''); };
+  let showG = isGuest(cur) || sel.some(isGuest);
   const draw = () => {
     const q = sh.querySelector('#pkQ').value.trim();
     let html = '';
     if (cur || sel.length) html += `<button type="button" class="so clear" data-clear="1">선택 지우기</button>`;
     if (!q) {
       const rec = recentPeople().filter(n => n !== me).slice(0, 8);
-      html += '<div class="swh">게스트 <span>조별 · 남녀</span></div>' + grid(GUEST_NAMES);
       if (rec.length) html += '<div class="swh">최근 함께한 사람</div>' + grid(rec);
       html += byG(all());
+      html += `<button type="button" class="gtg" data-gt="1" aria-expanded="${showG}"><span>게스트 · 조별 · 남녀</span><span>${showG ? '접기' : '펼치기'}</span></button>` + (showG ? grid(GUEST_NAMES) : '');
     } else {
       const hits = all().concat(GUEST_NAMES).filter(n => nameHit(n, q));
       html += grid(hits);
@@ -2467,6 +2468,7 @@ function openPicker(slot, gsh) {
   const finish = () => { if (multi) draft.opp = [...sel, '', ''].slice(0, 2); closeSheet(); drawGame(gsh); };
   sh.addEventListener('click', e => {
     if (e.target.closest('#pkDone')) { finish(); return; }
+    if (e.target.closest('[data-gt]')) { showG = !showG; draw(); return; }
     const b = e.target.closest('button.so'); if (!b) return;
     if (b.dataset.clear) { if (multi) { sel = []; draw(); return; } }
     let n = b.dataset.n || '';

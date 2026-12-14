@@ -1721,7 +1721,7 @@ function pendLoad() { try { const o = JSON.parse(localStorage.getItem(PK) || 'nu
 function pendDue() {
   if (!me) return [];
   const st = pendLoad(), seen = new Set();
-  return st.items.filter(x => x && x.id && Array.isArray(x.p) && x.p.includes(me) && !st.done.includes(x.id) && !seen.has(x.id) && seen.add(x.id)).sort((a, b) => (a.id < b.id ? 1 : a.id > b.id ? -1 : 0));
+  return st.items.filter(x => x && x.id && Array.isArray(x.p) && x.p.includes(me) && !st.done.includes(x.id) && !seen.has(x.id) && seen.add(x.id)).sort((a, b) => { const ka = a.d + ' ' + a.t, kb = b.d + ' ' + b.t; return ka < kb ? 1 : ka > kb ? -1 : 0; });
 }
 function pendDone(id) {
   try { const st = pendLoad(); if (!st.done.includes(id)) st.done.push(id); st.done = st.done.slice(-200); st.items = st.items.filter(x => x.id !== id); localStorage.setItem(PK, JSON.stringify(st)); } catch (e) {}

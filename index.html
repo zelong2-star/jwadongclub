@@ -151,6 +151,7 @@ textarea{width:100%;min-height:90px;padding:10px;background:var(--surface);borde
 .infobox{padding:12px 14px;border-radius:12px;background:var(--court-soft);font-size:13.5px;line-height:1.55}
 .infobox.warn{background:color-mix(in srgb,var(--win) 22%,var(--surface))}
 .btnrow{display:flex;gap:8px;flex-wrap:wrap}
+.gchk{display:grid;gap:4px;margin:10px 0 0;padding:12px 14px;border:1.5px solid var(--win);border-radius:14px;background:color-mix(in srgb,var(--win) 16%,var(--surface));text-align:center}.gchk b{font-size:13px}.gchk span{font-size:15px}.gchk i{font-style:normal;opacity:.6;margin:0 4px}.gchk strong{font-size:22px}
 .pendcard{margin-top:10px;padding:12px 14px;border:1.5px solid var(--win);border-radius:14px;background:color-mix(in srgb,var(--win) 16%,var(--surface));color:var(--ink)}.pendcard .pt{display:grid;gap:2px;margin-bottom:6px}.pendcard .pt small,.pendcard .pw small{display:block;font-size:12px;opacity:.75}.pendcard .pitem{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid color-mix(in srgb,var(--ink) 12%,transparent)}.pendcard .pw{flex:1;min-width:0}.pendcard .btn{min-height:40px;padding:0 12px;flex:none}
 .nudge{display:flex;align-items:center;gap:10px;width:100%;margin-top:10px;padding:12px 14px;border:1.5px solid var(--win);border-radius:14px;background:color-mix(in srgb,var(--win) 16%,var(--surface));text-align:left;cursor:pointer;color:var(--ink)}
 .nudge b{display:block;font-size:14.5px}.nudge small{display:block;font-size:12.5px;color:var(--muted)}.nudge .go{margin-left:auto;font-size:20px;color:var(--muted)}
@@ -1727,6 +1728,12 @@ function pendDone(id) {
   try { const st = pendLoad(); if (!st.done.includes(id)) st.done.push(id); st.done = st.done.slice(-200); st.items = st.items.filter(x => x.id !== id); localStorage.setItem(PK, JSON.stringify(st)); } catch (e) {}
   try { renderPend(); } catch (e) {}
 }
+function pendAuto(g) {
+  if (!me || g.mode !== 'd' || !g.partner || (g.opp || []).length < 2) return;
+  const key = [me, g.partner, ...g.opp].sort().join('|');
+  const hit = pendDue().filter(x => x.d === g.date && [...x.p].sort().join('|') === key).sort((a, b) => (a.t < b.t ? -1 : a.t > b.t ? 1 : 0))[0];
+  if (hit) pendDone(hit.id);
+}
 function renderPend() {
   const el = document.getElementById('pend'); if (!el) return;
   let L = []; try { L = pendDue(); } catch (e) {}
@@ -2295,13 +2302,14 @@ function openGame(id, pre) {
     else if (b.id === 'gNs') { if (!draft.ns) gcEvent('입력-승패만'); draft.ns = !draft.ns; draft.res = draft.ns ? draft.res : undefined; drawGame(sh); }
     else if (b.dataset.fill) { gcEvent('입력-자주함께한사람'); const n = b.dataset.fill, isD = draft.mode === 'd'; if (isD && !draft.partner) draft.partner = n; else if (!draft.opp[0]) draft.opp[0] = n; else if (isD && !draft.opp[1]) draft.opp[1] = n; else { toast('빈 자리가 없어요. 칸을 눌러 바꿔 주세요.'); return; } drawGame(sh); }
     else if (b.id === 'gLast') { gcEvent('입력-직전멤버'); const last = sorted().pop(); if (last) { draft.mode = last.mode; draft.partner = last.partner || ''; draft.opp = [...(last.opp || []), '', ''].slice(0, 2); drawGame(sh); toast('직전 경기 멤버를 불러왔어요'); } }
-    else if (b.id === 'gSave') commitGame();
+    else if (b.id === 'gSave') { if (!draft.id && !draft.chk && !readyMsg()) { showChk(sh); } else commitGame(); }
     else if (b.id === 'gCard') { const og = games.find(x => x.id === draft.id); if (og) openResultCard(og); }
     else if (b.id === 'gDel') { sh.querySelector('#gConfirm').hidden = false; sh.querySelector('#gConfirm').scrollIntoView({ block: 'nearest' }); }
     else if (b.id === 'gNo') sh.querySelector('#gConfirm').hidden = true;
     else if (b.id === 'gYes') { gcEvent('경기-삭제'); const id = draft.id, old = games.find(x => x.id === id); closeSheet(); deleteGame(id).then(() => toast('경기를 삭제했어요', [{ label: '되돌리기', fn: () => saveGame(old).then(() => toast('되돌렸어요')) }]), () => toast('삭제하지 못했어요. 다시 시도해 주세요.')); }
   });
   sh.addEventListener('input', e => {
+    unchk(sh);
     if (e.target.id === 'gDate') { draft.date = e.target.value || today(); const t = sh.querySelector('#gDateTxt'); if (t) t.textContent = shortDate(draft.date); }
     if (e.target.id === 'gMy') draft.my = e.target.value.replace(/\D/g, '').slice(0, 2);
     if (e.target.id === 'gTheir') draft.their = e.target.value.replace(/\D/g, '').slice(0, 2);
@@ -2312,7 +2320,17 @@ function shortDate(d) { const [Y, M, D] = d.split('-').map(Number); return (d ==
 function slotBtn(key, label, val) {
   return `<button type="button" class="slot ${val ? 'on' : ''}" data-slot="${key}">${val ? `<b>${esc(val)}</b>` : `<span class="ph">+ ${label}</span>`}</button>`;
 }
+function unchk(sh) { if (!draft || !draft.chk) return; draft.chk = false; const c = sh.querySelector('#gChk'); if (c) c.innerHTML = ''; const b = sh.querySelector('#gSave'); if (b) b.textContent = '저장'; }
+function showChk(sh) {
+  const d = draft, isD = d.mode === 'd', mine = isD ? `${me} + ${d.partner}` : me, their = d.opp.filter(Boolean).slice(0, isD ? 2 : 1).join(' + ');
+  const sc = d.ns ? (d.res === 'w' ? '우리 승' : '상대 승') : `${d.my} : ${d.their}`;
+  d.chk = true;
+  sh.querySelector('#gChk').innerHTML = `<div class="gchk"><b>맞나요?</b><span>${esc(mine)} <i>vs</i> ${esc(their)}</span><strong>${esc(sc)}</strong></div>`;
+  const b = sh.querySelector('#gSave'); if (b) b.textContent = '맞아요, 저장';
+  sh.querySelector('#gChk').scrollIntoView({ block: 'nearest' });
+}
 function drawGame(sh) {
+  unchk(sh);
   const d = draft, isD = d.mode === 'd';
   const hasLast = games.length > 0 && !d.id;
   sh.querySelector('#gBody').innerHTML = `
@@ -2340,6 +2358,7 @@ function drawGame(sh) {
     ${freqChips()}
     <div class="gopts"><button type="button" class="linkbtn" id="gNs">${d.ns ? '점수 입력으로 돌아가기' : '점수 없이 승패만 기록'}</button></div>
     <div class="verdict" id="gVerdict"></div>
+    <div id="gChk"></div>
     <div class="confirm" id="gConfirm" hidden><p>이 경기를 삭제할까요? 삭제 직후 알림에서 "되돌리기"를 누르면 살릴 수 있어요.</p><div><button class="btn" type="button" id="gNo">그대로 두기</button><button class="btn danger" type="button" id="gYes">삭제</button></div></div>`;
   drawVerdict(sh);
 }
@@ -2393,7 +2412,7 @@ function commitGame() {
   closeSheet();
   if (isNew) { playResult(resOf(g)); gcEvent(g.res ? '경기-저장(승패만)' : '경기-저장'); } else { SFX.tap(); buzz(10); gcEvent('경기-수정'); }
   saveGame(g).then(() => {
-    if (d.pendId) pendDone(d.pendId);
+    if (d.pendId) pendDone(d.pendId); else { try { pendAuto(g); } catch (e) {} }
     const nb = isNew ? BADGES.filter(b => earnedBadges().has(b.id) && !before.has(b.id)) : [];
     const msg = isNew ? (resOf(g) === 'w' ? '승리 기록 완료!' : '기록했어요') + (nb.length ? ` · 새 배지 ${nb.map(b => b.nm).join(', ')}` : '') : '고쳤어요';
     toast(msg, isNew ? [{ label: '한 판 더', fn: () => openGame(null, g) }, { label: '오늘 기록 카드', fn: () => openDayCard(g.date) }] : null);

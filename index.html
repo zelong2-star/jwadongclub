@@ -312,6 +312,7 @@ input[type=date],input[type=search],input[type=text]{width:100%;min-height:44px;
 .pick.multi .pgrid .so b{max-width:calc(100% - 20px)}
 .pgrid .so:disabled{opacity:.45}
 .pgrid .so{flex-direction:row;align-items:center;justify-content:center;gap:5px;min-height:42px;padding:6px 8px;border-radius:21px;flex-wrap:nowrap}.pgrid .so .mt{font-size:11px;flex:none}.pgrid .so .ck{right:-3px;top:-6px;width:18px;height:18px;background:var(--surface)}.pgrid .so .ck:empty{display:none}.gdot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;background:#378ADD}.gdot.f{background:#D4537E}.gtg{display:flex;justify-content:space-between;align-items:center;width:100%;margin:12px 0 4px;min-height:38px;padding:0 12px;border:1px dashed var(--line);border-radius:12px;background:transparent;color:var(--muted);font-size:13px;cursor:pointer}
+.pgrid .so.gm{background:#DDEAFA;border-color:#BCD3F0}.pgrid .so.gf{background:#FADDE6;border-color:#EFBCCB}.pgrid .so.gu{background:#F1EBDA;border-color:#DDD1B2}.pgrid .so.gm b,.pgrid .so.gf b,.pgrid .so.gu b,.pgrid .so.on b{color:#1b2430}.pgrid .so.gm .mt,.pgrid .so.gf .mt,.pgrid .so.gu .mt,.pgrid .so.on .mt{color:#5d6877}.pgrid .so.on{background:#CFEBD5;border-color:#3E9B5B;box-shadow:inset 0 0 0 1px #3E9B5B}
 .so.on{border-color:var(--hero);background:var(--icbg);box-shadow:inset 0 0 0 1px var(--hero)}
 .so .ck{position:absolute;right:7px;top:7px;width:20px;height:20px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font:800 11.5px/1 var(--body);font-style:normal;color:#fff}
 .so.on .ck{background:var(--hero);border-color:var(--hero)}
@@ -2437,7 +2438,8 @@ function openPicker(slot, gsh) {
     return [...names].sort(collator.compare);
   };
   const row = (n, noG) => { const on = sel.includes(n), dis = taken.includes(n), gs = isGuest(n); const mt = dis ? '이미 선택' : gs ? '게스트' : noG ? metaStr(n).replace(/^[남여] · /, '') : metaStr(n);
-    return `<button type="button" class="so${on ? ' on' : ''}" data-n="${esc(n)}" ${dis ? 'disabled' : ''} aria-pressed="${on}"><b>${esc(gs ? n.replace('게스트', '') : n)}</b>${mt ? `<span class="mt">${esc(mt)}</span>` : ''}${multi ? `<i class="ck">${on ? sel.indexOf(n) + 1 : ''}</i>` : ''}</button>`; };
+    const gc = gs ? ' gu' : infoOf(n).g === '남' ? ' gm' : infoOf(n).g === '여' ? ' gf' : '';
+    return `<button type="button" class="so${gc}${on ? ' on' : ''}" data-n="${esc(n)}" ${dis ? 'disabled' : ''} aria-pressed="${on}"><b>${esc(gs ? n.replace('게스트', '') : n)}</b>${mt ? `<span class="mt">${esc(mt)}</span>` : ''}${multi ? `<i class="ck">${on ? sel.indexOf(n) + 1 : ''}</i>` : ''}</button>`; };
   const grid = (arr, noG) => `<div class="pgrid">${arr.map(n => row(n, noG)).join('')}</div>`;
   const byG = arr => { const m = arr.filter(n => infoOf(n).g === '남'), f = arr.filter(n => infoOf(n).g === '여'), u = arr.filter(n => !['남', '여'].includes(infoOf(n).g));
     const sec = (L, nm, c) => L.length ? `<div class="swh"><i class="gdot ${c}"></i>${nm} <span>${L.length}</span></div>` + grid(L, 1) : '';

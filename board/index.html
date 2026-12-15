@@ -1518,7 +1518,7 @@ function rpok(d){$('md').innerHTML='';const i=+d.i,k=+d.k;mut(()=>{if(d.t=='c')S
 const chip=(n,c='')=>`<div class="p ${c}" data-g="${GM[n]}"${GU(n)}>${c=='k'?dn(n):n}</div>`;
 const CK='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13.5" r="8"/><path d="M12 9.5v4l2.5 2M9.5 2.5h5"/></svg>',PWI='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3.5v8"/><path d="M6.6 7.2a7.6 7.6 0 1010.8 0"/></svg>',IS='<svg width="16" height="16" viewBox="0 0 16 16"><rect x="3" y="3" width="10" height="10" rx="2.5" fill="currentColor"/></svg>',IX='<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg>',EI=[0,IX,IS,IX,IX,IX],EN=['','전원 틴트','정지 틴트','전원 + 종료','전원 단색','회색 ✕'];
 const EBk=(k,t,x='')=>`<${t} class="end e${k}"${x}>${EI[k]}${k==3?'<span>종료</span>':''}</${t}>`;
-const COACH="홍승기";const ACCT={bk:"카카오뱅크",no:"3333-3570-3351-0",nm:"정현영"};function acCopy(){const t=ACCT.no;const fb=()=>{try{const a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();document.execCommand("copy");a.remove();toast("계좌번호를 복사했어요",1)}catch(e){toast("복사하지 못했어요")}};try{navigator.clipboard.writeText(t).then(()=>toast("계좌번호를 복사했어요",1),fb)}catch(e){fb()}}document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-a=acc]");if(!b)return;e.stopPropagation();e.preventDefault();try{snd("ok")}catch(_){}acCopy()},true);const SXN=["","naver","toss","kakao","playlog","lotte"],SXL=["기존 카드","네이버","토스","카카오","좌동","롯데"];const APPV=1033,APPD="2026-12-15",DEV="재용";function VS(n){n=+n||0;return"v"+Math.floor(n/100)+"."+String(n%100).padStart(2,"0")}function WK(){return Math.floor((Math.floor((Date.now()+324e5)/864e5)+3)/7)}function SK(){const d=Math.floor((Date.now()+324e5)/864e5)+3;return Math.floor(d/7)*4+[-1,0,0,1,1,2,3][d%7]}function STE(){if(ST.rot&&ST.sthW!==SK())return SK()%SOUND_THEMES.length;return ST.sth}function SXE(){if(ST.rot&&ST.sxW!==SK())return[4,1,3,2][SK()%4];return ST.sx&&ST.sx!=5?ST.sx:(ST.sx==5?4:3)}function FTE(){if(ST.rot&&ST.ftW!==SK())return SXE()==3?2:SK()%3;return ST.ft||0}
+const COACH="홍승기";const ACCT={bk:"카카오뱅크",no:"3333-3570-3351-0",nm:"정현영"};function acCopy(){const t=ACCT.no;const fb=()=>{try{const a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();document.execCommand("copy");a.remove();toast("계좌번호를 복사했어요",1)}catch(e){toast("복사하지 못했어요")}};try{navigator.clipboard.writeText(t).then(()=>toast("계좌번호를 복사했어요",1),fb)}catch(e){fb()}}document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-a=acc]");if(!b)return;e.stopPropagation();e.preventDefault();try{snd("ok")}catch(_){}acCopy()},true);const SXN=["","naver","toss","kakao","playlog","lotte"],SXL=["기존 카드","네이버","토스","카카오","좌동","롯데"];const APPV=1034,APPD="2026-12-15",DEV="재용";function VS(n){n=+n||0;return"v"+Math.floor(n/100)+"."+String(n%100).padStart(2,"0")}function WK(){return Math.floor((Math.floor((Date.now()+324e5)/864e5)+3)/7)}function SK(){const d=Math.floor((Date.now()+324e5)/864e5)+3;return Math.floor(d/7)*4+[-1,0,0,1,1,2,3][d%7]}function STE(){if(ST.rot&&ST.sthW!==SK())return SK()%SOUND_THEMES.length;return ST.sth}function SXE(){if(ST.rot&&ST.sxW!==SK())return[4,1,3,2][SK()%4];return ST.sx&&ST.sx!=5?ST.sx:(ST.sx==5?4:3)}function FTE(){if(ST.rot&&ST.ftW!==SK())return SXE()==3?2:SK()%3;return ST.ft||0}
 const ISO=c=>{const T=(x,y)=>[10+x+.5*y,34-.1*x+.5*y],Q=(x,y,d=0)=>{const q=T(x,y);return q[0].toFixed(1)+','+(q[1]+d).toFixed(1)},P=(a,d=0)=>a.map(p=>Q(p[0],p[1],d)).join(' '),R=[[0,0],[220,0],[220,100],[0,100]],D=11,L=(a)=>a.map((p,k)=>{const q=T(...p);return(k?'L':'M')+q[0].toFixed(1)+' '+q[1].toFixed(1)}).join('');
  let g=`<polygon points="${Q(0,100)} ${Q(220,100)} ${Q(220,100,D)} ${Q(0,100,D)}" fill="var(--sv2)"/><polygon points="${Q(0,0)} ${Q(0,100)} ${Q(0,100,D)} ${Q(0,0,D)}" fill="var(--sv2)" style="filter:brightness(.82)"/><polygon points="${Q(220,0)} ${Q(220,100)} ${Q(220,100,D)} ${Q(220,0,D)}" fill="var(--sv2)" style="filter:brightness(.9)"/>`;
  g+=`<path d="${L([[0,100],[220,100]])}" stroke="#fff" stroke-opacity=".35" stroke-width=".8" transform="translate(0 .6)"/><polygon points="${P(R)}" fill="var(--sv1)"/><polygon points="${P([[0,0],[110,0],[110,100],[0,100]])}" fill="#fff" opacity=".05"/>`;
@@ -4438,7 +4438,7 @@ function addSn(after){if(!after||document.getElementById('snrow'))return;var r=d
  dw();window.__snRef=function(){if(document.body.contains(r))dw()};after.parentNode.insertBefore(r,after.nextSibling)}
 /* 실험실: 크리스마스 테마 — xmas.js(눈·산타·전구·캐럴)를 필요할 때만 불러와요 */
 function xmLoad(cb){if(window.JWxmas)return cb&&cb();var s=document.createElement('script');s.src='xmas.js?v='+APPV;s.onload=function(){cb&&cb()};s.onerror=function(){try{toast('크리스마스 테마를 불러오지 못했어요',1)}catch(e){}};document.head.appendChild(s)}
-function addXm(after){if(!after||document.getElementById('xmrow'))return;xmLoad(function(){try{JWxmas.row(document.getElementById('dmrow'))}catch(e){}rnLoad(function(){try{JWrain.row(document.getElementById('xmrow'))}catch(e){}thLoad(function(){try{JWth.row(document.getElementById('rnrow'))}catch(e){}})})})}
+function addXm(after){if(!after||document.getElementById('xmrow'))return;xmLoad(function(){try{JWxmas.row(document.getElementById('dmrow'));var _L=document.querySelector('.stc[data-stc="실험실"]'),_x=document.getElementById('xmrow');if(_L&&_x)_L.appendChild(_x)}catch(e){}rnLoad(function(){try{JWrain.row(document.getElementById('xmrow'))}catch(e){}thLoad(function(){try{JWth.row(document.getElementById('rnrow'))}catch(e){}})})})}
 function thLoad(cb){if(window.JWth)return cb&&cb();var s=document.createElement('script');s.src='themes.js?v='+APPV;s.onload=function(){cb&&cb()};s.onerror=function(){try{toast('테마를 불러오지 못했어요',1)}catch(e){}};document.head.appendChild(s)}
 try{var _jt=JSON.parse(localStorage.getItem('jwth')||'{}');if(_jt.tm||_jt.sn||(_jt.se&&_jt.se!=='off'))addEventListener('load',function(){thLoad()})}catch(e){}
 function rnLoad(cb){if(window.JWrain)return cb&&cb();var s=document.createElement('script');s.src='rain.js?v='+APPV;s.onload=function(){cb&&cb()};s.onerror=function(){try{toast('비 테마를 불러오지 못했어요',1)}catch(e){}};document.head.appendChild(s)}
@@ -4497,23 +4497,23 @@ window.render=function(){var m=keep(),r=R.apply(this,arguments);back(m);try{fitH
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-xwq]");if(!b)return;e.preventDefault();e.stopPropagation();try{snd("back")}catch(_){}wqClose()},true)})();
 
 /* 설정 메뉴: 왼쪽 메뉴 + 오른쪽 내용 (스마트폰 설정 순서). 항목 기능은 그대로, 위치만 묶음 */
-var STAB='소리·음성';
+var STAB='소리·진동';
 var STG=(function(){var P={s:function(d){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">'+d+'</svg>'}};
- return[['소리·음성',P.s('<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/>')],
+ return[['소리·진동',P.s('<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/>')],
  ['화면·테마',P.s('<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>')],
- ['공유·보안',P.s('<circle cx="12" cy="12" r="1.6"/><path d="M7.8 7.8a6 6 0 000 8.4M16.2 7.8a6 6 0 010 8.4M4.9 4.9a10 10 0 000 14.2M19.1 4.9a10 10 0 010 14.2"/>')],
  ['운영',P.s('<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h6"/>')],
- ['데이터·기록',P.s('<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/>')],
+ ['회원·출석',P.s('<circle cx="12" cy="12" r="1.6"/><path d="M7.8 7.8a6 6 0 000 8.4M16.2 7.8a6 6 0 010 8.4M4.9 4.9a10 10 0 000 14.2M19.1 4.9a10 10 0 010 14.2"/>')],
+ ['데이터·서버',P.s('<ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12c0 1.7 3.1 3 7 3s7-1.3 7-3"/>')],
  ['앱 정보',P.s('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/>')],
  ['실험실',P.s('<path d="M9 3h6M10 3v6L4.5 19a1.5 1.5 0 001.3 2.2h12.4A1.5 1.5 0 0019.5 19L14 9V3M7.5 15h9"/>')]]})();
 function stgOf(el){var t=(el.textContent||'').replace(/\s+/g,' ').trim();
  if(el.classList.contains('vinf'))return'앱 정보';
- if(/^(진동 테스트|LIVE 영상|배경 소리|기념카드 수채화|기념카드 사진|더미 데이터|크리스마스 테마|코트 게임 종료 시|점수 입력 모드|요일별 단골|QR·얼굴|오늘\([^)]*\)\s*단골|진동은 안드로이드)/.test(t))return'실험실';
- if(/^(효과음|음량|햅틱|음성)/.test(t))return'소리·음성';
+ if(/^(비 소리|크리스마스 음량|크리스마스 테마|비 테마|시간대|배경 소리|LIVE 영상|실시간 공유)/.test(t))return'실험실';
+ if(/^(효과음|음량|햅틱|음성|진동 테스트|진동은 안드로이드)/.test(t))return'소리·진동';
  if(/^(코트 애니|코트 테마|글꼴 테마|테마 자동)/.test(t))return'화면·테마';
- if(/^(실시간 공유|관리자 비밀번호)/.test(t))return'공유·보안';
- if(/^(누적 출석|평균 게임|🏆|회원명부)/.test(t))return'운영';
- if(/^(데이터 백업|서버 백업|연습 모드|오늘 기록|날짜별 기록|지난 기록)/.test(t))return'데이터·기록';
+ if(/^(평균 게임|점수 입력 모드|코트 게임 종료 시|🏆|연습 모드)/.test(t))return'운영';
+ if(/^(회원명부|QR·얼굴|카운트 집계|누적 출석|기념카드|관리자 비밀번호|요일별 단골|오늘\([^)]*\)\s*단골)/.test(t))return'회원·출석';
+ if(/^(데이터 백업|서버 백업|랭킹을 서버|오늘 기록|날짜별 기록|지난 기록|더미 데이터)/.test(t))return'데이터·서버';
  return'운영'}
 function stgBuild(){var pn=document.querySelector('#md .pn.sm');if(!pn||pn.querySelector('.stw2'))return;var h=pn.querySelector('.h');if(!h)return;
  var kids=[].slice.call(pn.children).filter(function(c){return c!==h});var B={};STG.forEach(function(g){B[g[0]]=[]});
@@ -4761,7 +4761,7 @@ function sendSt(v){var d=window.__vwdb;if(!d){alertUI('연결 중이에요','잠
  STO={v:v=='none'?'':v,t:Date.now()};vp();try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}}
 function adm(){return ME===ADMIN&&!!S.npw&&gs('adm')===S.npw}
 function gate(n,ok){if(n!==ADMIN||(S.npw&&gs('adm')===S.npw)){ok();return}
- if(!S.npw){sheet('<h3>🔒 관리자 이름이에요</h3><p class="vwm">관리자 비밀번호가 아직 없어요. 태블릿 설정 › 운영 › 관리자 비밀번호에서 먼저 정해 주세요.</p><button class="vwb" onclick="this.closest(\'#vwsh\').remove()">닫기</button>');return}
+ if(!S.npw){sheet('<h3>🔒 관리자 이름이에요</h3><p class="vwm">관리자 비밀번호가 아직 없어요. 태블릿 설정 › 회원·출석 › 관리자 비밀번호에서 먼저 정해 주세요.</p><button class="vwb" onclick="this.closest(\'#vwsh\').remove()">닫기</button>');return}
  var o=sheet('<h3>🔒 관리자 비밀번호</h3><p class="vwm">'+ADMIN+' 이름은 관리자 전용이에요.</p><input id="vwq" type="password" autocomplete="off" placeholder="비밀번호"><p class="vwm" id="vwpe" style="color:#F2462E;min-height:18px"></p><button class="vwb vwok" id="vwpo">확인</button><button class="vwb" id="vwpc">취소</button>');
  var q=o.querySelector('#vwq');function go(){hash('adm-'+q.value).then(function(h){if(h===S.npw){ss('adm',h);o.remove();ok()}else{o.querySelector('#vwpe').textContent='비밀번호가 달라요';q.value=''}})}
  o.querySelector('#vwpo').onclick=go;q.onkeydown=function(e){if(e.key=='Enter')go()};o.querySelector('#vwpc').onclick=function(){o.remove()}}
@@ -5699,7 +5699,7 @@ window.__eodPhone=function(){try{var o=S&&S.eod;if(!o||!o.u||Date.now()-o.u>9000
 })();
 </script><style>#nbar{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));max-width:520px;margin:0 auto;z-index:2147483000;background:#1B2A1F;color:#fff;border-radius:14px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:15px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.3);transform:translateY(160%);transition:transform .25s}#nbar.on{transform:none}#nbar span{min-width:0}#nbar small{display:block;font-weight:500;opacity:.75;font-size:12px;margin-top:2px}#nbar em{font-style:normal;flex:none;background:#FFC800;color:#111;border-radius:10px;padding:8px 14px;font-size:14px;font-weight:800;border:0;cursor:pointer}</style>
 <script>
-window.UPDNOTE='새 게임 알림 진동·알림음 기본 켜짐 · 교체 사유 안내 · 끊김 자동 재연결';
+window.UPDNOTE='설정창을 주제별로 다시 정리했어요 (소리·진동 / 화면·테마 / 운영 / 회원·출석 / 데이터·서버 / 실험실)';
 (function(){var t;window.BAR=function(a,b){var e=document.getElementById('nbar');if(!e){e=document.createElement('div');e.id='nbar';e.setAttribute('role','status');document.body.appendChild(e)}e.innerHTML='<span>'+a+(b?'<small>'+b+'</small>':'')+'</span><em>확인</em>';e.querySelector('em').onclick=function(){e.classList.remove('on')};void e.offsetWidth;e.classList.add('on');clearTimeout(t);t=setTimeout(function(){e.classList.remove('on')},4000)};
 setTimeout(function(){try{var k='bdlastv',o=localStorage.getItem(k);localStorage.setItem(k,String(APPV));if(o&&+o<APPV)BAR('업데이트 완료 '+VS(APPV),window.UPDNOTE)}catch(e){}},1200)})();
 </script>

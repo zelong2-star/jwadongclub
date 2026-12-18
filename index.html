@@ -2968,14 +2968,20 @@ function clubRecords() {
   if (me) out.push({ name: me, g: games.map(x => [x.date, x.mode, x.partner || '', (x.opp || [])[0] || '', (x.opp || [])[1] || '', +x.my || 0, +x.their || 0, x.res || '']) });
   return out;
 }
-const UNK = 'OOO회원';   // 기록을 남기지 않은(공유 OFF) 회원은 클럽기록실에서 이 이름으로 묶어요
-const isHid = n => isGuest(n) || n === UNK;
+const MASKS = new Set();   // 기록을 남기지 않은(공유 OFF) 회원은 클럽기록실에서 '김OO'처럼 성만 보이게 가려요
+const maskName = (n, k) => { const t = [...String(n)]; return t[0] + 'O'.repeat(Math.max(0, t.length - 1)) + '\u200b'.repeat(k); };
+const isHid = n => isGuest(n) || MASKS.has(n);
 function mergedGames() {
   // 같은 경기(날짜·양 팀 같음)를 여러 명이 기록하면 하나로 합쳐요. 승패가 같고 점수만 다르면 두 점수의 중간값(반올림),
   // 승패가 서로 다르면 '승패 확인 필요'로 빼요. 한 사람이 같은 날 같은 4명으로 여러 판 기록한 건 서로 다른 경기예요.
   const groups = new Map(); let raw = 0;
   const recs = clubRecords(), rec = new Set(recs.map(r => r.name));
-  const an = n => (MEMBER_APP && n && !isGuest(n) && !rec.has(n)) ? UNK : n;
+  MASKS.clear(); const mk = new Map(), used = new Map();
+  const an = n => {
+    if (!(MEMBER_APP && n && !isGuest(n) && !rec.has(n))) return n;
+    if (!mk.has(n)) { const b = maskName(n, 0), c = used.get(b) || 0; used.set(b, c + 1); const m = maskName(n, c); mk.set(n, m); MASKS.add(m); }
+    return mk.get(n);
+  };
   recs.forEach(({ name, g }) => g.forEach(d => {
     if ([d[2], d[3], d[4]].some(n => n && isGuest(n))) return;   // 게스트가 낀 경기는 클럽기록실에서 아예 뺀다
     let A = [name, d[1] === 'd' ? an(d[2]) : ''].filter(Boolean).sort(collator.compare);
@@ -3005,9 +3011,10 @@ function mergedGames() {
   }));
   return { list, raw, conf };
 }
+let CLUB_LD = null;   // 기록이 있는 가장 최근 날 (오늘 기록이 없으면 '최근' 탭에 사용)
 function inClubPeriod(date, per) {
   const t = today(), cp = per || clubPeriod;
-  if (cp === 'day') return date === t;
+  if (cp === 'day') return date === (CLUB_LD || t);
   if (cp === 'year') return date.slice(0, 4) === t.slice(0, 4);
   if (cp === 'month') return date.slice(0, 7) === t.slice(0, 7);
   if (cp === 'week') { const n = new Date(), s = new Date(n.getFullYear(), n.getMonth(), n.getDate() - (n.getDay() + 6) % 7), e = new Date(s.getFullYear(), s.getMonth(), s.getDate() + 6); return date >= ymd(s) && date <= ymd(e); }
@@ -3082,6 +3089,8 @@ function renderClub() {
 
   document.querySelectorAll('#clubPeriod .fchip').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === clubPeriod));
   const { list: all, raw, conf } = mergedGames();
+  { const t = today(); let m = ''; all.forEach(g => { if (g.date <= t && g.date > m) m = g.date; }); CLUB_LD = (!m || all.some(g => g.date === t)) ? t : m;
+    const dc = document.querySelector('#clubPeriod [data-p=day]'); if (dc) dc.textContent = CLUB_LD === t ? '오늘' : '최근'; }
   const list = all.filter(g => inClubPeriod(g.date));
   const memList = members.slice().sort((a, b) => collator.compare(a.name, b.name));
   const memHtml = `<p class="swh" style="margin:14px 4px 6px">받은 기록 ${members.length}명</p>
@@ -3101,7 +3110,7 @@ function renderClub() {
   const rAll = [...rs.P.entries()].map(([nm, o]) => ({ nm, ...o }));
   const ranked = rAll.filter(p => p.n >= RMIN).sort((a, b) => lgCmp(b, a));
   const rShort = rAll.length - ranked.length;
-  const rseg = `<div class="seg rseg" id="rankSeg" role="group" aria-label="순위 기간">${[['day', '오늘'], ['week', '주간'], ['month', '월간'], ['year', '연간'], ['all', '누적']].map(([k, t]) => `<button type="button" data-rp="${k}" aria-pressed="${rankPeriod === k}">${t}</button>`).join('')}</div>`;
+  const rseg = `<div class="seg rseg" id="rankSeg" role="group" aria-label="순위 기간">${[['day', CLUB_LD === today() ? '오늘' : '최근'], ['week', '주간'], ['month', '월간'], ['year', '연간'], ['all', '누적']].map(([k, t]) => `<button type="button" data-rp="${k}" aria-pressed="${rankPeriod === k}">${t}</button>`).join('')}</div>`;
   const combos = [...pairs.entries()].map(([nm, o]) => ({ nm, ...o, rate: rate(o) })).filter(p => p.n >= 3 && p.rate !== null).sort((a, b) => b.rate - a.rate || b.n - a.n).slice(0, 5);
   const rivals = [...h2h.values()].map(o => ({ ...o, rate: rate(o) })).filter(o => o.n >= 3 && o.w > o.l).sort((a, b) => b.rate - a.rate || b.n - a.n).slice(0, 5);
   const busiest = ppl.slice().sort((a, b) => b.n - a.n).slice(0, 5);
@@ -3112,7 +3121,7 @@ function renderClub() {
   const TOPN = 10;
   const prow = (p, i) => `<tr data-player="${esc(p.nm)}" class="tap${i < 3 ? ' top' : ''}${p.nm === me ? ' is-me' : ''}${i >= TOPN ? ' more' : ''}"><td class="rk">${rkCell(i)}</td><td class="nm">${esc(pn(p.nm))}${infoOf(p.nm).gr ? ` <span class="grd">${esc(infoOf(p.nm).gr)}</span>` : ''}</td><td class="num">${nf(p.n)}</td><td class="num w">${p.w}</td><td class="num l">${p.l}</td><td class="num">${(p.d || 0) > 0 ? '+' : ''}${nf(p.d || 0)}</td><td class="num pt">${fmtPt(avgPt(p))}</td></tr>`;
   const podium = ranked.length >= 3 ? `<div class="pod"><div class="podt">TOP 3</div>${[1, 0, 2].map(i => `<button type="button" class="pp3${i === 0 ? ' fst' : ''}" data-player="${esc(ranked[i].nm)}"><div class="rk3">${rkCell(i)}</div><b>${esc(ranked[i].nm)}</b><small>경기당 ${fmtPt(avgPt(ranked[i]))}점</small></button>`).join('')}</div>` : '';
-  const pLabel = (() => { const n = new Date(); if (clubPeriod === 'week') { const s = new Date(n.getFullYear(), n.getMonth(), n.getDate() - (n.getDay() + 6) % 7), e = new Date(s.getFullYear(), s.getMonth(), s.getDate() + 6); return `이번 주 · ${s.getMonth() + 1}.${s.getDate()} – ${e.getMonth() + 1}.${e.getDate()}`; } return { all: '누적', day: `오늘 · ${n.getMonth() + 1}.${n.getDate()}`, year: n.getFullYear() + '년', month: n.getFullYear() + '년 ' + (n.getMonth() + 1) + '월' }[clubPeriod]; })();
+  const pLabel = (() => { const n = new Date(); if (clubPeriod === 'week') { const s = new Date(n.getFullYear(), n.getMonth(), n.getDate() - (n.getDay() + 6) % 7), e = new Date(s.getFullYear(), s.getMonth(), s.getDate() + 6); return `이번 주 · ${s.getMonth() + 1}.${s.getDate()} – ${e.getMonth() + 1}.${e.getDate()}`; } return { all: '누적', day: (() => { const ld = CLUB_LD || today(), q = ld.split('-').map(Number); return (ld === today() ? '오늘 · ' : '최근 · ') + q[1] + '.' + q[2]; })(), year: n.getFullYear() + '년', month: n.getFullYear() + '년 ' + (n.getMonth() + 1) + '월' }[clubPeriod]; })();
   const wl = o => `<strong>${o.w}<em>승</em> ${o.l}<em>패</em></strong>`;
   const rbar = r => `<span class="rbar"><i style="width:${r}%"></i></span><span class="rp">${r}<small>%</small></span>`;
   const sec = (ic, t, sub) => `<h2 class="h2">${ic}${t}${sub ? ` <small class="hsub">${sub}</small>` : ''}</h2>`;

@@ -175,6 +175,8 @@ try { window.__resolveApi(makeApi()); } catch (e) { window.__resolveApi(Promise.
 
   var months = {}, requests = [], logs = [], acks = [], keys = [], cur = null;
   var memNames = null;
+  var ONLY = /[?&]only=sched/.test(location.search);   // 게임현황판 '도구 > 당번표'용: 홈·교환·설정 탭 없이 월 당번표만
+  if (ONLY) { try { var oc = document.createElement('style'); oc.textContent = 'nav.bar{display:none!important}body{padding-bottom:16px!important}'; document.head.appendChild(oc); } catch (e) { } }
   var roster = null, adminDoc = null, admPrompt = false, notices = [], tab = 'home', sv = 'cal', selDay = null, exTab = 'in', flow = null;
   var unsubs = [], connected = false, toastT = 0;
   var PIN_KEY = 'jwadong-pin-v1', ME_KEY = 'jwadong-me-v1', VIEW_KEY = 'jwadong-view-v2';
@@ -412,6 +414,7 @@ try { window.__resolveApi(makeApi()); } catch (e) { window.__resolveApi(Promise.
   // ---------- 공통 그리기 ----------
   function renderAll() {
     if ($('app').classList.contains('hide') || !cur) return;
+    if (ONLY) tab = 'sched';
     if (flow && flow.step !== 'done') {
       var f = flow.from;
       if (f) { var d0 = duties(f.month)[f.day]; if (!d0 || d0[f.j] !== me) { flow = null; toast('그 사이 당번이 바뀌었어요. 처음부터 다시 해 주세요.'); } }

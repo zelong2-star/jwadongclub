@@ -23,15 +23,18 @@ svg{display:block}
 .logo{height:64px;width:auto;flex:0 0 auto;mix-blend-mode:multiply;margin-left:-2px}
 .hd .t1{font-size:12.5px;color:var(--mut);font-weight:600;line-height:1.1}.hd .t2{font-size:20px;font-weight:800;letter-spacing:-.3px;line-height:1.2}
 .sp{flex:1}
+.logo.sm{height:52px}.hd.h1{align-items:flex-start;padding-bottom:6px}.hd .hc{flex:1;min-width:0}.sr.cp{margin:6px 0 0;height:42px;border-radius:12px}.sr.cp .x{width:30px;height:30px}
+.sb{width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);display:grid;place-items:center;color:var(--ink)}.hd.h2 .sr{flex:1;min-width:0;margin:0;width:auto}.sc{height:44px;padding:0 6px;font-weight:700;color:var(--gx);font-size:15px}
 .admb{height:44px;border-radius:12px;border:1.5px solid var(--g);color:var(--gx);font-weight:700;font-size:15px;padding:0 14px;display:flex;align-items:center;gap:6px}
 .stick{position:sticky;top:0;background:var(--bg);z-index:5;padding-bottom:4px}
 .sr{margin:0 16px;height:50px;border-radius:14px;background:var(--card);border:1px solid var(--line);display:flex;align-items:center;gap:8px;padding:0 12px}
+.sr input::-webkit-search-cancel-button,.sr input::-webkit-search-decoration{-webkit-appearance:none;display:none}
 .sr input{color:var(--ink);flex:1;border:0;background:none;font:inherit;font-size:16px;outline:0;min-width:0}
 .sr .x{width:36px;height:36px;display:none;place-items:center;border-radius:50%;background:var(--line)}.sr.has .x{display:grid}
 .seg{display:flex;gap:6px;padding:10px 16px 0}
 .seg button{height:40px;padding:0 14px;border-radius:10px;font-size:15px;font-weight:700;color:var(--mut)}
 .seg button.on{background:var(--ink);color:var(--card)}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 16px 4px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:10px 16px 4px}.chip.more{border-style:dashed}.chips.fold{flex-wrap:nowrap;overflow:hidden}.chips.fold .chip{flex:0 0 auto}.chips::-webkit-scrollbar{display:none}
 .chip{flex:0 0 auto;color:var(--ink);height:42px;padding:0 16px;border-radius:21px;border:1px solid var(--line);font-size:15.5px;font-weight:600;background:var(--card);white-space:nowrap}
 .chip.on{background:var(--g);border-color:var(--gx);color:var(--gt)}.chip.more{border-style:dashed;color:var(--gx)}
 .bar{display:flex;align-items:center;justify-content:space-between;padding:12px 16px 6px;gap:8px}
@@ -103,6 +106,8 @@ if(!TH.gt)document.documentElement.style.setProperty('--gt','#fff');if(!TH.gx)do
 const BASE='https://zelong2-star.github.io/jwadongclub/lesson/';
 const DEFAULT_CATS=['기본기','풋워크','클리어','드롭','스매시','드라이브','헤어핀','언더','푸시','서비스','리시브','수비','복식 운영','기타'];
 const PAGE=20, DAY=864e5;
+const HD=((location.search.match(/[?&]hd=(\d)/)||[])[1])||'2';   // 헤더 검색 시안(0: 기존, 1: 제목 아래, 2: 돋보기 버튼)
+const CUI=((location.search.match(/[?&]catui=([ab])/)||[])[1])||'a';   // 카테고리 표시 방식 시안(a: 전부 펼침, b: 한 줄+전체 보기)
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ICO={
@@ -213,7 +218,8 @@ function rowHtml(v){return `<div class="row">${thumb(v)}<button class="bd" data-
 let io;
 function render(){
   const a=visible(),inputFocus=document.activeElement?.id==='q',cs=inputFocus?document.activeElement.selectionStart:0;
-  const chips=['전체',...S.cats],shown=chips.slice(0,9);if(S.cat!=='전체'&&!shown.includes(S.cat))shown.splice(1,0,S.cat);
+  const chips=['전체',...S.cats];let shown=chips,fold=false;
+  if(CUI==='b'&&!S.catOpen){fold=true;shown=chips.slice(0,3);if(S.cat!=='전체'&&!shown.includes(S.cat))shown=['전체',S.cat,chips[1]]}   // B안: 한 줄만, 고른 카테고리는 항상 보이게
   const rec=S.videos.filter(v=>v.feat&&!v.hidden).sort(byOrder).slice(0,6);
   const showRec=rec.length&&S.cat==='전체'&&!S.q&&S.tab==='all';
   let list;
@@ -221,16 +227,23 @@ function render(){
   else if(!S.loaded)list=[1,2,3,4].map(()=>'<div class="skel"><i class="a"></i><i class="b"></i></div>').join('');
   else if(!a.length)list=`<div class="empty"><b>${S.q?'검색 결과가 없어요':S.tab==='fav'?'즐겨찾기한 영상이 없어요':S.tab==='recent'?'아직 본 영상이 없어요':'아직 등록된 영상이 없어요'}</b>${S.q?'다른 단어로 찾아보거나 카테고리를 “전체”로 바꿔 보세요.':S.tab==='fav'?'영상 오른쪽의 별 버튼을 눌러 저장해 보세요.':S.tab==='recent'?'영상을 열어 보면 여기에 기록돼요.':'곧 레슨 영상이 올라옵니다.'}</div>`;
   else list=a.slice(0,S.lim).map(rowHtml).join('')+(a.length>S.lim?'<div class="more"><button class="btn ghost" data-lm style="margin:0">영상 '+(a.length-S.lim)+'개 더보기</button></div><div class="sent" id="sent"></div>':'');
-  $('#app').innerHTML=`<div class="hd"><img class="logo" id="logo" src="logo.jpg" alt="좌동초심"><div><div class="t1">좌동배드민턴클럽</div><div class="t2">초심랜선레슨</div></div><div class="sp"></div>${isAdmin()?`<button class="admb" data-adm>관리</button>`:''}</div>
-  <div class="stick"><div class="sr ${S.q?'has':''}">${ICO.search}<input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="제목·채널·태그로 검색" value="${esc(S.q)}"><button class="x" data-x aria-label="검색어 지우기">${ICO.x}</button></div></div>
+  const srH=`<div class="sr ${S.q?'has':''} ${HD==='1'?'cp':''}">${ICO.search}<input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="제목·채널·태그로 검색" value="${esc(S.q)}"><button class="x" data-x aria-label="검색어 지우기">${ICO.x}</button></div>`;
+  const adm=isAdmin()?`<button class="admb" data-adm>관리</button>`:'';
+  const logo=`<img class="logo ${HD!=='0'?'sm':''}" id="logo" src="logo.jpg" alt="좌동초심">`;
+  const ttl=`<div class="t1">좌동배드민턴클럽</div><div class="t2">초심랜선레슨</div>`;
+  let head;
+  if(HD==='1')head=`<div class="hd h1">${logo}<div class="hc">${ttl}${srH}</div>${adm}</div>`;
+  else if(HD==='2')head=(S.sOpen||S.q)?`<div class="hd h2">${srH}<button class="sc" data-sc>닫기</button></div>`:`<div class="hd">${logo}<div>${ttl}</div><div class="sp"></div><button class="sb" data-so aria-label="검색">${ICO.search}</button>${adm}</div>`;
+  else head=`<div class="hd">${logo}<div>${ttl}</div><div class="sp"></div>${adm}</div><div class="stick">${srH}</div>`;
+  $('#app').innerHTML=head+`
   ${isAdmin()&&DEMO?'<div class="adminbar">시안 시험 모드 · 저장되지 않습니다</div>':''}
   ${showRec?`<div class="rec"><h2><i>추천</i>처음이라면 이 영상부터</h2><div class="rs">${rec.map(v=>`<button class="rc" data-o="${v.id}">${thumb(v)}<h3>${esc(v.title)}</h3></button>`).join('')}</div></div>`:''}
   <div class="seg">${[['all','전체'],['fav','즐겨찾기'],['recent','최근 본']].map(([k,l])=>`<button class="${S.tab===k?'on':''}" data-t="${k}">${l}</button>`).join('')}</div>
-  <div class="chips">${shown.map(c=>`<button class="chip ${S.cat===c?'on':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('')}${chips.length>shown.length?'<button class="chip more" data-more>전체 보기</button>':''}</div>
+  <div class="chips${fold?' fold':''}">${shown.map(c=>`<button class="chip ${S.cat===c?'on':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('')}${CUI==='b'?`<button class="chip more" data-ct>${S.catOpen?'접기 ▴':'더보기 ▾'}</button>`:''}</div>
   <div class="bar"><b>전체 영상 <em>${a.length}</em>개</b>${S.tab==='recent'?'':`<div class="sort">${[['new','최신'],['old','오래된'],['hit','인기']].map(([k,l])=>`<button data-s="${k}" class="${S.sort===k?'on':''}">${l}</button>`).join('')}</div>`}</div>
   <div id="list">${list}</div><div class="ver">좌동배드민턴클럽 초심랜선레슨</div>`;
-  const q=$('#q');q.oninput=e=>{S.q=e.target.value;S.lim=PAGE;render()};if(inputFocus){q.focus();q.setSelectionRange(cs,cs)}
-  $('#logo').onclick=()=>{logoTap()};
+  const q=$('#q');if(q){q.oninput=e=>{S.q=e.target.value;S.lim=PAGE;render()};if(inputFocus){q.focus();q.setSelectionRange(cs,cs)}}
+  const lg=$('#logo');if(lg)lg.onclick=()=>{logoTap()};
   io&&io.disconnect();const st=$('#sent');if(st){io=new IntersectionObserver(e=>{if(e[0].isIntersecting){S.lim+=PAGE;render()}},{rootMargin:'400px'});io.observe(st)}
   if(S.pendingY!=null&&S.loaded){const y=S.pendingY;S.pendingY=null;requestAnimationFrame(()=>scrollTo(0,y))}
 }
@@ -424,11 +437,11 @@ async function quickSave(share){
 
 /* ---------- 이벤트 ---------- */
 document.addEventListener('click',async e=>{
-  const t=e.target.closest('[data-o],[data-f],[data-c],[data-s],[data-x],[data-t],[data-more],[data-lm],[data-adm],[data-new],[data-catm],[data-bk],[data-rs],[data-out],[data-inst],[data-close],[data-fc],[data-fo],[data-ed],[data-pt],[data-pn],[data-ft],[data-mv],[data-rm],[data-cu],[data-cd],[data-cr],[data-cx],[data-reload]');
+  const t=e.target.closest('[data-o],[data-f],[data-c],[data-s],[data-x],[data-t],[data-more],[data-lm],[data-adm],[data-new],[data-catm],[data-bk],[data-rs],[data-out],[data-inst],[data-ct],[data-so],[data-sc],[data-close],[data-fc],[data-fo],[data-ed],[data-pt],[data-pn],[data-ft],[data-mv],[data-rm],[data-cu],[data-cd],[data-cr],[data-cx],[data-reload]');
   if(!t)return;const d=t.dataset;
   if(d.o!==undefined){e.preventDefault();openVideo(d.o);return}
   if(d.f){toggleFav(d.f);return}
-  if(d.c!==undefined){S.cat=d.c;S.lim=PAGE;close();render();return}
+  if(d.c!==undefined){S.cat=d.c;S.lim=PAGE;S.catOpen=false;close();render();return}
   if(d.s){S.sort=d.s;render();return}
   if(d.x!==undefined){S.q='';render();return}
   if(d.t){S.tab=d.t;S.lim=PAGE;render();return}
@@ -441,6 +454,9 @@ document.addEventListener('click',async e=>{
   if(d.catm!==undefined){catManager();return}
   if(d.bk!==undefined){backup();return}
   if(d.rs!==undefined){restoreUi();return}
+  if(d.so!==undefined){S.sOpen=true;render();$('#q')?.focus();return}
+  if(d.sc!==undefined){S.sOpen=false;S.q='';render();return}
+  if(d.ct!==undefined){S.catOpen=!S.catOpen;render();return}
   if(d.inst!==undefined){installApp();return}
   if(d.out!==undefined){await store.logout();close();render();toast('로그아웃했어요');return}
   if(d.fc){const c=d.fc;D.cats=D.cats.includes(c)?D.cats.filter(x=>x!==c):[...D.cats,c];t.classList.toggle('on');return}

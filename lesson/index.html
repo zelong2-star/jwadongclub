@@ -39,9 +39,9 @@ svg{display:block}
 .sr input::-webkit-search-cancel-button,.sr input::-webkit-search-decoration{-webkit-appearance:none;display:none}
 .sr input{color:var(--ink);flex:1;border:0;background:none;font:inherit;font-size:16px;outline:0;min-width:0}
 .sr .x{width:36px;height:36px;display:none;place-items:center;border-radius:50%;background:var(--line)}.sr.has .x{display:grid}
-.seg{display:flex;gap:6px;padding:10px 16px 0}
-.seg button{height:40px;padding:0 14px;border-radius:10px;font-size:15px;font-weight:700;color:var(--mut)}
-.seg button.on{background:var(--ink);color:var(--card)}
+.seg{display:flex;gap:4px;padding:0 10px;border-bottom:1px solid var(--line)}
+.seg button{height:48px;padding:0 12px;font-size:16px;font-weight:600;color:var(--mut);border-bottom:3px solid transparent;margin-bottom:-1px}
+.seg button.on{color:var(--ink);font-weight:800;border-bottom-color:var(--g)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;padding:10px 16px 4px}.chip.more{border-style:dashed}.chips.fold{flex-wrap:nowrap;overflow:hidden}.chips.fold .chip{flex:0 0 auto}.chips::-webkit-scrollbar{display:none}
 .chip{flex:0 0 auto;color:var(--ink);height:42px;padding:0 16px;border-radius:21px;border:1px solid var(--line);font-size:15.5px;font-weight:600;background:var(--card);white-space:nowrap}
 .chip.on{background:var(--g);border-color:var(--gx);color:var(--gt)}.chip.more{border-style:dashed;color:var(--gx)}
@@ -62,7 +62,9 @@ svg{display:block}
 .nw{background:var(--new);color:#fff;font-size:11px;font-weight:800;padding:2px 6px;border-radius:5px}
 .th .nw{position:absolute;left:6px;top:6px}
 .lv{display:inline-block;font-size:11.5px;font-weight:800;padding:2px 7px;border-radius:5px;margin-right:6px;vertical-align:2px;letter-spacing:-.2px;background:var(--chip);color:var(--gx)}.lv.l1{background:#FFF1C2;color:#6b5400}.lv.l2{background:var(--g);color:#fff}
-.lvs{display:flex;gap:6px;padding:12px 16px 0}.lvs button{height:34px;padding:0 13px;border-radius:17px;font-size:14px;font-weight:700;color:var(--mut);border:1px solid var(--line);background:var(--card)}.lvs button.on{background:var(--g);color:#fff;border-color:var(--g)}
+.lvs{display:flex;gap:2px;background:#E2E9DE;border-radius:12px;padding:3px;margin:14px 16px 12px}.lvs button{flex:1;height:38px;border-radius:9px;font-size:14.5px;font-weight:600;color:var(--mut)}.lvs button.on{background:var(--card);color:var(--g);font-weight:800;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.cr{display:flex;gap:8px;align-items:center;padding:0 16px 6px}.cr .chips{position:relative;flex:1;min-width:0;flex-wrap:nowrap;overflow-x:auto;padding:0;scrollbar-width:none}.cr .chip{flex:none;height:34px;padding:0 13px;border-radius:17px;font-size:14px}.cr .chip.more{border:1px solid var(--g);color:var(--g);font-weight:700}
+.sortb{display:flex;align-items:center;gap:2px;height:36px;padding:0 4px;font-size:14px;font-weight:700;color:var(--mut)}
 .bdg{font-size:11px;font-weight:800;padding:2px 6px;border-radius:5px;background:var(--chip);color:var(--gx)}.bdg.h{background:#eceff0;color:#59656d}
 .row{display:flex;gap:12px;padding:12px 8px 12px 16px;align-items:flex-start;border-bottom:1px solid var(--line)}
 .row .th{width:122px;height:92px;flex:0 0 auto}.row .bd{flex:1;min-width:0;text-align:left}
@@ -239,7 +241,6 @@ let io;
 function render(){
   const a=visible(),inputFocus=document.activeElement?.id==='q',cs=inputFocus?document.activeElement.selectionStart:0;
   const chips=['전체',...S.cats];let shown=chips,fold=false;
-  if(CUI==='b'&&!S.catOpen){fold=true;shown=chips.slice(0,3);if(S.cat!=='전체'&&!shown.includes(S.cat))shown=['전체',S.cat,chips[1]]}   // B안: 한 줄만, 고른 카테고리는 항상 보이게
   const rec=S.videos.filter(v=>v.feat&&!v.hidden).sort(byOrder).slice(0,6);
   const showRec=rec.length&&S.cat==='전체'&&!S.q&&S.tab==='all';
   let list;
@@ -260,10 +261,11 @@ function render(){
   ${showRec?`<div class="rec"><h2><i>추천</i>처음이라면 이 영상부터</h2><div class="rs">${rec.map(v=>`<button class="rc" data-o="${v.id}">${thumb(v)}<h3>${esc(v.title)}</h3></button>`).join('')}</div></div>`:''}
   <div class="seg">${[['all','전체'],['fav','즐겨찾기'],['recent','최근 본']].map(([k,l])=>`<button class="${S.tab===k&&!S.tag?'on':''}" data-t="${k}">${l}</button>`).join('')}<button class="tgb ${S.tag?'on':''}" data-tg>${S.tag?'#'+esc(S.tag):'태그'}</button></div>
   <div class="lvs">${[['','모든 등급'],...LV.map(x=>[x,x])].map(([k,l])=>`<button class="${S.lv===k?'on':''}" data-lf="${k}">${l}</button>`).join('')}</div>
-  <div class="chips${fold?' fold':''}">${shown.map(c=>`<button class="chip ${S.cat===c?'on':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('')}${CUI==='b'?`<button class="chip more" data-ct>${S.catOpen?'접기 ▴':'더보기 ▾'}</button>`:''}</div>
-  <div class="bar"><b>전체 영상 <em>${a.length}</em>개</b>${S.tab==='recent'?'':`<div class="sort">${[['new','최신'],['old','오래된'],['hit','인기']].map(([k,l])=>`<button data-s="${k}" class="${S.sort===k?'on':''}">${l}</button>`).join('')}</div>`}</div>
+  <div class="cr"><div class="chips">${shown.map(c=>`<button class="chip ${S.cat===c?'on':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div><button class="chip more" data-more>전체보기</button></div>
+  <div class="bar"><b>전체 영상 <em>${a.length}</em>개</b>${S.tab==='recent'?'':`<button class="sortb" data-sortm>${({new:'최신',old:'오래된',hit:'인기'})[S.sort]||'최신'}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`}</div>
   <div id="list">${list}</div><div class="ver">좌동배드민턴클럽 초심랜선레슨</div>`;
   const q=$('#q');if(q){q.oninput=e=>{S.q=e.target.value;S.lim=PAGE;render()};if(inputFocus){q.focus();q.setSelectionRange(cs,cs)}}
+  const oc=document.querySelector('.cr .chip.on');if(oc){const p=oc.parentElement;p.scrollLeft=oc.offsetLeft-p.clientWidth/2+oc.offsetWidth/2}
   const lg=$('#logo');if(lg)lg.onclick=()=>{logoTap()};
   io&&io.disconnect();const st=$('#sent');if(st){io=new IntersectionObserver(e=>{if(e[0].isIntersecting){S.lim+=PAGE;render()}},{rootMargin:'400px'});io.observe(st)}
   if(S.pendingY!=null&&S.loaded){const y=S.pendingY;S.pendingY=null;requestAnimationFrame(()=>scrollTo(0,y))}
@@ -488,12 +490,13 @@ async function quickSave(share){
 
 /* ---------- 이벤트 ---------- */
 document.addEventListener('click',async e=>{
-  const t=e.target.closest('[data-o],[data-f],[data-c],[data-s],[data-x],[data-t],[data-more],[data-lm],[data-adm],[data-new],[data-catm],[data-bk],[data-rs],[data-out],[data-inst],[data-ct],[data-tg],[data-tp],[data-tcl],[data-tx],[data-qt],[data-so],[data-sc],[data-close],[data-fc],[data-lf],[data-fl],[data-fo],[data-ed],[data-pt],[data-pn],[data-ft],[data-mv],[data-rm],[data-cu],[data-cd],[data-cr],[data-cx],[data-reload]');
+  const t=e.target.closest('[data-o],[data-f],[data-c],[data-s],[data-x],[data-t],[data-more],[data-sortm],[data-lm],[data-adm],[data-new],[data-catm],[data-bk],[data-rs],[data-out],[data-inst],[data-ct],[data-tg],[data-tp],[data-tcl],[data-tx],[data-qt],[data-so],[data-sc],[data-close],[data-fc],[data-lf],[data-fl],[data-fo],[data-ed],[data-pt],[data-pn],[data-ft],[data-mv],[data-rm],[data-cu],[data-cd],[data-cr],[data-cx],[data-reload]');
   if(!t)return;const d=t.dataset;
   if(d.o!==undefined){e.preventDefault();openVideo(d.o);return}
   if(d.f){toggleFav(d.f);return}
   if(d.c!==undefined){S.cat=d.c;S.lim=PAGE;S.catOpen=false;close();render();return}
-  if(d.s){S.sort=d.s;render();return}
+  if(d.sortm!==undefined){open(`<h4>정렬</h4><div class="grid">${[['new','최신'],['old','오래된'],['hit','인기']].map(([k,l])=>`<button class="chip ${S.sort===k?'on':''}" data-s="${k}">${l}</button>`).join('')}</div>`);return}
+  if(d.s){S.sort=d.s;close();render();return}
   if(d.x!==undefined){S.q='';render();return}
   if(d.t){S.tab=d.t;S.lim=PAGE;render();return}
   if(d.more!==undefined){open(`<h4>카테고리</h4><div class="grid">${['전체',...S.cats].map(c=>`<button class="chip ${S.cat===c?'on':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>`);return}

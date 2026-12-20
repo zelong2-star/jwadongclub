@@ -91,6 +91,7 @@ svg{display:block}
 .pv{display:flex;gap:12px;margin-top:14px;padding:10px;border:1px solid var(--line);border-radius:12px;align-items:flex-start}.pv .th{width:112px;height:80px;flex:0 0 auto}
 .share{background:var(--soft);border-radius:12px;padding:12px;font-size:14.5px;line-height:1.6;white-space:pre-wrap;margin-top:10px;word-break:break-all}
 .det .th{aspect-ratio:16/9;border-radius:12px}.det h5{font-size:20px;font-weight:800;line-height:1.35;margin:14px 0 6px}
+.rel{margin-top:18px}.rel h6{font-size:16px;font-weight:800;margin:0 0 4px}.rel .row{padding:12px 0}.rel .row .th{width:104px;height:78px}.rel .row h3{font-size:15.5px}
 .det .pt{background:var(--note);border-left:4px solid var(--acc);padding:11px 13px;font-size:15px;line-height:1.55;margin:12px 0;border-radius:0 8px 8px 0}
 .toast{color:#fff;position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:#111814;color:#fff;font-size:14.5px;font-weight:600;padding:12px 18px;border-radius:12px;opacity:0;transition:.25s;z-index:60;pointer-events:none;max-width:90%;text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}
 .empty{text-align:center;padding:56px 30px;color:var(--mut);font-size:15.5px;line-height:1.65}.empty b{display:block;font-size:18px;color:var(--ink);margin-bottom:6px}
@@ -274,6 +275,10 @@ let taps=0,tt;function logoTap(){taps++;clearTimeout(tt);tt=setTimeout(()=>taps=
 if(location.hash==='#admin')setTimeout(()=>{adminEntry()},600);
 
 /* ---------- 영상 상세 ---------- */
+function related(v){   // 태그가 같으면 3점, 카테고리가 같으면 2점, 같은 등급이면 1점 — 점수 높은 순 4개
+  const tg=new Set(v.tags||[]),ct=new Set(v.cats||[]);
+  return S.videos.filter(x=>x.id!==v.id&&(isAdmin()||!x.hidden)).map(x=>({x,s:(x.tags||[]).filter(t=>tg.has(t)).length*3+(x.cats||[]).filter(c=>ct.has(c)).length*2+(lvOf(x)===lvOf(v)?1:0)}))
+    .filter(r=>r.s>1).sort((a,b)=>b.s-a.s||byOrder(a.x,b.x)).slice(0,4).map(r=>r.x)}
 async function openVideo(id){
   let v=S.videos.find(x=>x.id===id);
   if(!v){try{v=await store.getOne(id)}catch{}}
@@ -283,7 +288,9 @@ async function openVideo(id){
   <a class="btn" id="play" href="${esc(v.url)}" target="_blank" rel="noopener" style="text-decoration:none">${v.p==='yt'?'유튜브':'인스타그램'}에서 보기</a>
   <div class="two"><button class="btn ghost sm" id="cp">링크 복사</button><button class="btn ghost sm" id="sh">카카오톡 공유</button></div>
   <button class="btn ghost sm" id="fv">${favs.has(v.id)?'즐겨찾기 해제':'즐겨찾기 추가'}</button>
+  ${(()=>{const r=related(v);return r.length?`<div class="rel"><h6>이어서 보면 좋은 영상</h6>${r.map(rowHtml).join('')}</div>`:''})()}
   ${isAdmin()?`<div class="lab">관리</div><div class="two"><button class="btn ghost sm" data-ed="${v.id}">수정</button><button class="btn ghost sm" data-pt="${v.id}">${v.hidden?'공개로 전환':'비공개로 전환'}</button></div><div class="two"><button class="btn ghost sm" data-pn="${v.id}">${v.pin?'고정 해제':'상단 고정'}</button><button class="btn ghost sm" data-ft="${v.id}">${v.feat?'추천 해제':'추천 지정'}</button></div><div class="two"><button class="btn ghost sm" data-mv="up:${v.id}">▲ 위로</button><button class="btn ghost sm" data-mv="dn:${v.id}">▼ 아래로</button></div><button class="btn red sm" data-rm="${v.id}">삭제</button>`:''}</div>`);
+  sheet.scrollTop=0;
   $('#play').onclick=()=>{saveState();markSeen(v)};
   $('#cp').onclick=async()=>toast(await copy(link)?'링크를 복사했어요':'복사하지 못했어요. 길게 눌러 복사해 주세요');
   $('#sh').onclick=async()=>{const t=`[초심랜선레슨] ${v.title}`;if(navigator.share){try{await navigator.share({title:t,text:t,url:link});return}catch(e){if(e&&e.name==='AbortError')return}}toast(await copy(t+'\n'+link)?'공유 문구를 복사했어요. 카톡에 붙여넣어 주세요':'복사하지 못했어요')};

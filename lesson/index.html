@@ -94,7 +94,7 @@ svg{display:block}
 .rel{margin-top:18px}.rel h6{font-size:16px;font-weight:800;margin:0 0 4px}.rel .row{padding:12px 0}.rel .row .th{width:104px;height:78px}.rel .row h3{font-size:15.5px}
 .th.ig{aspect-ratio:3/4}.row .th.ig{width:92px;height:122px}.rc.ig{flex-basis:40%;max-width:170px}.rc .th.ig{aspect-ratio:3/4}.det .th.ig{width:64%;margin:0 auto}.pv .th.ig{width:84px;height:112px}.rel .row .th.ig{width:78px;height:104px}
 .ced{position:fixed;inset:0;z-index:90;background:rgba(10,20,14,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;color:#fff;touch-action:none}.cet{font-size:17px;font-weight:800}.ceh{font-size:13px;color:#cfd8d2;text-align:center}
-.cef{position:relative;overflow:hidden;border-radius:12px;background:#26352c;outline:2px solid rgba(255,255,255,.8);touch-action:none;cursor:grab}.cef canvas{position:absolute;left:0;top:0;max-width:none;pointer-events:none}
+.cef{position:relative;overflow:hidden;border-radius:12px;background:#26352c;outline:2px solid rgba(255,255,255,.8);touch-action:none;cursor:grab}.cef img{position:absolute;left:0;top:0;max-width:none;pointer-events:none;user-select:none;-webkit-user-drag:none}
 .cef i{position:absolute;pointer-events:none;background:rgba(255,255,255,.35)}.g1,.g2{top:0;bottom:0;width:1px}.g1{left:33.33%}.g2{left:66.66%}.g3,.g4{left:0;right:0;height:1px}.g3{top:33.33%}.g4{top:66.66%}
 .cez{width:min(320px,calc(100vw - 48px));accent-color:#F2D54B}.ced .two{display:flex;gap:10px}.ced .btn{flex:1;margin:0}
 .det .pt{background:var(--note);border-left:4px solid var(--acc);padding:11px 13px;font-size:15px;line-height:1.55;margin:12px 0;border-radius:0 8px 8px 0}
@@ -371,11 +371,10 @@ function pickTitle(L,W){
   for(const l of big.slice(1)){const p=out[out.length-1];if(l.y0-p.y1>(p.y1-p.y0)*.45||out.length>=3)break;out.push(l)}   // 줄 간격이 벌어지면 부제목이라 제외
   return out.map(l=>l.t).join(' ').replace(/[팍깍]이는/g,'깎이는');   // 자주 틀리는 글자 보정
 }
-async function ocrTitle(src){   // 제목만 읽어요 (사진은 건드리지 않아요)
-  const sc=Math.min(1,1200/src.width),W=Math.round(src.width*sc),H=Math.round(src.height*sc);
-  const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').drawImage(src,0,0,W,H);
-  let L=null,w;
+async function ocrTitle(file){   // 제목만 읽어요 (사진은 건드리지 않아요)
+  let L=null,w,W=0;
   try{
+    const c=await loadCanvas(file,1200);W=c.width;
     await loadOcr();
     const abs=p=>new URL('vendor/ocr/'+p,location.href).href;
     w=await Tesseract.createWorker('kor',1,{workerPath:abs('worker.min.js'),corePath:abs('tesseract-core-simd-lstm.wasm.js'),langPath:abs('').replace(/\/$/,''),gzip:true});
@@ -386,42 +385,43 @@ async function ocrTitle(src){   // 제목만 읽어요 (사진은 건드리지 �
 }
 // ── 대표 이미지 맞추기: 인스타그램 격자처럼 3:4 틀 안에서 끌어서 위치, 두 손가락·막대로 크기 조절 ──
 const IGW=360,IGH=480;
-function cropEditor(img){return new Promise(res=>{   // img: 캔버스
-  const FW=Math.min(innerWidth-48,320),FH=Math.round(FW*IGH/IGW),iw=img.width,ih=img.height;
+function cropEditor(file){return new Promise(res=>{   // 사진은 <img>로 바로 보여줘요 (큰 캔버스를 안 써서 폰에서도 안 비어요)
+  const url=URL.createObjectURL(file),im=new Image();
+  im.onerror=()=>{URL.revokeObjectURL(url);toast('이미지를 읽지 못했어요');res(null)};
+  im.onload=()=>{
+  const FW=Math.min(innerWidth-48,320),FH=Math.round(FW*IGH/IGW),iw=im.naturalWidth,ih=im.naturalHeight;
   const cover=Math.max(FW/iw,FH/ih),contain=Math.min(FW/iw,FH/ih),minS=Math.min(contain,cover);
-  let sc=cover,x=0,y=0;   // 처음엔 틀을 꽉 채우고, 막대를 줄이면 사진 전체가 보여요
-  const P=new Map();let last=null;
+  let sc=cover,x=0,y=0;const P=new Map();let last=null;   // 처음엔 틀을 꽉 채우고, 막대를 줄이면 사진 전체가 보여요
   const o=document.createElement('div');o.className='ced';
   o.innerHTML=`<div class="cet">대표 이미지 맞추기</div><div class="cef" style="width:${FW}px;height:${FH}px"><i class="g1"></i><i class="g2"></i><i class="g3"></i><i class="g4"></i></div><div class="ceh">끌어서 움직이고, 두 손가락이나 아래 막대로 크기를 바꿔요</div><input class="cez" type="range" min="1" max="4" step="0.01" value="1" aria-label="크기"><div class="two" style="max-width:${FW}px;width:100%"><button class="btn ghost" id="ceN">취소</button><button class="btn" id="ceY">적용</button></div>`;
   document.body.appendChild(o);
-  const im=img,z=o.querySelector('.cez');o.querySelector('.cef').prepend(im);
+  const fr=o.querySelector('.cef'),z=o.querySelector('.cez');im.draggable=false;fr.prepend(im);
   const clamp=()=>{const w=iw*sc,h=ih*sc;x=w<=FW?0:Math.max(-(w-FW)/2,Math.min((w-FW)/2,x));y=h<=FH?0:Math.max(-(h-FH)/2,Math.min((h-FH)/2,y))};
   const draw=()=>{clamp();const w=iw*sc,h=ih*sc;im.style.cssText=`width:${w}px;height:${h}px;transform:translate(${FW/2+x-w/2}px,${FH/2+y-h/2}px)`;z.value=sc/minS};
   const setS=v=>{sc=Math.max(minS,Math.min(minS*4,v));draw()};
   z.oninput=()=>setS(z.value*minS);
-  const fr=o.querySelector('.cef');
   fr.onpointerdown=e=>{fr.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);last=null};
-  fr.onpointermove=e=>{if(!P.has(e.pointerId))return;const was=[...P.values()],q=P.get(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);
+  fr.onpointermove=e=>{if(!P.has(e.pointerId))return;const q=P.get(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);
     if(P.size===1){x+=e.clientX-q[0];y+=e.clientY-q[1];draw()}
     else if(P.size===2){const[a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(last)setS(sc*d/last);last=d}};
   const up=e=>{P.delete(e.pointerId);last=null};fr.onpointerup=fr.onpointercancel=up;
   draw();
-  const done=v=>{o.remove();res(v)};
+  const done=v=>{o.remove();URL.revokeObjectURL(url);res(v)};
   o.querySelector('#ceN').onclick=()=>done(null);
   o.querySelector('#ceY').onclick=()=>{const c=document.createElement('canvas');c.width=IGW;c.height=IGH;const g=c.getContext('2d'),k=IGW/FW,w=iw*sc*k,h=ih*sc*k;
-    g.fillStyle='#26352c';g.fillRect(0,0,IGW,IGH);g.imageSmoothingQuality='high';g.drawImage(img,IGW/2+x*k-w/2,IGH/2+y*k-h/2,w,h);done(c.toDataURL('image/jpeg',.8))};
-})}
+    g.fillStyle='#26352c';g.fillRect(0,0,IGW,IGH);g.imageSmoothingQuality='high';g.drawImage(im,IGW/2+x*k-w/2,IGH/2+y*k-h/2,w,h);done(c.toDataURL('image/jpeg',.8))};
+  };
+  im.src=url})}
 async function onCapture(e){
   const f=e.target.files[0];if(!f||!D)return;e.target.value='';
   const key=D.key,quick=S.quick;
   if(D.p!=='ig'){try{D.thumb=await shrink(f);$('#pvth').innerHTML=tile(D.id)+`<img alt="" src="${D.thumb}">`}catch{toast('이미지를 읽지 못했어요')}return}
-  let img;try{img=await loadCanvas(f,1600)}catch{toast('이미지를 읽지 못했어요');return}
-  const ocr=ocrTitle(img).catch(()=>({title:'',failed:true}));       // 사진 맞추는 동안 뒤에서 제목을 읽어요
-  const out=await cropEditor(img);if(!out||!D||D.key!==key)return;     // 취소하면 아무것도 바꾸지 않아요
+  const out=await cropEditor(f);if(!out||!D||D.key!==key)return;      // 취소하면 아무것도 바꾸지 않아요
   if(quick)qsync();else{const t=$('#ttl');if(t)D.title=t.value}
   D.thumb=out;
   if(quick)quickBody('캡처에서 제목을 읽는 중이에요… 처음엔 몇 초 걸려요.');else{formBody();const l=$('#lmsg');if(l){l.className='msg';l.textContent='캡처에서 제목을 읽는 중이에요… 처음엔 몇 초 걸려요.'}}
-  const r=await ocr;if(!D||D.key!==key)return;
+  const r=await ocrTitle(f).catch(()=>({title:'',failed:true}));      // 사진을 다 맞춘 뒤에 제목을 읽어요 (폰 메모리 절약)
+  if(!D||D.key!==key)return;
   if(quick)qsync();else{const t=$('#ttl');if(t)D.title=t.value}
   const mine=!D.title||D.title===D._auto;                              // 직접 쓴 제목은 덮어쓰지 않아요
   if(r.title&&mine){D.title=r.title;D._auto=r.title}

@@ -306,6 +306,7 @@ async function probe(u){
     }catch{msg.className='msg err';msg.textContent='자동으로 불러오지 못했어요. 제목과 채널을 직접 입력해 주세요. 링크 등록은 그대로 됩니다.'}
   }else{msg.className='msg';msg.textContent='인스타그램은 공식 조회가 제한돼 있어 제목·계정명·대표 이미지를 직접 입력해야 해요.'}
   formBody();
+  if(r.p==='yt')ytDur(r.vid).then(d=>{if(d&&D&&D.key===r.key){const e=$('#dur');if(e&&!e.value.trim()){e.value=d;D.dur=d}}});
 }
 function formBody(){
   const src=D.thumb||(D.p==='yt'?ytThumb(vidOf(D)):'');
@@ -369,6 +370,17 @@ function openTags(){
   const draw=()=>{const k=($('#tgq')?.value||'').trim().toLowerCase();const l=all.filter(([t])=>!k||t.toLowerCase().includes(k));$('#tgl').innerHTML=l.length?l.map(([t,n])=>`<button class="chip ${S.tag===t?'on':''}" data-tp="${esc(t)}">${esc(t)}<i>${n}</i></button>`).join(''):'<div class="msg" style="margin:0">일치하는 태그가 없어요.</div>'};
   if(all.length){draw();$('#tgq').oninput=draw}
 }
+/* ---------- 유튜브 재생시간 자동 읽기 (공식 IFrame 플레이어, 키·비용 없음) ---------- */
+let ytApi;
+function ytLoad(){return ytApi||(ytApi=new Promise((res,rej)=>{if(window.YT&&YT.Player)return res();const sc=document.createElement('script');sc.src='https://www.youtube.com/iframe_api';sc.onerror=()=>rej();const prev=window.onYouTubeIframeAPIReady;window.onYouTubeIframeAPIReady=()=>{prev&&prev();res()};document.head.append(sc);setTimeout(()=>rej(),8000)}))}
+async function ytDur(id){
+  if(DEMO){await new Promise(x=>setTimeout(x,700));return '8:42'}
+  try{await ytLoad();return await new Promise(res=>{
+    const h=document.createElement('div');h.setAttribute('aria-hidden','true');h.style.cssText='position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;pointer-events:none;overflow:hidden';const n=document.createElement('div');h.append(n);document.body.append(h);
+    let p,done=false;const fin=v=>{if(done)return;done=true;try{p&&p.destroy()}catch{}h.remove();res(v)};setTimeout(()=>fin(''),9000);
+    p=new YT.Player(n,{videoId:id,width:'1',height:'1',playerVars:{controls:0,disablekb:1,playsinline:1},events:{onReady:e=>{let k=0;const t=setInterval(()=>{let d=0;try{d=e.target.getDuration()}catch{}if(d>0){clearInterval(t);fin(fmtDur(Math.round(d)))}else if(++k>24){clearInterval(t);fin('')}},250)},onError:()=>fin('')}});
+  })}catch{return ''}
+}
 /* ---------- 공유로 간편 등록 (PWA) ---------- */
 const PEND=PFX+'share';
 const readPending=()=>{try{return JSON.parse(localStorage.getItem(PEND))}catch{return null}};
@@ -409,18 +421,20 @@ async function openQuick(p){
   if(dup){open(`<h4>이미 등록된 영상이에요</h4><div class="msg" style="margin:0">${esc(dup.title)}${dup.hidden?' (비공개 상태)':''}</div><button class="btn" data-o="${dup.id}">그 영상 열기</button><button class="btn ghost" data-close>닫기</button>`);clearPending();S.quick=false;return}
   D={id:r.key.replace(':','_'),p:r.p,key:r.key,url:r.url,cats:[],tags:[],feat:false,pin:false,hidden:false,thumb:'',dur:'',pt:'',title:'',ch:''};
   quickBody('정보를 불러오는 중…');
+  if(r.p==='yt')ytDur(r.vid).then(d=>{if(d&&D&&D.key===r.key){const e=$('#qd');if(e&&!e.value.trim())e.value=d;if(!D.dur)D.dur=d}});
   if(r.p==='yt'){
     try{const m=await ytMeta(r);if(D&&D.key===r.key){qsync();if(!D.title)D.title=m.title;if(!D.ch)D.ch=m.ch;quickBody('제목·채널·썸네일을 불러왔어요.')}}
     catch{if(D&&D.key===r.key){qsync();quickBody('자동으로 불러오지 못했어요. 제목은 비워도 등록돼요.',true)}}
   }else quickBody('인스타그램은 제목·이미지를 자동으로 가져올 수 없어요. 링크만으로도 등록돼요.');
 }
-function qsync(){if($('#qt')){D.title=$('#qt').value;D.ch=$('#qc').value;D.pt=$('#qn').value;D._tg=$('#qtg').value}}   // 입력 중인 값을 보존
+function qsync(){if($('#qt')){D.title=$('#qt').value;D.ch=$('#qc').value;D.pt=$('#qn').value;D._tg=$('#qtg').value;D.dur=$('#qd').value}}   // 입력 중인 값을 보존
 function quickBody(msg,err){
   if(!D)return;
   const src=D.thumb||(D.p==='yt'?ytThumb(vidOf(D)):'');
   open(`<h4>영상 등록</h4><div class="pv" style="margin-top:0"><div class="th" id="pvth">${tile(D.id)}${src?`<img alt="" src="${esc(src)}" onerror="this.remove()">`:''}</div><div style="flex:1;min-width:0"><span class="pl">${ICO[D.p]}${D.p==='yt'?'유튜브':'인스타그램'}</span>${D.p==='ig'?'<label class="btn ghost sm" style="margin-top:8px;cursor:pointer">대표 이미지 선택<input id="img" type="file" accept="image/*" hidden></label>':''}</div></div><div class="msg ${err?'err':''}" id="qmsg">${esc(msg||'')}</div>
   <div class="lab">제목</div><input class="inp" id="qt" value="${esc(D.title)}" placeholder="영상 제목 (비워도 돼요)">
   <div class="lab">채널명 · 계정명</div><input class="inp" id="qc" value="${esc(D.ch)}" placeholder="채널명">
+  <div class="lab">재생 시간 (선택${D.p==='yt'?' · 자동 입력':''}, 예 8:42)</div><input class="inp" id="qd" value="${esc(D.dur||'')}" placeholder="${D.p==='yt'?'자동으로 채워져요':'비워도 돼요'}" inputmode="numeric">
   <div class="lab">카테고리 (여러 개 선택 · 안 고르면 ‘기타’)</div><div class="grid">${S.cats.map(c=>`<button class="chip ${D.cats.includes(c)?'on':''}" data-fc="${esc(c)}">${esc(c)}</button>`).join('')}</div>
   <div class="lab">태그 (선택 · 새 태그는 쉼표로 구분)</div>${tagCounts().length?`<div class="grid">${tagCounts().slice(0,12).map(([t])=>`<button class="chip ${D.tags.includes(t)?'on':''}" data-qt="${esc(t)}">${esc(t)}</button>`).join('')}</div>`:''}<input class="inp" id="qtg" value="${esc(D._tg||'')}" placeholder="예: 그립, 초보" style="margin-top:8px">
   <div class="lab">관리자 한마디 (선택)</div><input class="inp" id="qn" value="${esc(D.pt||'')}" placeholder="카톡 공유 문구에 들어가요">
@@ -433,7 +447,7 @@ async function quickSave(share){
   if(S.videos.some(x=>x.key===D.key)){toast('이미 등록된 영상이에요');return}   // 새로고침·연속 터치 중복 방지
   if(!DEMO&&navigator.onLine===false){toast('인터넷에 연결되어 있지 않아요');return}
   qBusy=true;$('#qa').disabled=$('#qb').disabled=true;
-  D.title=$('#qt').value.trim()||(D.p==='yt'?'유튜브 레슨 영상':'인스타그램 레슨 영상');D.ch=$('#qc').value.trim();D.pt=$('#qn').value.trim();
+  D.dur=$('#qd').value.trim();D.title=$('#qt').value.trim()||(D.p==='yt'?'유튜브 레슨 영상':'인스타그램 레슨 영상');D.ch=$('#qc').value.trim();D.pt=$('#qn').value.trim();
   D.tags=[...new Set([...D.tags,...$('#qtg').value.split(',').map(x=>x.trim()).filter(Boolean)])];delete D._tg;
   if(!D.cats.length)D.cats=[S.cats.includes('기타')?'기타':S.cats[0]];
   D.created=Date.now();D.order=Date.now();D.views=0;

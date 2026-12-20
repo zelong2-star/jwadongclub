@@ -332,7 +332,7 @@ function formBody(){
   $('#fm').innerHTML=`<div class="pv"><div class="th" id="pvth">${tile(D.id)}${src?`<img alt="" src="${esc(src)}" onerror="this.remove()">`:''}</div><div style="flex:1;min-width:0"><span class="pl">${ICO[D.p]}${D.p==='yt'?'유튜브':'인스타그램'}</span><label class="btn ghost sm" style="margin-top:8px;cursor:pointer">${D.p==='ig'?'캡처 올리기 · 제목 자동':'대표 이미지 선택'}<input id="img" type="file" accept="image/*" hidden></label></div></div>
   <div class="lab">제목</div><input class="inp" id="ttl" value="${esc(D.title)}" placeholder="영상 제목">
   <div class="lab">채널명 · 계정명</div><input class="inp" id="chn" value="${esc(D.ch)}" placeholder="채널명">
-  <div class="lab">재생 시간 (선택, 예 8:42)</div><input class="inp" id="dur" value="${esc(D.dur||'')}" placeholder="비워도 돼요" inputmode="numeric">
+  <div class="lab">재생 시간 (선택 · 숫자만 쳐도 돼요, 예 842 → 8:42)</div><input class="inp" id="dur" value="${esc(D.dur||'')}" placeholder="비워도 돼요" inputmode="numeric">
   <div class="lab">등급</div><div class="grid">${LV.map(x=>`<button class="chip ${lvOf(D)===x?'on':''}" data-fl="${x}">${x}</button>`).join('')}</div>
   <div class="lab">카테고리 (여러 개 선택)</div><div class="grid">${S.cats.map(c=>`<button class="chip ${D.cats.includes(c)?'on':''}" data-fc="${esc(c)}">${esc(c)}</button>`).join('')}</div>
   <div class="lab">핵심 레슨 포인트 (선택)</div><input class="inp" id="pt" value="${esc(D.pt||'')}" placeholder="한 줄로 적어 주세요">
@@ -394,10 +394,16 @@ async function onCapture(e){
   const m=r.failed?'글자 인식을 불러오지 못했어요. 대표 이미지만 넣었고, 제목은 직접 입력해 주세요.':r.title?'캡처에서 제목을 읽었어요. 틀린 글자는 고쳐주세요.':'제목으로 쓸 큰 글씨를 못 찾았어요. 제목은 직접 입력해 주세요.';
   if(quick)quickBody(m);else{formBody();const l=$('#lmsg');if(l){l.className='msg';l.textContent=m}}
 }
+// 재생 시간: 숫자 키패드엔 ':'가 없어서 숫자만 쳐도 8:42 꼴로 자동 정리해요 (842 → 8:42, 1230 → 12:30)
+function durFmt(v,fin){const d=String(v||'').replace(/\D/g,'').slice(0,6);if(!d)return '';
+  if(d.length>=5)return d.slice(0,-4)+':'+d.slice(-4,-2)+':'+d.slice(-2);
+  if(d.length>=3)return d.slice(0,-2)+':'+d.slice(-2);
+  return fin?'0:'+d.padStart(2,'0'):d}
+document.addEventListener('input',e=>{const t=e.target;if(t&&(t.id==='dur'||t.id==='qd')){const f=durFmt(t.value);if(f!==t.value)t.value=f}});
 function shrink(file){return new Promise((res,rej)=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const w=Math.min(480,im.width),h=Math.round(im.height*w/im.width),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.72))};im.onerror=rej;im.src=u})}
 async function saveForm(){
   const t=$('#ttl').value.trim();if(!t)return toast('제목을 입력해 주세요');if(!D.cats.length)return toast('카테고리를 하나 이상 선택해 주세요');
-  D.lv=lvOf(D);D.title=t;D.ch=$('#chn').value.trim();D.dur=$('#dur').value.trim();D.pt=$('#pt').value.trim();D.tags=$('#tg').value.split(',').map(x=>x.trim()).filter(Boolean);
+  D.lv=lvOf(D);D.title=t;D.ch=$('#chn').value.trim();D.dur=durFmt($('#dur').value,1);D.pt=$('#pt').value.trim();D.tags=$('#tg').value.split(',').map(x=>x.trim()).filter(Boolean);
   const isNewV=!D.created;if(isNewV){D.created=Date.now();D.order=Date.now();D.views=0}
   try{$('#sv').disabled=true;await store.save(D);if(DEMO)render();if(isNewV){S.cat='전체';S.tab='all';S.q='';scrollTo(0,0);done(D)}else{close();toast('수정했어요')}}
   catch(e){$('#sv').disabled=false;toast('저장하지 못했어요. 로그인 상태와 인터넷을 확인해 주세요')}
@@ -506,7 +512,7 @@ function quickBody(msg,err){
   open(`<h4>영상 등록</h4><div class="pv" style="margin-top:0"><div class="th" id="pvth">${tile(D.id)}${src?`<img alt="" src="${esc(src)}" onerror="this.remove()">`:''}</div><div style="flex:1;min-width:0"><span class="pl">${ICO[D.p]}${D.p==='yt'?'유튜브':'인스타그램'}</span>${D.p==='ig'?'<label class="btn ghost sm" style="margin-top:8px;cursor:pointer">캡처 올리기 · 제목 자동<input id="img" type="file" accept="image/*" hidden></label>':''}</div></div><div class="msg ${err?'err':''}" id="qmsg">${esc(msg||'')}</div>
   <div class="lab">제목</div><input class="inp" id="qt" value="${esc(D.title)}" placeholder="영상 제목 (비워도 돼요)">
   <div class="lab">채널명 · 계정명</div><input class="inp" id="qc" value="${esc(D.ch)}" placeholder="채널명">
-  <div class="lab">재생 시간 (선택${D.p==='yt'?' · 자동 입력':''}, 예 8:42)</div><input class="inp" id="qd" value="${esc(D.dur||'')}" placeholder="${D.p==='yt'?'자동으로 채워져요':'비워도 돼요'}" inputmode="numeric">
+  <div class="lab">재생 시간 (선택${D.p==='yt'?' · 자동 입력':' · 숫자만 쳐도 돼요, 예 842 → 8:42'})</div><input class="inp" id="qd" value="${esc(D.dur||'')}" placeholder="${D.p==='yt'?'자동으로 채워져요':'비워도 돼요'}" inputmode="numeric">
   <div class="lab">등급</div><div class="grid">${LV.map(x=>`<button class="chip ${lvOf(D)===x?'on':''}" data-fl="${x}">${x}</button>`).join('')}</div>
   <div class="lab">카테고리 (여러 개 선택 · 안 고르면 ‘기타’)</div><div class="grid">${S.cats.map(c=>`<button class="chip ${D.cats.includes(c)?'on':''}" data-fc="${esc(c)}">${esc(c)}</button>`).join('')}</div>
   <div class="lab">태그 (선택 · 새 태그는 쉼표로 구분)</div>${tagCounts().length?`<div class="grid">${tagCounts().slice(0,12).map(([t])=>`<button class="chip ${D.tags.includes(t)?'on':''}" data-qt="${esc(t)}">${esc(t)}</button>`).join('')}</div>`:''}<input class="inp" id="qtg" value="${esc(D._tg||'')}" placeholder="예: 그립, 초보" style="margin-top:8px">
@@ -520,7 +526,7 @@ async function quickSave(share){
   if(S.videos.some(x=>x.key===D.key)){toast('이미 등록된 영상이에요');return}   // 새로고침·연속 터치 중복 방지
   if(!DEMO&&navigator.onLine===false){toast('인터넷에 연결되어 있지 않아요');return}
   qBusy=true;$('#qa').disabled=$('#qb').disabled=true;
-  D.lv=lvOf(D);D.dur=$('#qd').value.trim();D.title=$('#qt').value.trim()||(D.p==='yt'?'유튜브 레슨 영상':'인스타그램 레슨 영상');D.ch=$('#qc').value.trim();D.pt=$('#qn').value.trim();
+  D.lv=lvOf(D);D.dur=durFmt($('#qd').value,1);D.title=$('#qt').value.trim()||(D.p==='yt'?'유튜브 레슨 영상':'인스타그램 레슨 영상');D.ch=$('#qc').value.trim();D.pt=$('#qn').value.trim();
   D.tags=[...new Set([...D.tags,...$('#qtg').value.split(',').map(x=>x.trim()).filter(Boolean)])];delete D._tg;
   if(!D.cats.length)D.cats=[S.cats.includes('기타')?'기타':S.cats[0]];
   D.created=Date.now();D.order=Date.now();D.views=0;

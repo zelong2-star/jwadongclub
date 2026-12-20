@@ -69,7 +69,7 @@ svg{display:block}
 .dim{position:fixed;inset:0;background:rgba(10,20,14,.45);display:none;z-index:20}.dim.open{display:block}
 .sheet{overscroll-behavior:contain;position:fixed;left:0;right:0;bottom:0;margin:0 auto;max-width:560px;background:var(--card);border-radius:22px 22px 0 0;max-height:90vh;overflow-y:auto;transform:translateY(105%);transition:transform .28s cubic-bezier(.2,.8,.2,1);z-index:30;padding:8px 18px calc(22px + env(safe-area-inset-bottom))}
 .sheet.open{transform:none}.sheet .grab{width:40px;height:4px;border-radius:2px;background:#cfd6d2;margin:4px auto 12px}
-.sheet h4{font-size:20px;font-weight:800;margin-bottom:12px}
+.sheet .xbtn{position:absolute;top:10px;right:12px;width:40px;height:40px;border-radius:50%;border:0;background:#edf1ec;color:#33413a;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:2}.sheet .xbtn:hover{background:#dfe7df}.sheet h4{font-size:20px;font-weight:800;margin-bottom:12px}
 .grid{display:flex;flex-wrap:wrap;gap:8px}
 .inp{color:var(--ink);width:100%;height:52px;border:1.5px solid var(--line);border-radius:12px;padding:0 14px;font:inherit;font-size:16px;outline:0;background:var(--card)}.inp:focus{border-color:var(--gx)}
 .btn{width:100%;height:56px;border-radius:14px;background:var(--g);color:var(--gt);font-size:17px;font-weight:800;margin-top:12px;display:flex;align-items:center;justify-content:center}
@@ -195,7 +195,7 @@ let AU;
 /* ---------- 공통 UI ---------- */
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),2000)}
 const sheet=$('#sheet'),dim=$('#dim');
-function open(h){sheet.innerHTML='<div class="grab"></div>'+h;sheet.classList.add('open');dim.classList.add('open');sheet.scrollTop=0}
+function open(h){sheet.innerHTML='<div class="grab"></div><button class="xbtn" data-close aria-label="닫기"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 3l10 10M13 3L3 13"/></svg></button>'+h;sheet.classList.add('open');dim.classList.add('open');sheet.scrollTop=0}
 (function(){let y0=null,dy=0;
 sheet.addEventListener('touchstart',e=>{if(!sheet.classList.contains('open')||sheet.scrollTop>0||e.touches.length!==1){y0=null;return}y0=e.touches[0].clientY;dy=0},{passive:true});
 sheet.addEventListener('touchmove',e=>{if(y0===null)return;dy=e.touches[0].clientY-y0;if(dy>0){sheet.style.transition='none';sheet.style.transform='translateY('+dy+'px)'}else{sheet.style.transform='';sheet.style.transition=''}},{passive:true});

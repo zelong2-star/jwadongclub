@@ -92,6 +92,11 @@ svg{display:block}
 .share{background:var(--soft);border-radius:12px;padding:12px;font-size:14.5px;line-height:1.6;white-space:pre-wrap;margin-top:10px;word-break:break-all}
 .det .th{aspect-ratio:16/9;border-radius:12px}.det h5{font-size:20px;font-weight:800;line-height:1.35;margin:14px 0 6px}
 .rel{margin-top:18px}.rel h6{font-size:16px;font-weight:800;margin:0 0 4px}.rel .row{padding:12px 0}.rel .row .th{width:104px;height:78px}.rel .row h3{font-size:15.5px}
+.th.ig{aspect-ratio:3/4}.row .th.ig{width:92px;height:122px}.rc.ig{flex-basis:40%;max-width:170px}.rc .th.ig{aspect-ratio:3/4}.det .th.ig{width:64%;margin:0 auto}.pv .th.ig{width:84px;height:112px}.rel .row .th.ig{width:78px;height:104px}
+.ced{position:fixed;inset:0;z-index:90;background:rgba(10,20,14,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;color:#fff;touch-action:none}.cet{font-size:17px;font-weight:800}.ceh{font-size:13px;color:#cfd8d2;text-align:center}
+.cef{position:relative;overflow:hidden;border-radius:12px;background:#0f1a14;touch-action:none;cursor:grab}.cef img{position:absolute;left:0;top:0;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
+.cef i{position:absolute;pointer-events:none;background:rgba(255,255,255,.35)}.g1,.g2{top:0;bottom:0;width:1px}.g1{left:33.33%}.g2{left:66.66%}.g3,.g4{left:0;right:0;height:1px}.g3{top:33.33%}.g4{top:66.66%}
+.cez{width:min(320px,calc(100vw - 48px));accent-color:#F2D54B}.ced .two{display:flex;gap:10px}.ced .btn{flex:1;margin:0}
 .det .pt{background:var(--note);border-left:4px solid var(--acc);padding:11px 13px;font-size:15px;line-height:1.55;margin:12px 0;border-radius:0 8px 8px 0}
 .toast{color:#fff;position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translate(-50%,20px);background:#111814;color:#fff;font-size:14.5px;font-weight:600;padding:12px 18px;border-radius:12px;opacity:0;transition:.25s;z-index:60;pointer-events:none;max-width:90%;text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}
 .empty{text-align:center;padding:56px 30px;color:var(--mut);font-size:15.5px;line-height:1.65}.empty b{display:block;font-size:18px;color:var(--ink);margin-bottom:6px}
@@ -235,7 +240,7 @@ function visible(){
 const lvB=v=>`<span class="lv l${LV.indexOf(lvOf(v))}">${lvOf(v)}</span>`;
 const favBtn=v=>`<button class="fav ${favs.has(v.id)?'on':''}" data-f="${v.id}" aria-label="즐겨찾기">${ICO.star}</button>`;
 function thumb(v,cls=''){const src=v.thumb||(v.p==='yt'?ytThumb(vidOf(v)):'');
-  return `<div class="th ${cls}" data-o="${v.id}">${tile(v.id)}${src?`<img loading="lazy" decoding="async" alt="" src="${esc(src)}" onerror="this.remove()">`:''}${isNew(v)?'<span class="nw">NEW</span>':''}${v.dur?`<span class="du">${esc(fmtDur(v.dur))}</span>`:''}</div>`}
+  return `<div class="th ${cls}${v.p==='ig'?' ig':''}" data-o="${v.id}">${tile(v.id)}${src?`<img loading="lazy" decoding="async" alt="" src="${esc(src)}" onerror="this.remove()">`:''}${isNew(v)?'<span class="nw">NEW</span>':''}${v.dur?`<span class="du">${esc(fmtDur(v.dur))}</span>`:''}</div>`}
 function rowHtml(v){return `<div class="row">${thumb(v)}<button class="bd" data-o="${v.id}"><h3>${lvB(v)}${esc(v.title)}</h3><div class="m"><span class="pl">${ICO[v.p]}${esc(v.ch||'')}</span>${seen.has(v.id)?'<span class="seen">열람함</span>':''}${v.pin?'<span class="bdg">고정</span>':''}${v.hidden?'<span class="bdg h">비공개</span>':''}</div><div class="d">${label(v.created)}</div><div class="ct">${(v.cats||[]).map(c=>`<i>${esc(c)}</i>`).join('')}</div></button>${favBtn(v)}</div>`}
 
 let io;
@@ -259,7 +264,7 @@ function render(){
   else head=`<div class="hd">${logo}<div>${ttl}</div><div class="sp"></div>${adm}</div><div class="stick">${srH}</div>`;
   $('#app').innerHTML=head+`
   ${isAdmin()&&DEMO?'<div class="adminbar">시안 시험 모드 · 저장되지 않습니다</div>':''}
-  ${showRec?`<div class="rec"><h2><i>추천</i>처음이라면 이 영상부터</h2><div class="rs">${rec.map(v=>`<button class="rc" data-o="${v.id}">${thumb(v)}<h3>${esc(v.title)}</h3></button>`).join('')}</div></div>`:''}
+  ${showRec?`<div class="rec"><h2><i>추천</i>처음이라면 이 영상부터</h2><div class="rs">${rec.map(v=>`<button class="rc${v.p==='ig'?' ig':''}" data-o="${v.id}">${thumb(v)}<h3>${esc(v.title)}</h3></button>`).join('')}</div></div>`:''}
   <div class="seg">${[['all','전체'],['fav','즐겨찾기'],['recent','최근 본']].map(([k,l])=>`<button class="${S.tab===k&&!S.tag?'on':''}" data-t="${k}">${l}</button>`).join('')}<button class="tgb ${S.tag?'on':''}" data-tg>${S.tag?'#'+esc(S.tag):'태그'}</button></div>
   <div class="lvs">${[['','모든 등급'],...LV.map(x=>[x,x])].map(([k,l])=>`<button class="${S.lv===k?'on':''}" data-lf="${k}">${l}</button>`).join('')}</div>
   <div class="cr"><div class="chips">${shown.map(c=>`<button class="chip ${S.cat===c?'on':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div><button class="chip more" data-more>전체보기</button></div>
@@ -336,7 +341,7 @@ async function probe(u){
 }
 function formBody(){
   const src=D.thumb||(D.p==='yt'?ytThumb(vidOf(D)):'');
-  $('#fm').innerHTML=`<div class="pv"><div class="th" id="pvth">${tile(D.id)}${src?`<img alt="" src="${esc(src)}" onerror="this.remove()">`:''}</div><div style="flex:1;min-width:0"><span class="pl">${ICO[D.p]}${D.p==='yt'?'유튜브':'인스타그램'}</span><label class="btn ghost sm" style="margin-top:8px;cursor:pointer">${D.p==='ig'?'캡처 올리기 · 제목 자동':'대표 이미지 선택'}<input id="img" type="file" accept="image/*" hidden></label></div></div>
+  $('#fm').innerHTML=`<div class="pv"><div class="th${D.p==='ig'?' ig':''}" id="pvth">${tile(D.id)}${src?`<img alt="" src="${esc(src)}" onerror="this.remove()">`:''}</div><div style="flex:1;min-width:0"><span class="pl">${ICO[D.p]}${D.p==='yt'?'유튜브':'인스타그램'}</span><label class="btn ghost sm" style="margin-top:8px;cursor:pointer">${D.p==='ig'?'캡처 올리기 · 제목 자동':'대표 이미지 선택'}<input id="img" type="file" accept="image/*" hidden></label></div></div>
   <div class="lab">제목</div><input class="inp" id="ttl" value="${esc(D.title)}" placeholder="영상 제목">
   <div class="lab">채널명 · 계정명</div><input class="inp" id="chn" value="${esc(D.ch)}" placeholder="채널명">
   <div class="lab">재생 시간 (선택 · 숫자만 쳐도 돼요, 예 842 → 8:42)</div><input class="inp" id="dur" value="${esc(D.dur||'')}" placeholder="비워도 돼요" inputmode="numeric">
@@ -362,21 +367,10 @@ function pickTitle(L,W){
   for(const l of big.slice(1)){const p=out[out.length-1];if(l.y0-p.y1>(p.y1-p.y0)*.45||out.length>=3)break;out.push(l)}   // 줄 간격이 벌어지면 부제목이라 제외
   return out.map(l=>l.t).join(' ').replace(/[팍깍]이는/g,'깎이는');   // 자주 틀리는 글자 보정
 }
-function cropThumb(c,L){
-  // 목록(4:3)과 큰 화면(16:9)에서 다 안 잘리게: 4:3 조각을 가운데에 두고 양옆은 흐린 배경으로 채워요
-  const W=c.width,H=c.height,bh=Math.min(H,Math.round(W*3/4));
-  let y0=0;
-  if(H>bh){const tx=L.filter(l=>l.c>=30&&l.x0<W*.85&&/[가-힣A-Za-z]/.test(l.t));y0=tx.length?Math.max(0,Math.min(Math.min(...tx.map(l=>l.y0))-8,H-bh)):Math.round((H-bh)/2)}   // 글자가 시작되는 곳부터
-  const o=document.createElement('canvas');o.width=480;o.height=270;const x=o.getContext('2d');
-  const t=document.createElement('canvas');t.width=24;t.height=14;t.getContext('2d').drawImage(c,0,y0,W,bh,0,0,24,14);
-  x.imageSmoothingQuality='high';x.drawImage(t,0,0,480,270);x.fillStyle='rgba(0,0,0,.4)';x.fillRect(0,0,480,270);
-  const k=Math.min(350/W,270/bh),fw=W*k,fh=bh*k;x.drawImage(c,0,y0,W,bh,(480-fw)/2,(270-fh)/2,fw,fh);
-  return o.toDataURL('image/jpeg',.74);
-}
-async function captureInfo(file){
+async function ocrTitle(file){   // 제목만 읽어요 (사진은 건드리지 않아요)
   const im=await readImg(file),sc=Math.min(1,1200/im.width),W=Math.round(im.width*sc),H=Math.round(im.height*sc);
   const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').drawImage(im,0,0,W,H);
-  let L=[],w;
+  let L=null,w;
   try{
     await loadOcr();
     const abs=p=>new URL('vendor/ocr/'+p,location.href).href;
@@ -384,21 +378,49 @@ async function captureInfo(file){
     const r=await w.recognize(c,{},{blocks:true});
     L=(r.data.blocks||[]).flatMap(b=>b.paragraphs.flatMap(p=>p.lines)).map(l=>({t:ocrClean(l.text),c:l.confidence,x0:l.bbox.x0,y0:l.bbox.y0,y1:l.bbox.y1}));
   }catch(e){L=null}finally{try{w&&await w.terminate()}catch{}}
-  return{thumb:cropThumb(c,L||[]),title:L?pickTitle(L,W):'',failed:!L};
+  return{title:L?pickTitle(L,W):'',failed:!L};
 }
+// ── 대표 이미지 맞추기: 인스타그램 격자처럼 3:4 틀 안에서 끌어서 위치, 두 손가락·막대로 크기 조절 ──
+const IGW=360,IGH=480;
+function cropEditor(img){return new Promise(res=>{
+  const FW=Math.min(innerWidth-48,320),FH=Math.round(FW*IGH/IGW),iw=img.naturalWidth,ih=img.naturalHeight;
+  const cover=Math.max(FW/iw,FH/ih),contain=Math.min(FW/iw,FH/ih),minS=Math.min(contain,cover);
+  let sc=contain,x=0,y=0;const P=new Map();let last=null;
+  const o=document.createElement('div');o.className='ced';
+  o.innerHTML=`<div class="cet">대표 이미지 맞추기</div><div class="cef" style="width:${FW}px;height:${FH}px"><img alt="" draggable="false"><i class="g1"></i><i class="g2"></i><i class="g3"></i><i class="g4"></i></div><div class="ceh">끌어서 움직이고, 두 손가락이나 아래 막대로 크기를 바꿔요</div><input class="cez" type="range" min="1" max="4" step="0.01" value="1" aria-label="크기"><div class="two" style="max-width:${FW}px;width:100%"><button class="btn ghost" id="ceN">취소</button><button class="btn" id="ceY">적용</button></div>`;
+  document.body.appendChild(o);
+  const im=o.querySelector('img'),z=o.querySelector('.cez'),cc=document.createElement('canvas');cc.width=iw;cc.height=ih;cc.getContext('2d').drawImage(img,0,0);im.src=cc.toDataURL('image/jpeg',.92);
+  const clamp=()=>{const w=iw*sc,h=ih*sc;x=w<=FW?0:Math.max(-(w-FW)/2,Math.min((w-FW)/2,x));y=h<=FH?0:Math.max(-(h-FH)/2,Math.min((h-FH)/2,y))};
+  const draw=()=>{clamp();const w=iw*sc,h=ih*sc;im.style.cssText=`width:${w}px;height:${h}px;transform:translate(${FW/2+x-w/2}px,${FH/2+y-h/2}px)`;z.value=sc/minS};
+  const setS=v=>{sc=Math.max(minS,Math.min(minS*4,v));draw()};
+  z.oninput=()=>setS(z.value*minS);
+  const fr=o.querySelector('.cef');
+  fr.onpointerdown=e=>{fr.setPointerCapture(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);last=null};
+  fr.onpointermove=e=>{if(!P.has(e.pointerId))return;const was=[...P.values()],q=P.get(e.pointerId);P.set(e.pointerId,[e.clientX,e.clientY]);
+    if(P.size===1){x+=e.clientX-q[0];y+=e.clientY-q[1];draw()}
+    else if(P.size===2){const[a,b]=[...P.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(last)setS(sc*d/last);last=d}};
+  const up=e=>{P.delete(e.pointerId);last=null};fr.onpointerup=fr.onpointercancel=up;
+  draw();
+  const done=v=>{o.remove();res(v)};
+  o.querySelector('#ceN').onclick=()=>done(null);
+  o.querySelector('#ceY').onclick=()=>{const c=document.createElement('canvas');c.width=IGW;c.height=IGH;const g=c.getContext('2d'),k=IGW/FW,w=iw*sc*k,h=ih*sc*k;
+    g.fillStyle='#0f1a14';g.fillRect(0,0,IGW,IGH);g.imageSmoothingQuality='high';g.drawImage(img,IGW/2+x*k-w/2,IGH/2+y*k-h/2,w,h);done(c.toDataURL('image/jpeg',.8))};
+})}
 async function onCapture(e){
   const f=e.target.files[0];if(!f||!D)return;e.target.value='';
   const key=D.key,quick=S.quick;
   if(D.p!=='ig'){try{D.thumb=await shrink(f);$('#pvth').innerHTML=tile(D.id)+`<img alt="" src="${D.thumb}">`}catch{toast('이미지를 읽지 못했어요')}return}
-  const say=m=>{if(!D||D.key!==key)return;if(quick){qsync();quickBody(m)}else{const l=$('#lmsg');if(l){l.className='msg';l.textContent=m}}};
-  say('캡처에서 글자를 읽는 중이에요… 처음엔 몇 초 걸려요.');
-  let r;try{r=await captureInfo(f)}catch{toast('이미지를 읽지 못했어요');return}
-  if(!D||D.key!==key)return;
+  const ocr=ocrTitle(f).catch(()=>({title:'',failed:true}));          // 사진 맞추는 동안 뒤에서 제목을 읽어요
+  let img;try{img=await readImg(f)}catch{toast('이미지를 읽지 못했어요');return}
+  const out=await cropEditor(img);if(!out||!D||D.key!==key)return;     // 취소하면 아무것도 바꾸지 않아요
   if(quick)qsync();else{const t=$('#ttl');if(t)D.title=t.value}
-  D.thumb=r.thumb;
-  const mine=!D.title||D.title===D._auto;                     // 직접 쓴 제목은 덮어쓰지 않아요
+  D.thumb=out;
+  if(quick)quickBody('캡처에서 제목을 읽는 중이에요… 처음엔 몇 초 걸려요.');else{formBody();const l=$('#lmsg');if(l){l.className='msg';l.textContent='캡처에서 제목을 읽는 중이에요… 처음엔 몇 초 걸려요.'}}
+  const r=await ocr;if(!D||D.key!==key)return;
+  if(quick)qsync();else{const t=$('#ttl');if(t)D.title=t.value}
+  const mine=!D.title||D.title===D._auto;                              // 직접 쓴 제목은 덮어쓰지 않아요
   if(r.title&&mine){D.title=r.title;D._auto=r.title}
-  const m=r.failed?'글자 인식을 불러오지 못했어요. 대표 이미지만 넣었고, 제목은 직접 입력해 주세요.':r.title?'캡처에서 제목을 읽었어요. 틀린 글자는 고쳐주세요.':'제목으로 쓸 큰 글씨를 못 찾았어요. 제목은 직접 입력해 주세요.';
+  const m=r.failed?'글자 인식을 불러오지 못했어요. 제목은 직접 입력해 주세요.':r.title?'캡처에서 제목을 읽었어요. 틀린 글자는 고쳐주세요.':'제목으로 쓸 큰 글씨를 못 찾았어요. 제목은 직접 입력해 주세요.';
   if(quick)quickBody(m);else{formBody();const l=$('#lmsg');if(l){l.className='msg';l.textContent=m}}
 }
 // 재생 시간: 숫자 키패드엔 ':'가 없어서 숫자만 쳐도 8:42 꼴로 자동 정리해요 (842 → 8:42, 1230 → 12:30)
@@ -516,7 +538,7 @@ function qsync(){if($('#qt')){D.title=$('#qt').value;D.ch=$('#qc').value;D.pt=$(
 function quickBody(msg,err){
   if(!D)return;
   const src=D.thumb||(D.p==='yt'?ytThumb(vidOf(D)):'');
-  open(`<h4>영상 등록</h4><div class="pv" style="margin-top:0"><div class="th" id="pvth">${tile(D.id)}${src?`<img alt="" src="${esc(src)}" onerror="this.remove()">`:''}</div><div style="flex:1;min-width:0"><span class="pl">${ICO[D.p]}${D.p==='yt'?'유튜브':'인스타그램'}</span>${D.p==='ig'?'<label class="btn ghost sm" style="margin-top:8px;cursor:pointer">캡처 올리기 · 제목 자동<input id="img" type="file" accept="image/*" hidden></label>':''}</div></div><div class="msg ${err?'err':''}" id="qmsg">${esc(msg||'')}</div>
+  open(`<h4>영상 등록</h4><div class="pv" style="margin-top:0"><div class="th${D.p==='ig'?' ig':''}" id="pvth">${tile(D.id)}${src?`<img alt="" src="${esc(src)}" onerror="this.remove()">`:''}</div><div style="flex:1;min-width:0"><span class="pl">${ICO[D.p]}${D.p==='yt'?'유튜브':'인스타그램'}</span>${D.p==='ig'?'<label class="btn ghost sm" style="margin-top:8px;cursor:pointer">캡처 올리기 · 제목 자동<input id="img" type="file" accept="image/*" hidden></label>':''}</div></div><div class="msg ${err?'err':''}" id="qmsg">${esc(msg||'')}</div>
   <div class="lab">제목</div><input class="inp" id="qt" value="${esc(D.title)}" placeholder="영상 제목 (비워도 돼요)">
   <div class="lab">채널명 · 계정명</div><input class="inp" id="qc" value="${esc(D.ch)}" placeholder="채널명">
   <div class="lab">재생 시간 (선택${D.p==='yt'?' · 자동 입력':' · 숫자만 쳐도 돼요, 예 842 → 8:42'})</div><input class="inp" id="qd" value="${esc(D.dur||'')}" placeholder="${D.p==='yt'?'자동으로 채워져요':'비워도 돼요'}" inputmode="numeric">

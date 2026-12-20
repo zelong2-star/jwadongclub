@@ -323,13 +323,13 @@ async function probe(u){
       else{const c=new AbortController(),t=setTimeout(()=>c.abort(),7000);const j=await(await fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent(r.url),{signal:c.signal})).json();clearTimeout(t);D.title=j.title||'';D.ch=j.author_name||''}
       msg.textContent='제목·채널·썸네일을 불러왔어요. 제목은 수정할 수 있어요.';
     }catch{msg.className='msg err';msg.textContent='자동으로 불러오지 못했어요. 제목과 채널을 직접 입력해 주세요. 링크 등록은 그대로 됩니다.'}
-  }else{msg.className='msg';msg.textContent='인스타그램은 공식 조회가 제한돼 있어 제목·계정명·대표 이미지를 직접 입력해야 해요.'}
+  }else{msg.className='msg';msg.textContent='인스타그램은 링크만으로는 제목을 가져올 수 없어요. 아래에서 캡처를 올리면 제목·대표 이미지를 자동으로 만들어요.'}
   formBody();
   if(r.p==='yt')ytDur(r.vid).then(d=>{if(d&&D&&D.key===r.key){const e=$('#dur');if(e&&!e.value.trim()){e.value=d;D.dur=d}}});
 }
 function formBody(){
   const src=D.thumb||(D.p==='yt'?ytThumb(vidOf(D)):'');
-  $('#fm').innerHTML=`<div class="pv"><div class="th" id="pvth">${tile(D.id)}${src?`<img alt="" src="${esc(src)}" onerror="this.remove()">`:''}</div><div style="flex:1;min-width:0"><span class="pl">${ICO[D.p]}${D.p==='yt'?'유튜브':'인스타그램'}</span><label class="btn ghost sm" style="margin-top:8px;cursor:pointer">대표 이미지 선택<input id="img" type="file" accept="image/*" hidden></label></div></div>
+  $('#fm').innerHTML=`<div class="pv"><div class="th" id="pvth">${tile(D.id)}${src?`<img alt="" src="${esc(src)}" onerror="this.remove()">`:''}</div><div style="flex:1;min-width:0"><span class="pl">${ICO[D.p]}${D.p==='yt'?'유튜브':'인스타그램'}</span><label class="btn ghost sm" style="margin-top:8px;cursor:pointer">${D.p==='ig'?'캡처 올리기 · 제목 자동':'대표 이미지 선택'}<input id="img" type="file" accept="image/*" hidden></label></div></div>
   <div class="lab">제목</div><input class="inp" id="ttl" value="${esc(D.title)}" placeholder="영상 제목">
   <div class="lab">채널명 · 계정명</div><input class="inp" id="chn" value="${esc(D.ch)}" placeholder="채널명">
   <div class="lab">재생 시간 (선택, 예 8:42)</div><input class="inp" id="dur" value="${esc(D.dur||'')}" placeholder="비워도 돼요" inputmode="numeric">
@@ -339,8 +339,60 @@ function formBody(){
   <div class="lab">검색용 태그 (쉼표로 구분)</div><input class="inp" id="tg" value="${esc((D.tags||[]).join(', '))}" placeholder="예: 그립, 초보">
   <div class="lab">옵션</div><div class="grid"><button class="chip ${D.feat?'on':''}" data-fo="feat">추천 영상</button><button class="chip ${D.pin?'on':''}" data-fo="pin">상단 고정</button><button class="chip ${D.hidden?'on':''}" data-fo="hidden">비공개</button></div>
   <button class="btn" id="sv">${D.created?'수정 완료':'등록 완료'}</button>`;
-  $('#img').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{D.thumb=await shrink(f);$('#pvth').innerHTML=tile(D.id)+`<img alt="" src="${D.thumb}">`}catch{toast('이미지를 읽지 못했어요')}};
+  $('#img').onchange=onCapture;
   $('#sv').onclick=saveForm;
+}
+// ── 캡처 → 제목·대표 이미지 자동 만들기 (글자 인식은 이 기기 안에서만 해요. 사진이 밖으로 나가지 않아요) ──
+let ocrLib;
+function loadOcr(){return ocrLib||(ocrLib=new Promise((res,rej)=>{if(window.Tesseract)return res();const s=document.createElement('script');s.src='vendor/ocr/tesseract.min.js';s.onload=res;s.onerror=()=>{ocrLib=null;rej(new Error('ocr'))};document.head.appendChild(s)}))}
+function readImg(file){return new Promise((res,rej)=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{URL.revokeObjectURL(u);res(im)};im.onerror=rej;im.src=u})}
+const ocrClean=t=>(t||'').replace(/\s+/g,' ').replace(/[^\p{L}\p{N}\s.,!?~'"·%+\-]/gu,'').replace(/^[\s.,~'"·\-]+|[\s,~'"·\-]+$/g,'').trim();
+function pickTitle(L,W){
+  const ok=L.filter(l=>l.t.length>=2&&/[가-힣A-Za-z]/.test(l.t)&&l.x0<W*.85&&l.c>=70);   // 믿을 만한 글자 줄만 (오른쪽 아이콘 숫자 제외)
+  if(!ok.length)return '';
+  const mh=Math.max(...ok.map(l=>l.y1-l.y0));
+  const big=ok.filter(l=>l.y1-l.y0>=mh*.55).sort((a,b)=>a.y0-b.y0),out=[big[0]];                  // 가장 큰 글씨 = 제목
+  for(const l of big.slice(1)){const p=out[out.length-1];if(l.y0-p.y1>(p.y1-p.y0)*.45||out.length>=3)break;out.push(l)}   // 줄 간격이 벌어지면 부제목이라 제외
+  return out.map(l=>l.t).join(' ').replace(/[팍깍]이는/g,'깎이는');   // 자주 틀리는 글자 보정
+}
+function cropThumb(c,L){
+  // 목록(4:3)과 큰 화면(16:9)에서 다 안 잘리게: 4:3 조각을 가운데에 두고 양옆은 흐린 배경으로 채워요
+  const W=c.width,H=c.height,bh=Math.min(H,Math.round(W*3/4));
+  let y0=0;
+  if(H>bh){const tx=L.filter(l=>l.c>=30&&l.x0<W*.85&&/[가-힣A-Za-z]/.test(l.t));y0=tx.length?Math.max(0,Math.min(Math.min(...tx.map(l=>l.y0))-8,H-bh)):Math.round((H-bh)/2)}   // 글자가 시작되는 곳부터
+  const o=document.createElement('canvas');o.width=480;o.height=270;const x=o.getContext('2d');
+  const t=document.createElement('canvas');t.width=24;t.height=14;t.getContext('2d').drawImage(c,0,y0,W,bh,0,0,24,14);
+  x.imageSmoothingQuality='high';x.drawImage(t,0,0,480,270);x.fillStyle='rgba(0,0,0,.4)';x.fillRect(0,0,480,270);
+  const k=Math.min(350/W,270/bh),fw=W*k,fh=bh*k;x.drawImage(c,0,y0,W,bh,(480-fw)/2,(270-fh)/2,fw,fh);
+  return o.toDataURL('image/jpeg',.74);
+}
+async function captureInfo(file){
+  const im=await readImg(file),sc=Math.min(1,1200/im.width),W=Math.round(im.width*sc),H=Math.round(im.height*sc);
+  const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d').drawImage(im,0,0,W,H);
+  let L=[],w;
+  try{
+    await loadOcr();
+    const abs=p=>new URL('vendor/ocr/'+p,location.href).href;
+    w=await Tesseract.createWorker('kor',1,{workerPath:abs('worker.min.js'),corePath:abs('tesseract-core-simd-lstm.wasm.js'),langPath:abs('').replace(/\/$/,''),gzip:true});
+    const r=await w.recognize(c,{},{blocks:true});
+    L=(r.data.blocks||[]).flatMap(b=>b.paragraphs.flatMap(p=>p.lines)).map(l=>({t:ocrClean(l.text),c:l.confidence,x0:l.bbox.x0,y0:l.bbox.y0,y1:l.bbox.y1}));
+  }catch(e){L=null}finally{try{w&&await w.terminate()}catch{}}
+  return{thumb:cropThumb(c,L||[]),title:L?pickTitle(L,W):'',failed:!L};
+}
+async function onCapture(e){
+  const f=e.target.files[0];if(!f||!D)return;e.target.value='';
+  const key=D.key,quick=S.quick;
+  if(D.p!=='ig'){try{D.thumb=await shrink(f);$('#pvth').innerHTML=tile(D.id)+`<img alt="" src="${D.thumb}">`}catch{toast('이미지를 읽지 못했어요')}return}
+  const say=m=>{if(!D||D.key!==key)return;if(quick){qsync();quickBody(m)}else{const l=$('#lmsg');if(l){l.className='msg';l.textContent=m}}};
+  say('캡처에서 글자를 읽는 중이에요… 처음엔 몇 초 걸려요.');
+  let r;try{r=await captureInfo(f)}catch{toast('이미지를 읽지 못했어요');return}
+  if(!D||D.key!==key)return;
+  if(quick)qsync();else{const t=$('#ttl');if(t)D.title=t.value}
+  D.thumb=r.thumb;
+  const mine=!D.title||D.title===D._auto;                     // 직접 쓴 제목은 덮어쓰지 않아요
+  if(r.title&&mine){D.title=r.title;D._auto=r.title}
+  const m=r.failed?'글자 인식을 불러오지 못했어요. 대표 이미지만 넣었고, 제목은 직접 입력해 주세요.':r.title?'캡처에서 제목을 읽었어요. 틀린 글자는 고쳐주세요.':'제목으로 쓸 큰 글씨를 못 찾았어요. 제목은 직접 입력해 주세요.';
+  if(quick)quickBody(m);else{formBody();const l=$('#lmsg');if(l){l.className='msg';l.textContent=m}}
 }
 function shrink(file){return new Promise((res,rej)=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const w=Math.min(480,im.width),h=Math.round(im.height*w/im.width),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.72))};im.onerror=rej;im.src=u})}
 async function saveForm(){
@@ -445,13 +497,13 @@ async function openQuick(p){
   if(r.p==='yt'){
     try{const m=await ytMeta(r);if(D&&D.key===r.key){qsync();if(!D.title)D.title=m.title;if(!D.ch)D.ch=m.ch;quickBody('제목·채널·썸네일을 불러왔어요.')}}
     catch{if(D&&D.key===r.key){qsync();quickBody('자동으로 불러오지 못했어요. 제목은 비워도 등록돼요.',true)}}
-  }else quickBody('인스타그램은 제목·이미지를 자동으로 가져올 수 없어요. 링크만으로도 등록돼요.');
+  }else quickBody('캡처를 올리면 제목·대표 이미지를 자동으로 만들어요. 캡처 없이 링크만으로도 등록돼요.');
 }
 function qsync(){if($('#qt')){D.title=$('#qt').value;D.ch=$('#qc').value;D.pt=$('#qn').value;D._tg=$('#qtg').value;D.dur=$('#qd').value}}   // 입력 중인 값을 보존
 function quickBody(msg,err){
   if(!D)return;
   const src=D.thumb||(D.p==='yt'?ytThumb(vidOf(D)):'');
-  open(`<h4>영상 등록</h4><div class="pv" style="margin-top:0"><div class="th" id="pvth">${tile(D.id)}${src?`<img alt="" src="${esc(src)}" onerror="this.remove()">`:''}</div><div style="flex:1;min-width:0"><span class="pl">${ICO[D.p]}${D.p==='yt'?'유튜브':'인스타그램'}</span>${D.p==='ig'?'<label class="btn ghost sm" style="margin-top:8px;cursor:pointer">대표 이미지 선택<input id="img" type="file" accept="image/*" hidden></label>':''}</div></div><div class="msg ${err?'err':''}" id="qmsg">${esc(msg||'')}</div>
+  open(`<h4>영상 등록</h4><div class="pv" style="margin-top:0"><div class="th" id="pvth">${tile(D.id)}${src?`<img alt="" src="${esc(src)}" onerror="this.remove()">`:''}</div><div style="flex:1;min-width:0"><span class="pl">${ICO[D.p]}${D.p==='yt'?'유튜브':'인스타그램'}</span>${D.p==='ig'?'<label class="btn ghost sm" style="margin-top:8px;cursor:pointer">캡처 올리기 · 제목 자동<input id="img" type="file" accept="image/*" hidden></label>':''}</div></div><div class="msg ${err?'err':''}" id="qmsg">${esc(msg||'')}</div>
   <div class="lab">제목</div><input class="inp" id="qt" value="${esc(D.title)}" placeholder="영상 제목 (비워도 돼요)">
   <div class="lab">채널명 · 계정명</div><input class="inp" id="qc" value="${esc(D.ch)}" placeholder="채널명">
   <div class="lab">재생 시간 (선택${D.p==='yt'?' · 자동 입력':''}, 예 8:42)</div><input class="inp" id="qd" value="${esc(D.dur||'')}" placeholder="${D.p==='yt'?'자동으로 채워져요':'비워도 돼요'}" inputmode="numeric">
@@ -460,7 +512,7 @@ function quickBody(msg,err){
   <div class="lab">태그 (선택 · 새 태그는 쉼표로 구분)</div>${tagCounts().length?`<div class="grid">${tagCounts().slice(0,12).map(([t])=>`<button class="chip ${D.tags.includes(t)?'on':''}" data-qt="${esc(t)}">${esc(t)}</button>`).join('')}</div>`:''}<input class="inp" id="qtg" value="${esc(D._tg||'')}" placeholder="예: 그립, 초보" style="margin-top:8px">
   <div class="lab">관리자 한마디 (선택)</div><input class="inp" id="qn" value="${esc(D.pt||'')}" placeholder="카톡 공유 문구에 들어가요">
   <div class="two stick"><button class="btn ghost" id="qa">등록만 하기</button><button class="btn" id="qb">등록 후 카톡 공유</button></div>`);
-  const im=$('#img');if(im)im.onchange=async e=>{const f=e.target.files[0];if(!f)return;try{D.thumb=await shrink(f);$('#pvth').innerHTML=tile(D.id)+`<img alt="" src="${D.thumb}">`}catch{toast('이미지를 읽지 못했어요')}};
+  const im=$('#img');if(im)im.onchange=onCapture;
   $('#qa').onclick=()=>quickSave(false);$('#qb').onclick=()=>quickSave(true);
 }
 async function quickSave(share){

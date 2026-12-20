@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1F6B45">
+<title>좌동 레슨방 · 공유 받는 중</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+html,body{margin:0;height:100%;background:#F3F5EF;font-family:Pretendard,"Noto Sans KR",system-ui,sans-serif;color:#1B2A1F}
+body{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;text-align:center;padding:24px}
+.sp{width:34px;height:34px;border:4px solid #D9DFD3;border-top-color:#1F6B45;border-radius:50%;animation:r .8s linear infinite}
+@keyframes r{to{transform:rotate(360deg)}}
+a{color:#1F6B45;font-weight:700}
+</style>
+</head>
+<body>
+<div class="sp"></div>
+<div id="m">공유한 영상을 불러오는 중…</div>
+<script>
+// 다른 앱이 보낸 title/text/url 에서 영상 주소만 골라 안전하게 저장하고 등록 화면으로 보내요.
+// 이 페이지는 아무것도 등록하지 않아요. (등록은 등록 화면의 버튼을 눌러야 됩니다)
+(function(){
+  var q=new URLSearchParams(location.search);
+  var raw=[q.get('url'),q.get('text'),q.get('title')].filter(Boolean).join('\n');
+  var urls=(raw.match(/https?:\/\/[^\s<>"'）)]+/gi)||[]);
+  var pick=null;
+  for(var i=0;i<urls.length&&!pick;i++){
+    var u=urls[i].replace(/[.,;!?]+$/,'');
+    if(/(youtu\.be\/|youtube\.com\/(shorts|embed|live)\/|youtube\.com\/watch|[?&]v=[\w-]{11})/.test(u)||/instagram\.com\/(?:[\w.]+\/)?(reels?|p|tv)\/[\w-]+/.test(u))pick=u;
+  }
+  try{
+    localStorage.setItem('jl_share',JSON.stringify({url:pick,raw:raw.slice(0,500),t:Date.now()}));
+  }catch(e){}
+  location.replace('./?share=1');
+})();
+</script>
+<noscript><a href="./">초심랜선레슨으로 가기</a></noscript>
+</body>
+</html>

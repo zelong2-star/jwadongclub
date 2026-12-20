@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0b4a2e">
+<meta name="theme-color" content="#1F6B45">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <title>초심랜선레슨 · 좌동배드민턴클럽</title>
 <meta name="description" content="좌동배드민턴클럽 초심 회원을 위한 레슨 영상 모음">
 <meta property="og:title" content="초심랜선레슨 · 좌동배드민턴클럽">
@@ -67,6 +69,7 @@ svg{display:block}
 .inp{color:var(--ink);width:100%;height:52px;border:1.5px solid var(--line);border-radius:12px;padding:0 14px;font:inherit;font-size:16px;outline:0;background:var(--card)}.inp:focus{border-color:var(--gx)}
 .btn{width:100%;height:56px;border-radius:14px;background:var(--g);color:var(--gt);font-size:17px;font-weight:800;margin-top:12px;display:flex;align-items:center;justify-content:center}
 .btn.lime{background:var(--acc);color:var(--acci)}.btn.ghost{background:var(--soft);color:var(--ink)}.btn.red{background:#fdecea;color:#b3261e}.btn.sm{height:46px;font-size:15px}
+.two.stick{position:sticky;bottom:0;background:var(--card);padding:8px 0 calc(8px + env(safe-area-inset-bottom));margin-top:10px;box-shadow:0 -10px 12px -8px rgba(0,0,0,.12)}.two.stick .btn{margin-top:0}
 .btn:disabled{opacity:.4}.two{display:flex;gap:8px}.two>*{flex:1}
 .msg{font-size:14px;margin-top:8px;color:var(--mut);line-height:1.5}.msg.err{color:#c0392b}
 .lab{font-size:13.5px;font-weight:700;color:var(--mut);margin:16px 0 8px}
@@ -185,7 +188,7 @@ let AU;
 function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('show'),2000)}
 const sheet=$('#sheet'),dim=$('#dim');
 function open(h){sheet.innerHTML='<div class="grab"></div>'+h;sheet.classList.add('open');dim.classList.add('open');sheet.scrollTop=0}
-function close(){sheet.classList.remove('open');dim.classList.remove('open');if(/[?&]v=/.test(location.search)&&!S.keepUrl){history.replaceState(null,'',location.pathname)}}
+function close(){if(S.quick){S.quick=false;clearPending()}sheet.classList.remove('open');dim.classList.remove('open');if(/[?&]v=/.test(location.search)&&!S.keepUrl){history.replaceState(null,'',location.pathname)}}
 dim.onclick=close;
 async function copy(t){try{await navigator.clipboard.writeText(t);return true}catch{try{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();const ok=document.execCommand('copy');a.remove();return ok}catch{return false}}}
 const confirmBox=(msg,okLabel,cb)=>{open(`<h4>${esc(msg)}</h4><div class="two"><button class="btn ghost" data-close>취소</button><button class="btn red" id="cfok">${okLabel}</button></div>`);$('#cfok').onclick=()=>{close();cb()}};
@@ -261,7 +264,7 @@ function adminEntry(){
   const go=async()=>{try{$('#lgo').disabled=true;await store.login($('#em').value.trim(),$('#pw').value);close();render();toast('관리자로 로그인했어요');setTimeout(adminMenu,300)}catch(e){$('#lerr').textContent='로그인에 실패했어요. 이메일과 비밀번호를 확인해 주세요.';$('#lgo').disabled=false}};
   $('#lgo').onclick=go;$('#pw').onkeydown=e=>{if(e.key==='Enter')go()};
 }
-function adminMenu(){open(`<h4>관리</h4><button class="btn" data-new>영상 등록</button><button class="btn ghost" data-catm>카테고리 관리</button><div class="two"><button class="btn ghost sm" data-bk>전체 백업</button><button class="btn ghost sm" data-rs>복원</button></div><button class="btn ghost sm" data-out>로그아웃</button>`)}
+function adminMenu(){open(`<h4>관리</h4><button class="btn" data-new>영상 등록</button><button class="btn ghost" data-catm>카테고리 관리</button><div class="two"><button class="btn ghost sm" data-bk>전체 백업</button><button class="btn ghost sm" data-rs>복원</button></div><button class="btn ghost sm" data-out>로그아웃</button>${standalone()?'':'<button class="btn lime sm" data-inst>앱으로 설치 (공유로 간편 등록)</button>'}`)}
 const slug=()=>Math.random().toString(36).slice(2,10);
 let D=null;
 function openForm(v){
@@ -309,9 +312,17 @@ async function saveForm(){
   try{$('#sv').disabled=true;await store.save(D);if(DEMO)render();if(isNewV){S.cat='전체';S.tab='all';S.q='';scrollTo(0,0);done(D)}else{close();toast('수정했어요')}}
   catch(e){$('#sv').disabled=false;toast('저장하지 못했어요. 로그인 상태와 인터넷을 확인해 주세요')}
 }
-function done(v){
-  const txt=`[초심랜선레슨] 새 영상이 올라왔어요\n\n${v.title}\n${(v.cats||[]).map(c=>'#'+c.replace(/\s/g,'')).join(' ')}\n\n▶ ${BASE}?v=${v.id}`;
-  open(`<h4>등록이 완료됐어요</h4><div class="msg" style="margin:0">모든 회원 화면에 바로 반영돼요. 아래 문구를 카톡방에 붙여넣으세요.</div><div class="share" id="stx">${esc(txt)}</div><button class="btn lime" id="scp">공유 문구 복사</button><button class="btn ghost" data-close>닫기</button>`);
+const shareUrl=v=>v.p==='yt'?(/shorts\//.test(v.url||'')?v.url:'https://youtu.be/'+vidOf(v)):v.url;
+const shareText=v=>'🏸 오늘의 레슨\n\n'+v.title+'\n'+(v.pt?'\n'+v.pt+'\n':'')+'\n영상 바로가기\n'+shareUrl(v)+'\n\n📚 지난 레슨 모아보기\n'+BASE;
+async function nativeShare(v){
+  // 반환: 'ok' 공유창을 열었음 | 'cancel' 사용자가 닫음 | 'blocked' 브라우저가 막음/미지원
+  if(!navigator.share)return 'blocked';
+  try{await navigator.share({text:shareText(v)});return 'ok'}catch(e){return e&&e.name==='AbortError'?'cancel':'blocked'}
+}
+function done(v,note){
+  const txt=shareText(v),can=!!navigator.share;
+  open(`<h4>등록이 완료됐어요</h4><div class="msg" style="margin:0">모든 회원 화면에 바로 반영돼요.${note?'<br>'+esc(note):''}</div><div class="share" id="stx">${esc(txt)}</div>${can?'<button class="btn" id="ssh">카카오톡 공유하기</button>':''}<button class="btn ${can?'ghost':'lime'}" id="scp">공유 문구 복사</button><button class="btn ghost" data-close>닫기</button>`);
+  if(can)$('#ssh').onclick=async()=>{const r=await nativeShare(v);if(r==='blocked')toast('공유창을 열지 못했어요. 문구를 복사해 주세요')};
   $('#scp').onclick=async()=>toast(await copy(txt)?'공유 문구를 복사했어요':'복사하지 못했어요. 문구를 길게 눌러 복사해 주세요');
 }
 function catManager(){
@@ -329,9 +340,91 @@ function restoreUi(){open(`<h4>복원</h4><div class="msg" style="margin:0 0 8px
   const run=async txt=>{try{const o=JSON.parse(txt);if(!Array.isArray(o.videos)||!Array.isArray(o.cats))throw 0;confirmBox(`영상 ${o.videos.length}개를 복원할까요?`,'복원',async()=>{try{await store.restore(o);if(DEMO)render();toast('복원했어요')}catch{toast('복원하지 못했어요')}})}catch{toast('백업 형식이 올바르지 않아요')}};
   $('#rf').onchange=async e=>{const f=e.target.files[0];if(f)run(await f.text())};$('#rgo').onclick=()=>run($('#rt').value)}
 
+/* ---------- 공유로 간편 등록 (PWA) ---------- */
+const PEND=PFX+'share';
+const readPending=()=>{try{return JSON.parse(localStorage.getItem(PEND))}catch{return null}};
+function clearPending(){try{localStorage.removeItem(PEND)}catch{}try{if(/[?&]share=/.test(location.search))history.replaceState(null,'',location.pathname)}catch{}}
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+let deferredInstall=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredInstall=e});   // 회원에게 설치 안내 배너가 뜨지 않게 막고, 관리자 메뉴에서만 안내해요
+if('serviceWorker' in navigator&&!DEMO&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{scope:'./'}).catch(()=>{}));
+async function installApp(){
+  if(deferredInstall){deferredInstall.prompt();try{await deferredInstall.userChoice}catch{}deferredInstall=null;return}
+  open(`<h4>앱으로 설치하는 방법</h4><div class="msg" style="margin:0;color:var(--ink);font-size:15.5px;line-height:1.75">1. 갤럭시에서 <b>크롬</b>으로 이 페이지를 엽니다.<br>2. 오른쪽 위 <b>⋮ 메뉴</b>를 누릅니다.<br>3. <b>앱 설치</b> 또는 <b>홈 화면에 추가</b>를 누릅니다.<br>4. 홈 화면에 <b>좌동 레슨방</b> 아이콘이 생기면 끝이에요.<br><br>설치 후에는 유튜브·인스타그램에서 <b>공유 → 좌동 레슨방</b>을 고르면 등록 화면이 바로 열려요.</div><button class="btn ghost" data-close>닫기</button>`);
+}
+async function ytMeta(r){
+  if(DEMO){await new Promise(x=>setTimeout(x,400));return{title:'시험용 자동 제목',ch:'시험 채널'}}
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),7000);
+  try{const j=await(await fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent(r.url),{signal:c.signal})).json();return{title:j.title||'',ch:j.author_name||''}}finally{clearTimeout(t)}
+}
+function quickStart(){
+  S.quick=true;
+  const p=readPending();
+  if(!p){S.quick=false;clearPending();if(isAdmin())openForm();else adminEntry();return}
+  if(!isAdmin()){quickLogin();return}
+  openQuick(p);
+}
+function quickLogin(){
+  open(`<h4>관리자 로그인</h4><div class="msg" style="margin:0 0 10px">공유받은 영상은 그대로 보관돼요. 로그인하면 바로 등록 화면으로 돌아가요.</div><input class="inp" id="em" type="email" autocomplete="username" placeholder="관리자 이메일" value="${DEMO?'demo@club':''}"><input class="inp" id="pw" type="password" autocomplete="current-password" placeholder="비밀번호${DEMO?' (시험: demo)':''}" style="margin-top:8px"><div class="msg err" id="lerr"></div><button class="btn" id="lgo">로그인</button>`);
+  const go=async()=>{try{$('#lgo').disabled=true;await store.login($('#em').value.trim(),$('#pw').value);const p=readPending();if(p)openQuick(p);else{S.quick=false;close();toast('로그인했어요')}}catch(e){$('#lerr').textContent='로그인에 실패했어요. 이메일과 비밀번호를 확인해 주세요.';$('#lgo').disabled=false}};
+  $('#lgo').onclick=go;$('#pw').onkeydown=e=>{if(e.key==='Enter')go()};
+}
+let qBusy=false;
+async function openQuick(p){
+  S.quick=true;
+  const r=normalize(p.url);
+  if(!r){
+    open(`<h4>지원하지 않는 링크예요</h4><div class="msg">유튜브 영상·쇼츠·youtu.be, 인스타그램 릴스·게시물 링크만 등록할 수 있어요.${p.raw?`<div class="share">${esc(p.raw.slice(0,200))}</div>`:''}</div><button class="btn" data-new>링크 직접 붙여넣기</button><button class="btn ghost" data-close>닫기</button>`);
+    clearPending();S.quick=false;return}
+  const dup=S.videos.find(x=>x.key===r.key);
+  if(dup){open(`<h4>이미 등록된 영상이에요</h4><div class="msg" style="margin:0">${esc(dup.title)}${dup.hidden?' (비공개 상태)':''}</div><button class="btn" data-o="${dup.id}">그 영상 열기</button><button class="btn ghost" data-close>닫기</button>`);clearPending();S.quick=false;return}
+  D={id:r.key.replace(':','_'),p:r.p,key:r.key,url:r.url,cats:[],tags:[],feat:false,pin:false,hidden:false,thumb:'',dur:'',pt:'',title:'',ch:''};
+  quickBody('정보를 불러오는 중…');
+  if(r.p==='yt'){
+    try{const m=await ytMeta(r);if(D&&D.key===r.key){qsync();if(!D.title)D.title=m.title;if(!D.ch)D.ch=m.ch;quickBody('제목·채널·썸네일을 불러왔어요.')}}
+    catch{if(D&&D.key===r.key){qsync();quickBody('자동으로 불러오지 못했어요. 제목은 비워도 등록돼요.',true)}}
+  }else quickBody('인스타그램은 제목·이미지를 자동으로 가져올 수 없어요. 링크만으로도 등록돼요.');
+}
+function qsync(){if($('#qt')){D.title=$('#qt').value;D.ch=$('#qc').value;D.pt=$('#qn').value}}   // 입력 중인 값을 보존
+function quickBody(msg,err){
+  if(!D)return;
+  const src=D.thumb||(D.p==='yt'?ytThumb(vidOf(D)):'');
+  open(`<h4>영상 등록</h4><div class="pv" style="margin-top:0"><div class="th" id="pvth">${tile(D.id)}${src?`<img alt="" src="${esc(src)}" onerror="this.remove()">`:''}</div><div style="flex:1;min-width:0"><span class="pl">${ICO[D.p]}${D.p==='yt'?'유튜브':'인스타그램'}</span>${D.p==='ig'?'<label class="btn ghost sm" style="margin-top:8px;cursor:pointer">대표 이미지 선택<input id="img" type="file" accept="image/*" hidden></label>':''}</div></div><div class="msg ${err?'err':''}" id="qmsg">${esc(msg||'')}</div>
+  <div class="lab">제목</div><input class="inp" id="qt" value="${esc(D.title)}" placeholder="영상 제목 (비워도 돼요)">
+  <div class="lab">채널명 · 계정명</div><input class="inp" id="qc" value="${esc(D.ch)}" placeholder="채널명">
+  <div class="lab">카테고리 (여러 개 선택 · 안 고르면 ‘기타’)</div><div class="grid">${S.cats.map(c=>`<button class="chip ${D.cats.includes(c)?'on':''}" data-fc="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+  <div class="lab">관리자 한마디 (선택)</div><input class="inp" id="qn" value="${esc(D.pt||'')}" placeholder="카톡 공유 문구에 들어가요">
+  <div class="two stick"><button class="btn ghost" id="qa">등록만 하기</button><button class="btn" id="qb">등록 후 카톡 공유</button></div>`);
+  const im=$('#img');if(im)im.onchange=async e=>{const f=e.target.files[0];if(!f)return;try{D.thumb=await shrink(f);$('#pvth').innerHTML=tile(D.id)+`<img alt="" src="${D.thumb}">`}catch{toast('이미지를 읽지 못했어요')}};
+  $('#qa').onclick=()=>quickSave(false);$('#qb').onclick=()=>quickSave(true);
+}
+async function quickSave(share){
+  if(qBusy||!D)return;
+  if(S.videos.some(x=>x.key===D.key)){toast('이미 등록된 영상이에요');return}   // 새로고침·연속 터치 중복 방지
+  if(!DEMO&&navigator.onLine===false){toast('인터넷에 연결되어 있지 않아요');return}
+  qBusy=true;$('#qa').disabled=$('#qb').disabled=true;
+  D.title=$('#qt').value.trim()||(D.p==='yt'?'유튜브 레슨 영상':'인스타그램 레슨 영상');D.ch=$('#qc').value.trim();D.pt=$('#qn').value.trim();
+  if(!D.cats.length)D.cats=[S.cats.includes('기타')?'기타':S.cats[0]];
+  D.created=Date.now();D.order=Date.now();D.views=0;
+  const v=D;
+  try{
+    await Promise.race([store.save(v),new Promise((_,j)=>setTimeout(()=>j({code:'timeout'}),12000))]);
+    if(DEMO)render();
+    S.quick=false;clearPending();S.cat='전체';S.tab='all';S.q='';scrollTo(0,0);
+    if(share){const r=await nativeShare(v);done(v,r==='cancel'?'공유를 취소했어요. 등록은 이미 끝났어요.':r==='blocked'?'공유창이 자동으로 열리지 않았어요. 아래 버튼을 눌러 주세요.':'');}
+    else done(v);
+  }catch(e){
+    qBusy=false;const a=$('#qa'),b=$('#qb');if(a){a.disabled=false;b.disabled=false}
+    if(e&&e.code==='permission-denied'){S.quick=true;quickLogin();toast('로그인이 만료됐어요. 다시 로그인해 주세요');return}
+    toast(e&&e.code==='timeout'?'저장 확인이 늦어지고 있어요. 인터넷을 확인하고 다시 눌러 주세요':'저장하지 못했어요. 다시 눌러 주세요');
+    return;
+  }
+  qBusy=false;
+}
+
 /* ---------- 이벤트 ---------- */
 document.addEventListener('click',async e=>{
-  const t=e.target.closest('[data-o],[data-f],[data-c],[data-s],[data-x],[data-t],[data-more],[data-lm],[data-adm],[data-new],[data-catm],[data-bk],[data-rs],[data-out],[data-close],[data-fc],[data-fo],[data-ed],[data-pt],[data-pn],[data-ft],[data-mv],[data-rm],[data-cu],[data-cd],[data-cr],[data-cx],[data-reload]');
+  const t=e.target.closest('[data-o],[data-f],[data-c],[data-s],[data-x],[data-t],[data-more],[data-lm],[data-adm],[data-new],[data-catm],[data-bk],[data-rs],[data-out],[data-inst],[data-close],[data-fc],[data-fo],[data-ed],[data-pt],[data-pn],[data-ft],[data-mv],[data-rm],[data-cu],[data-cd],[data-cr],[data-cx],[data-reload]');
   if(!t)return;const d=t.dataset;
   if(d.o!==undefined){e.preventDefault();openVideo(d.o);return}
   if(d.f){toggleFav(d.f);return}
@@ -348,6 +441,7 @@ document.addEventListener('click',async e=>{
   if(d.catm!==undefined){catManager();return}
   if(d.bk!==undefined){backup();return}
   if(d.rs!==undefined){restoreUi();return}
+  if(d.inst!==undefined){installApp();return}
   if(d.out!==undefined){await store.logout();close();render();toast('로그아웃했어요');return}
   if(d.fc){const c=d.fc;D.cats=D.cats.includes(c)?D.cats.filter(x=>x!==c):[...D.cats,c];t.classList.toggle('on');return}
   if(d.fo){D[d.fo]=!D[d.fo];t.classList.toggle('on');return}
@@ -369,8 +463,11 @@ document.addEventListener('click',async e=>{
 $('#app').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='q')e.target.blur()});
 
 /* ---------- 시작 ---------- */
+if(DEMO)window.__T={S,quickStart,adminMenu,close};   // 시험용(데모 모드에서만)
 render();
-store.init().then(()=>{render();const m=location.search.match(/[?&]v=([\w-]+)/);if(m){S.keepUrl=true;openVideo(m[1]);S.keepUrl=false}}).catch(e=>{S.err=e;S.loaded=true;render()});
+const SHARING=/[?&]share=1/.test(location.search);
+if(SHARING){S.quick=true;open('<h4>공유한 영상 확인 중</h4><div class="msg">잠시만 기다려 주세요…</div>')}
+store.init().then(()=>{render();const m=location.search.match(/[?&]v=([\w-]+)/);if(SHARING)quickStart();else if(m){S.keepUrl=true;openVideo(m[1]);S.keepUrl=false}}).catch(e=>{S.err=e;S.loaded=true;render()});
 </script>
 </body>
 </html>

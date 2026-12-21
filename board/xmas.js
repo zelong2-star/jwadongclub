@@ -74,7 +74,7 @@ function hat(t,v){const n=nz(),hp=AC.createBiquadFilter();hp.type='highpass';hp.
 function kick(t,v){const o=AC.createOscillator();o.type='sine';o.frequency.setValueAtTime(110,t);o.frequency.exponentialRampToValueAtTime(48,t+.12);const g=AC.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+.22);o.connect(g);g.connect(MG);o.start(t);o.stop(t+.25)}
 function snare(t,v){const n=nz(),bp=AC.createBiquadFilter();bp.type='bandpass';bp.frequency.value=2800;bp.Q.value=.7;const g=AC.createGain();g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+.13);n.connect(bp);bp.connect(g);g.connect(MG);const sd=AC.createGain();sd.gain.value=.4;g.connect(sd);sd.connect(RV);n.start(t);n.stop(t+.15)}
 function playEv(e,t){if(e.k==='m')mel(e.f,t,e.d,e.v);else if(e.k==='a')arp(e.f,t,e.v);else if(e.k==='p')pad(e.f,t,e.d,e.v);else if(e.k==='b')bass(e.f,t,e.d,e.v);else if(e.k==='j')piano(e.f,t,e.d,e.v);else if(e.k==='c')piano(e.f,t,e.d,e.v,1);else if(e.k==='u')ubass(e.f,t,e.d,e.v);else if(e.k==='r')ride(t,e.v);else if(e.k==='h')hat(t,e.v);else if(e.k==='d')kick(t,e.v);else if(e.k==='s')snare(t,e.v);else if(e.k==='x')horn(e.f,t,e.d,e.v,0);else if(e.k==='y')horn(e.f,t,e.d,e.v,1)}
-function pump(){if(!musOn)return;const P=S.jazz?(S.love?PLV:S.big?PLB:PLJ):PL;while(true){const Q=P[sg],e=Q.ev[ni];if(!e){sg=(sg+1)%P.length;ni=0;base=base+Q.len+.9;continue}const t=base+e.t;if(t>AC.currentTime+1.3)break;playEv(e,t);ni++}}
+function pump(){if(!musOn)return;const P=S.jazz?PLJ:PL;while(true){const Q=P[sg],e=Q.ev[ni];if(!e){sg=(sg+1)%P.length;ni=0;base=base+Q.len+.9;continue}const t=base+e.t;if(t>AC.currentTime+1.3)break;playEv(e,t);ni++}}
 
 sfxOn=S.sfx;
 var W=innerWidth,H=innerHeight,root,cv,cx,lt,orEl,sa,snowOn=false,fl=[],pt=[],spr,flying=false,raf=0,schT=0,dpr=1;
@@ -128,7 +128,7 @@ return '<defs><linearGradient id="'+p+'s" x1="0" x2="1"><stop offset="0" stop-co
 +'<path d="M-9.4 1.8Q0 5.5 9.4 1.8" fill="none" stroke="#C8282D" stroke-width="1.5"/><path d="M-12.7 10.2Q0 14.6 12.7 10.2" fill="none" stroke="#C8282D" stroke-width="1.2"/>'
 +'<path d="M-4.4 -12.5C-4.4 -21 4.4 -21 4.4 -12.5Z" fill="url(#'+p+'k)" stroke="#a8742f" stroke-width=".8"/><ellipse cx="-1.4" cy="-17" rx="1.6" ry="1" fill="rgba(255,255,255,.6)"/></g>'}
 
-var hold=0,lt=0,tapN=0;
+var hold=0,slt=0,tapN=0;
 function smash(r){try{if(hold)return;hold=1;var dir=/scaleX\(-1\)/.test(sa.style.transform)?-1:1,sw=parseFloat(sa.style.width)||r.width,sh=sw*200/440,k=sw/440,
  hx=(dir>0?168:440-168)*k,hy=44*k,rect=sa.getBoundingClientRect(),cxw=rect.left+rect.width/2,cyw=rect.top+rect.height/2,
  W2=innerWidth,H2=innerHeight,gx=Math.max(90,Math.min(W2-90,cxw+dir*(120+Math.random()*60))),gy=H2-70-Math.random()*40,
@@ -159,7 +159,7 @@ function cheer(){try{if(!S.on||!S.santa||!root||document.hidden||rd||hold)return
 function fly(){if(!S.santa||!root||flying||document.hidden||rd)return;flying=true;sa.hidden=false;
  var rnd=function(a,b){return a+Math.random()*(b-a)},dir=Math.random()<.5?1:-1,sc=rnd(.35,.55),dur=rnd(5500,11000),w=W*.3*sc,h=w*192/420,y0=H*rnd(.12,.55),amp=H*rnd(.015,.06),f1=rnd(4,11),ph=rnd(0,6.28),drift=H*rnd(-.18,.18),start=performance.now();
  sa.style.width=w+'px';if(Math.random()<1/3&&sfxOn&&sndOn()){ac();SX.bells()}
- (function step(n){if(!flying)return;if(hold){start+=n-lt;lt=n;requestAnimationFrame(step);return}lt=n;var k=Math.min(1,(n-start)/dur),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,p=.55*k+.45*e,x=dir>0?-w+(W+w*1.1)*p:W-(W+w*1.1)*p,y=y0+drift*k+Math.sin(k*f1+ph)*amp,r=(Math.cos(k*f1+ph)*1.8+drift/H*-6)*dir;
+ (function step(n){if(!flying)return;if(hold){start+=n-slt;slt=n;requestAnimationFrame(step);return}slt=n;var k=Math.min(1,(n-start)/dur),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,p=.55*k+.45*e,x=dir>0?-w+(W+w*1.1)*p:W-(W+w*1.1)*p,y=y0+drift*k+Math.sin(k*f1+ph)*amp,r=(Math.cos(k*f1+ph)*1.8+drift/H*-6)*dir;
   sa.style.transform='translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px) rotate('+r.toFixed(2)+'deg) scaleX('+dir+')';
   if(k<1){if(Math.random()<.7){var tx=dir>0?x+w*.04+Math.random()*w*.1:x+w*.86+Math.random()*w*.1;pt.push({x:tx,y:y+h*(.35+Math.random()*.55),vx:(-.5-Math.random()*.9)*dir,vy:-.15+Math.random()*.4,r:3+Math.random()*4,l:.6+Math.random()*.7})}requestAnimationFrame(step)}else{sa.hidden=true;flying=false}})(start)}
 function sched(){clearTimeout(schT);if(!S.santa||!S.on)return;schT=setTimeout(function(){fly();sched()},2500+Math.random()*3500)}
@@ -183,7 +183,7 @@ function startM(){if(!sndOn())return;musOn=true;clearInterval(tim);ac();sg=0;ni=
 function tryM(){/* 브라우저는 화면을 한 번 눌러야 소리를 내요 */var go=function(){document.removeEventListener('pointerdown',go,true);if(S.on&&S.music&&!musOn)startM()};document.addEventListener('pointerdown',go,true)}
 function set(k,v){S[k]=v?1:0;sfxOn=S.sfx;sv();if(k==='music'){if(v)startM();else stopM()}else if(k==='jazz'||k==='big'||k==='love'){if(musOn){sg=0;ni=0;base=AC.currentTime+.2}}else apply()}
 /* 설정 줄 */
-var OPT=[['jazz','재즈 피아노'],['big','빅밴드'],['love','러브액츄얼리'],['snow','눈'],['santa','산타'],['lights','전구'],['orn','장식 볼'],['red','레드 포인트'],['night','그린 나이트'],['music','캐럴'],['sfx','효과음']];
+var OPT=[['jazz','재즈 피아노'],['snow','눈'],['santa','산타'],['lights','전구'],['orn','장식 볼'],['red','레드 포인트'],['night','그린 나이트'],['music','캐럴'],['sfx','효과음']];
 function row(after){if(!after||document.getElementById('xmrow'))return;var r=document.createElement('div');r.className='sr';r.id='xmrow';r.style.flexWrap='wrap';
  function dw(){r.innerHTML='<span class="tn">크리스마스 테마 (테스트)<small class="mu">눈·산타 썰매·전구·캐럴 · 켜면 이 기기 화면에만 보여요 · 산타를 누르면 인사해요</small></span><span class="fl"><button class="b sm'+(S.on?' g':' o')+'" id="xmon">'+(S.on?'끄기':'켜기')+'</button></span>'+(S.on?'<span class="fl" style="flex-basis:100%;flex-wrap:wrap;gap:6px;margin-top:8px">'+OPT.map(function(o){return'<button class="b sm '+(S[o[0]]?'g':'o')+'" data-x="'+o[0]+'">'+o[1]+'</button>'}).join('')+'</span>':'');
   r.querySelector('#xmon').onclick=function(){S.on=S.on?0:1;sv();apply();dw()};

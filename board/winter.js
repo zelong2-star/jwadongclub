@@ -12,17 +12,18 @@ class WinterRally extends HTMLElement {
  const draw=t=>{
  g.clearRect(0,0,1000,600)
  part(8,500,399,2.29)
- part(7,601,317,.85);part(5,435,384,.53)
+ part(7,601,317,.85);part(5,435,475,.53,.045*Math.sin(t*2.4),209,380)
  for(let i=0;i<9;i++){let y=185+i*26;glow(601+Math.sin(i*4)*(y-140)*.34,y,14+7*Math.sin(t*3+i),'#ffdf84')}
+ const K=.5,AB=[170,500],AG=[800,520],kid=(a,f)=>{g.save();g.translate(a[0],a[1]);g.scale(K,K);g.translate(-a[0],-a[1]);f();g.restore()},tp=(a,x,y)=>[a[0]+K*(x-a[0]),a[1]+K*(y-a[1])],B=tp(AB,346,189),G=tp(AG,628,212),AR=360
  const hit=p=>{let d=((p+1)%2)-1;return .5+.5*Math.cos(Math.min(1,Math.abs(d)*3.4)*Math.PI)}
  const b=hit(t),h=hit(t+1),Y=330-45*b,H=320+8*h
- part(0,164,Y,.9,0,194,183);part(1,796,H,.86,0,146,193)
+ kid(AB,()=>part(0,164,Y,.9,0,194,183));kid(AG,()=>part(1,796,H,.86,0,146,193))
  part(6,510,430,.77)
- part(3,164,Y,.625,-1.07+1.43*b,71,350)
- part(4,796,H,.62,1.04-1.30*h,330,351)
+ kid(AB,()=>part(3,164,Y,.625,-1.07+1.43*b,71,350))
+ kid(AG,()=>part(4,796,H,.62,0.58-0.84*h,330,351))
  let p=t%1,right=Math.floor(t)%2===0
- let x=right?346+282*p:628-282*p,y=(right?189+23*p:212-23*p)-530*p*(1-p)
- part(2,x,y,.195,Math.atan2((right?23:-23)+530*(2*p-1),right?282:-282),318,215)
+ let dx=G[0]-B[0],dy=G[1]-B[1],x=right?B[0]+dx*p:G[0]-dx*p,y=(right?B[1]+dy*p:G[1]-dy*p)-AR*p*(1-p)
+ part(2,x,y,.15,Math.atan2((right?dy:-dy)+AR*(2*p-1),right?dx:-dx),318,215)
  for(let i=0;i<22;i++){let x=65+i*137%877+10*Math.sin(t+i),y=(i*73+t*(26+i%5*7))%520;g.fillStyle='rgba(255,255,255,.7)';g.beginPath();g.arc(x,y,1+i%3,0,7);g.fill()}
  }
  let last=-100,start=performance.now()

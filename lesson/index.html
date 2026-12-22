@@ -59,8 +59,9 @@ svg{display:block}
 .th{position:relative;overflow:hidden;background:var(--g);border-radius:10px}
 .th>svg.art,.th>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .th .du{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.74);color:#fff;font-size:11.5px;font-weight:700;padding:2px 6px;border-radius:5px}
-.nw{background:var(--new);color:#fff;font-size:12px;font-weight:800;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;line-height:1}
+.nw{background:var(--new);color:#fff;font-size:11px;font-weight:800;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;line-height:1}
 .th .nw{position:absolute;left:6px;top:6px}
+.th .du.bn{background:#1F6B45;font-size:11px;height:18px;line-height:18px;padding:0 7px;border-radius:9px}
 .lv{display:inline-block;font-size:11.5px;font-weight:800;padding:2px 7px;border-radius:5px;margin-right:6px;vertical-align:2px;letter-spacing:-.2px;background:var(--chip);color:var(--gx)}.lv.l1{background:#FFF1C2;color:#6b5400}.lv.l2{background:var(--g);color:#fff}
 .lvs{display:flex;gap:2px;background:#E2E9DE;border-radius:12px;padding:3px;margin:14px 16px 12px}.lvs button{flex:1;height:38px;border-radius:9px;font-size:14.5px;font-weight:600;color:var(--mut)}.lvs button.on{background:var(--card);color:var(--g);font-weight:800;box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .cr{display:flex;gap:8px;align-items:center;padding:0 16px 6px}.cr .chips{position:relative;flex:1;min-width:0;flex-wrap:nowrap;overflow-x:auto;padding:0;scrollbar-width:none}.cr .chip{flex:none;white-space:nowrap;display:inline-flex;align-items:center;gap:1px;height:34px;padding:0 13px;border-radius:17px;font-size:14px}.cr .chip.more{border:1px solid var(--g);color:var(--g);font-weight:700}
@@ -221,10 +222,12 @@ function open(h){sheet.innerHTML='<div class="grab"></div><button class="xbtn" d
 (function(){let y0=null,dy=0;
 sheet.addEventListener('touchstart',e=>{if(!sheet.classList.contains('open')||sheet.scrollTop>0||e.touches.length!==1){y0=null;return}y0=e.touches[0].clientY;dy=0},{passive:true});
 sheet.addEventListener('touchmove',e=>{if(y0===null)return;dy=e.touches[0].clientY-y0;if(dy>0){sheet.style.transition='none';sheet.style.transform='translateY('+dy+'px)'}else{sheet.style.transform='';sheet.style.transition=''}},{passive:true});
-const end=()=>{if(y0===null)return;const d=dy;y0=null;sheet.style.transition='';sheet.style.transform='';if(d>90)close()};
+const end=()=>{if(y0===null)return;const d=dy;y0=null;sheet.style.transition='';sheet.style.transform='';if(d>90)dismiss()};
 sheet.addEventListener('touchend',end);sheet.addEventListener('touchcancel',end)})();
-function close(){if(S.quick){S.quick=false;clearPending()}sheet.classList.remove('open');dim.classList.remove('open');if(/[?&]v=/.test(location.search)&&!S.keepUrl){history.replaceState(null,'',location.pathname)}}
-dim.onclick=close;
+function close(){if(S.quick){S.quick=false;clearPending()}sheet.classList.remove('open');dim.classList.remove('open');if(/[?&][vb]=/.test(location.search)&&!S.keepUrl){history.replaceState(null,'',location.pathname)}}
+let CURB=null,BACKBN=null;   // 묶음 목록에서 영상을 열었다면, 닫을 때 홈이 아니라 묶음 목록으로 돌아가기
+function dismiss(){const b=BACKBN;BACKBN=null;if(b&&sheet.classList.contains('open')&&sheet.querySelector('.det')){openBundle(b);return}close()}
+dim.onclick=dismiss;
 async function copy(t){try{await navigator.clipboard.writeText(t);return true}catch{try{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();const ok=document.execCommand('copy');a.remove();return ok}catch{return false}}}
 const confirmBox=(msg,okLabel,cb)=>{open(`<h4>${esc(msg)}</h4><div class="two"><button class="btn ghost" data-close>취소</button><button class="btn red" id="cfok">${okLabel}</button></div>`);$('#cfok').onclick=()=>{close();cb()}};
 const isAdmin=()=>!!S.user;
@@ -290,13 +293,16 @@ if(location.hash==='#admin')setTimeout(()=>{adminEntry()},600);
 const bsort=(x,y)=>(x.bo??1e9)-(y.bo??1e9)||(x.created||0)-(y.created||0);
 function groupList(a){const seen=new Set(),o=[];for(const v of a){if(!v.bn){o.push(v);continue}if(seen.has(v.bn))continue;seen.add(v.bn);o.push({bundle:v.bn,m:a.filter(x=>x.bn===v.bn)})}return o}
 function bundleRow(g){const m=g.m.slice().sort(bsort),f=m[0],lvl=LV.filter(l=>m.some(x=>lvOf(x)===l)),cats=[...new Set(m.flatMap(x=>x.cats||[]))].slice(0,4),nw=m.reduce((p,x)=>(x.created||0)>(p.created||0)?x:p);
-  const th=thumb(f).replace('data-o="'+f.id+'"','data-bnk="'+esc(g.bundle)+'"').replace(/<span class="du">.*?<\/span>/,'');
-  return `<div class="row bnr">${th}<button class="bd" data-bnk="${esc(g.bundle)}"><h3>${lvl.map(l=>`<span class="lv l${LV.indexOf(l)}">${l}</span>`).join('')}${esc(g.bundle)}</h3><div class="m"><span class="bdg">묶음 ${m.length}편</span></div><div class="d">${label(nw.created)}</div><div class="ct">${cats.map(c=>`<i>${esc(c)}</i>`).join('')}</div></button></div>`}
-function openBundle(bn){const m=S.videos.filter(x=>x.bn===bn&&(isAdmin()||!x.hidden)).sort(bsort);if(!m.length)return;
-  open(`<div class="det"><h5>${esc(bn)}</h5><div class="m" style="margin-bottom:6px"><span class="bdg">묶음 ${m.length}편</span></div><div class="rel bun" style="margin-top:8px">${m.map((x,i)=>`<div class="brow"><span class="bno">${i+1}</span>${rowHtml(x)}</div>`).join('')}</div></div>`);sheet.scrollTop=0}
+  const th=thumb(f).replace('data-o="'+f.id+'"','data-bnk="'+esc(g.bundle)+'"').replace(/<span class="du">.*?<\/span>/,'').replace(/<\/div>$/,'<span class="du bn">묶음 '+m.length+'편</span></div>');
+  return `<div class="row bnr">${th}<button class="bd" data-bnk="${esc(g.bundle)}"><h3>${lvl.map(l=>`<span class="lv l${LV.indexOf(l)}">${l}</span>`).join('')}${esc(g.bundle)}</h3><div class="d">${label(nw.created)}</div><div class="ct">${cats.map(c=>`<i>${esc(c)}</i>`).join('')}</div></button></div>`}
+function openBundle(bn){CURB=bn;BACKBN=null;const m=S.videos.filter(x=>x.bn===bn&&(isAdmin()||!x.hidden)).sort(bsort);if(!m.length)return;
+  open(`<div class="det"><h5>${esc(bn)}</h5><div class="m" style="margin-bottom:6px"><span class="bdg">묶음 ${m.length}편</span></div><div class="two" style="margin:10px 0 0"><button class="btn ghost sm" id="bcp">링크 복사</button><button class="btn ghost sm" id="bsh">카카오톡 공유</button></div><div class="rel bun" style="margin-top:12px">${m.map((x,i)=>`<div class="brow"><span class="bno">${i+1}</span>${rowHtml(x)}</div>`).join('')}</div></div>`);sheet.scrollTop=0;
+  const link=BASE+'?b='+encodeURIComponent(bn),t=`[초심랜선레슨] ${bn} (${m.length}편)`,body=t+'\n'+m.map((x,i)=>`${i+1}. ${x.title}`).join('\n');
+  $('#bcp').onclick=async()=>toast(await copy(link)?'묶음 링크를 복사했어요':'복사하지 못했어요. 길게 눌러 복사해 주세요');
+  $('#bsh').onclick=async()=>{if(navigator.share){try{await navigator.share({title:t,text:body,url:link});return}catch(e){if(e&&e.name==='AbortError')return}}toast(await copy(body+'\n'+link)?'공유 문구를 복사했어요. 카톡에 붙여넣어 주세요':'복사하지 못했어요')}}
 // ── 링크 여러 개를 묶음으로 한 번에 등록 ──
 let BK=null;
-function openBulk(){BK={items:[],bn:'',cats:[]};bulkStep1()}
+function openBulk(){BK={items:[],bn:'',cats:[],tg:[],tx:'',co:''};bulkStep1()}
 function bulkStep1(t){if(BK)BK.step=1;open(`<h4>묶음으로 한 번에 등록</h4><div class="lab">링크 붙여넣기 (여러 개 · 줄 바꿈이나 카톡 글 통째로)</div><textarea class="inp" id="bkl" style="height:120px;font-family:inherit" placeholder="유튜브·인스타 링크를 여러 개 붙여넣어 주세요">${esc(t||'')}</textarea><div class="msg" id="bkm" style="margin:8px 0">링크를 붙여넣고 아래 버튼을 눌러 주세요.</div><button class="btn" id="bkr">링크 읽어오기</button>`);$('#bkr').onclick=bulkRead}
 async function igFetch(url){
   if(DEMO){await new Promise(x=>setTimeout(x,500));return{ok:1,d:{code:'DEMO',caption:'[시험용 가짜 데이터] 공격 대형 전환 요령\n초보자도 따라 하는 포지션 이동 #로테이션 #초보',hashtags:['로테이션','초보'],name:'shuttle.daily',user:'shuttle.daily',dur:45}}}
@@ -320,13 +326,15 @@ async function bulkRead(){
   BK.items=items;BK.note=(dup?`이미 등록된 영상 ${dup}개는 뺐어요. `:'')+(bad?`지원하지 않는 링크 ${bad}개는 뺐어요.`:'');bulkStep2();
   items.filter(i=>i.p==='yt').forEach(bulkLoad);(async()=>{for(const i of items.filter(i=>i.p==='ig'))await bulkLoad(i)})()
 }
-function bulkSync(){if(!BK||!$('#bbn'))return;BK.bn=$('#bbn').value;BK.items.forEach((it,i)=>{const e=$('#bkt'+i);if(e&&e.value!==it._r)it.title=e.value})}
+function bulkSync(){if(!BK||!$('#bbn'))return;BK.bn=$('#bbn').value;if($('#bbg'))BK.tx=$('#bbg').value;BK.items.forEach((it,i)=>{const pe=$('#bkp'+i);if(pe)it.pt=pe.value;const e=$('#bkt'+i);if(e&&e.value!==it._r)it.title=e.value})}
 function bulkStep2(){
   BK.step=2;const y=sheet.scrollTop;
   open(`<h4>${BK.items.length}편 확인</h4>${BK.note?`<div class="msg" style="margin:0 0 8px">${esc(BK.note)}</div>`:''}${BK.items.map((it,i)=>{const src=it.thumb||(it.p==='yt'?ytThumb(vidOf(it)):'');
-    return `<div class="bki"><div class="bkn">${i+1}</div><div class="bkth">${src?`<img alt="" src="${esc(src)}" onerror="this.remove()">`:''}</div><div style="flex:1;min-width:0"><input class="inp" id="bkt${i}" value="${esc(it._r=it.title)}" placeholder="영상 제목" style="margin:0 0 4px"><div class="bks ${it.st==='warn'?'w':''}">${ICO[it.p]} ${it.st==='load'?'불러오는 중…':esc(it.err||('읽어옴'+(it.dur?' · '+esc(it.dur):'')))}</div><div class="grid" style="margin-top:4px">${LV.map(x=>`<button class="chip ${lvOf(it)===x?'on':''}" data-bkl="${i}:${x}">${x}</button>`).join('')}</div></div><div class="bka"><button data-bkm="${i}:-1" aria-label="위로">▲</button><button data-bkm="${i}:1" aria-label="아래로">▼</button><button data-bkx="${i}" aria-label="빼기">×</button></div></div>`}).join('')}
+    return `<div class="bki"><div class="bkn">${i+1}</div><div class="bkth">${src?`<img alt="" src="${esc(src)}" onerror="this.remove()">`:''}</div><div style="flex:1;min-width:0"><input class="inp" id="bkt${i}" value="${esc(it._r=it.title)}" placeholder="영상 제목" style="margin:0 0 4px"><div class="bks ${it.st==='warn'?'w':''}">${ICO[it.p]} ${it.st==='load'?'불러오는 중…':esc(it.err||('읽어옴'+(it.dur?' · '+esc(it.dur):'')))}</div><div class="grid" style="margin-top:4px">${LV.map(x=>`<button class="chip ${lvOf(it)===x?'on':''}" data-bkl="${i}:${x}">${x}</button>`).join('')}</div><input class="inp" id="bkp${i}" value="${esc(it.pt||'')}" placeholder="관리자 한마디 (선택)" style="margin:6px 0 0"></div><div class="bka"><button data-bkm="${i}:-1" aria-label="위로">▲</button><button data-bkm="${i}:1" aria-label="아래로">▼</button><button data-bkx="${i}" aria-label="빼기">×</button></div></div>`}).join('')}
   <div class="lab">목록에 나올 제목</div><input class="inp" id="bbn" value="${esc(BK.bn)}" placeholder="예: 배드민턴 기본 로테이션 1, 2탄">
   <div class="lab">카테고리 (묶음 전체에 적용 · 안 고르면 ‘기타’)</div><div class="grid">${S.cats.map(c=>`<button class="chip ${BK.cats.includes(c)?'on':''}" data-bkc="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+  <div class="lab">코치 (묶음 전체)</div><div class="grid">${[['','미지정'],['f','여자코치'],['m','남자코치']].map(([k,l])=>`<button class="chip${k?' c'+k:''} ${(BK.co||'')===k?'on':''}" data-bkco="${k}">${l}</button>`).join('')}</div>
+  <div class="lab">태그 (묶음 전체 · 선택 · 새 태그는 쉼표로 구분)</div>${tagCounts().length?`<div class="grid">${tagCounts().slice(0,12).map(([t])=>`<button class="chip ${BK.tg.includes(t)?'on':''}" data-bkt="${esc(t)}">${esc(t)}</button>`).join('')}</div>`:''}<input class="inp" id="bbg" value="${esc(BK.tx||'')}" placeholder="예: 로테이션, 복식" style="margin-top:8px">
   <div class="two stick"><button class="btn ghost" id="bkb">처음으로</button><button class="btn" id="bks">${BK.items.length}편 한 번에 등록</button></div>`);
   sheet.scrollTop=y;$('#bks').onclick=bulkSave;$('#bkb').onclick=()=>{bulkSync();bulkStep1(BK.items.map(i=>i.url).join('\n'))}
 }
@@ -335,11 +343,11 @@ async function bulkSave(){
   if(!bn)return toast('목록에 나올 제목을 입력해 주세요');
   if(BK.items.some(i=>i.st==='load'))return toast('아직 불러오는 중이에요. 잠시만 기다려 주세요');
   if(!DEMO&&navigator.onLine===false)return toast('인터넷에 연결되어 있지 않아요');
-  const cats=BK.cats.length?[...BK.cats]:[S.cats.includes('기타')?'기타':S.cats[0]],now=Date.now(),n=BK.items.length;let ok=0;
+  const cats=BK.cats.length?[...BK.cats]:[S.cats.includes('기타')?'기타':S.cats[0]],now=Date.now(),n=BK.items.length,tg=[...new Set([...BK.tg,...(BK.tx||'').split(',').map(x=>x.trim()).filter(Boolean)])];let ok=0;
   $('#bks').disabled=true;
   for(let i=0;i<n;i++){const it=BK.items[i];
-    const v={id:it.id,lv:lvOf(it),p:it.p,key:it.key,url:it.url,cats:[...cats],tags:it.tags||[],feat:false,pin:false,hidden:false,thumb:it.thumb||'',dur:durFmt(it.dur||'',1),pt:'',title:(it.title||'').trim()||(it.p==='yt'?'유튜브 레슨 영상':'인스타그램 레슨 영상'),ch:it.ch||'',bn,bo:i+1,created:now,order:now-i,views:0};
-    if(it.sub)v.sub=it.sub;if(it.igMeta)v.igMeta=it.igMeta;
+    const v={id:it.id,lv:lvOf(it),p:it.p,key:it.key,url:it.url,cats:[...cats],tags:tg.concat((it.tags||[]).filter(t=>!tg.includes(t))),feat:false,pin:false,hidden:false,thumb:it.thumb||'',dur:durFmt(it.dur||'',1),pt:(it.pt||'').trim(),title:(it.title||'').trim()||(it.p==='yt'?'유튜브 레슨 영상':'인스타그램 레슨 영상'),ch:it.ch||'',bn,bo:i+1,created:now,order:now-i,views:0};
+    if(BK.co)v.co=BK.co;if(it.sub)v.sub=it.sub;if(it.igMeta)v.igMeta=it.igMeta;
     try{await Promise.race([store.save(v),new Promise((_,j)=>setTimeout(()=>j({code:'timeout'}),12000))]);ok++;makeOg(v)}catch(e){}}
   if(DEMO)render();
   if(ok<n){$('#bks').disabled=false;BK.items=BK.items.filter(i=>!S.videos.some(x=>x.key===i.key));toast(ok?`${ok}편만 등록됐어요. 나머지를 다시 시도해 주세요`:'저장하지 못했어요. 로그인 상태와 인터넷을 확인해 주세요');if(ok)bulkStep2();return}
@@ -736,9 +744,9 @@ async function quickSave(share){
 /* ---------- 이벤트 ---------- */
 document.addEventListener('paste',e=>{if(!D||D.p!=='ig')return;const f=[...(e.clipboardData?.files||[])].find(x=>x.type.startsWith('image/'));if(f){e.preventDefault();onCapture(null,f)}});
 document.addEventListener('click',async e=>{
-  const t=e.target.closest('[data-o],[data-f],[data-c],[data-s],[data-x],[data-t],[data-more],[data-sortm],[data-cof],[data-recrop],[data-paste],[data-igre],[data-co],[data-lm],[data-adm],[data-new],[data-catm],[data-bk],[data-rs],[data-out],[data-inst],[data-ct],[data-tg],[data-tp],[data-tcl],[data-tx],[data-qt],[data-so],[data-sc],[data-close],[data-fc],[data-lf],[data-fl],[data-fo],[data-bnc],[data-bulk],[data-bnk],[data-bkl],[data-bkm],[data-bkc],[data-bkx],[data-ed],[data-pt],[data-pn],[data-ft],[data-mv],[data-rm],[data-cu],[data-cd],[data-cr],[data-cx],[data-reload]');
+  const t=e.target.closest('[data-o],[data-f],[data-c],[data-s],[data-x],[data-t],[data-more],[data-sortm],[data-cof],[data-recrop],[data-paste],[data-igre],[data-co],[data-lm],[data-adm],[data-new],[data-catm],[data-bk],[data-rs],[data-out],[data-inst],[data-ct],[data-tg],[data-tp],[data-tcl],[data-tx],[data-qt],[data-so],[data-sc],[data-close],[data-fc],[data-lf],[data-fl],[data-fo],[data-bnc],[data-bulk],[data-bnk],[data-bkl],[data-bkm],[data-bkc],[data-bkt],[data-bkco],[data-bkx],[data-ed],[data-pt],[data-pn],[data-ft],[data-mv],[data-rm],[data-cu],[data-cd],[data-cr],[data-cx],[data-reload]');
   if(!t)return;const d=t.dataset;
-  if(d.o!==undefined){e.preventDefault();openVideo(d.o);return}
+  if(d.o!==undefined){e.preventDefault();BACKBN=t.closest('.bun')?CURB:(sheet.contains(t)?BACKBN:null);openVideo(d.o);return}
   if(d.f){toggleFav(d.f);return}
   if(d.c!==undefined){S.cat=d.c;S.lim=PAGE;S.catOpen=false;close();render();return}
   if(d.sortm!==undefined){open(`<h4>정렬</h4><div class="grid">${[['new','최신'],['old','오래된'],['hit','인기']].map(([k,l])=>`<button class="chip ${S.sort===k?'on':''}" data-s="${k}">${l}</button>`).join('')}</div>`);return}
@@ -755,7 +763,7 @@ document.addEventListener('click',async e=>{
   if(d.more!==undefined){open(`<h4>카테고리</h4><div class="grid">${['전체',...S.cats].map(c=>`<button class="chip ${S.cat===c?'on':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>`);return}
   if(d.lm!==undefined){S.lim+=PAGE;render();return}
   if(d.reload!==undefined){location.reload();return}
-  if(d.close!==undefined){close();return}
+  if(d.close!==undefined){dismiss();return}
   if(d.adm!==undefined){adminMenu();return}
   if(d.new!==undefined){openForm();return}
   if(d.catm!==undefined){catManager();return}
@@ -778,6 +786,8 @@ document.addEventListener('click',async e=>{
   if(d.bnk!==undefined){openBundle(d.bnk);return}
   if(d.bkl){bulkSync();const[i,l]=d.bkl.split(':');BK.items[+i].lv=l;bulkStep2();return}
   if(d.bkm){bulkSync();const[i,k]=d.bkm.split(':').map(Number),j=i+k;if(j>=0&&j<BK.items.length){const a=BK.items;[a[i],a[j]]=[a[j],a[i]]}bulkStep2();return}
+  if(d.bkt){bulkSync();BK.tg=BK.tg.includes(d.bkt)?BK.tg.filter(x=>x!==d.bkt):[...BK.tg,d.bkt];bulkStep2();return}
+  if(d.bkco!==undefined){bulkSync();BK.co=d.bkco;bulkStep2();return}
   if(d.bkc){bulkSync();BK.cats=BK.cats.includes(d.bkc)?BK.cats.filter(x=>x!==d.bkc):[...BK.cats,d.bkc];bulkStep2();return}
   if(d.bkx!==undefined){bulkSync();BK.items.splice(+d.bkx,1);if(!BK.items.length){bulkStep1();return}bulkStep2();return}
   if(d.bnc){const i=$('#bnm');i.value=i.value===d.bnc?'':d.bnc;t.parentElement.querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',b.dataset.bnc===i.value));return}
@@ -804,7 +814,7 @@ if(DEMO)window.__T={S,quickStart,adminMenu,close};   // 시험용(데모 모드�
 render();
 const SHARING=/[?&]share=1/.test(location.search);
 if(SHARING){S.quick=true;open('<h4>공유한 영상 확인 중</h4><div class="msg">잠시만 기다려 주세요…</div>')}
-store.init().then(()=>{render();const m=location.search.match(/[?&]v=([\w-]+)/);if(SHARING)quickStart();else if(m){S.keepUrl=true;openVideo(m[1]);S.keepUrl=false}}).catch(e=>{S.err=e;S.loaded=true;render()});
+store.init().then(()=>{render();const m=location.search.match(/[?&]v=([\w-]+)/),bm=location.search.match(/[?&]b=([^&#]+)/);if(SHARING)quickStart();else if(m){S.keepUrl=true;openVideo(m[1]);S.keepUrl=false}else if(bm){let n='';try{n=decodeURIComponent(bm[1])}catch{}if(n){S.keepUrl=true;openBundle(n);S.keepUrl=false}}}).catch(e=>{S.err=e;S.loaded=true;render()});
 </script>
 </body>
 </html>

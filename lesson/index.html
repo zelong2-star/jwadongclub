@@ -346,7 +346,7 @@ async function probe(u){
 }
 function formBody(){
   const src=D.thumb||(D.p==='yt'?ytThumb(vidOf(D)):'');
-  $('#fm').innerHTML=`<div class="pv"><div class="th ig" id="pvth">${tile(D.id)}${src?`<img alt="" src="${esc(src)}" onerror="this.remove()">`:''}</div><div style="flex:1;min-width:0"><span class="pl">${ICO[D.p]}${D.p==='yt'?'유튜브':'인스타그램'}</span><label class="btn ghost sm" style="margin-top:8px;cursor:pointer">${D.p==='ig'?'캡처 올리기 · 제목 자동':'대표 이미지 선택'}<input id="img" type="file" accept="image/*" hidden></label></div></div>
+  $('#fm').innerHTML=`<div class="pv"><div class="th ig" id="pvth">${tile(D.id)}${src?`<img alt="" src="${esc(src)}" onerror="this.remove()">`:''}</div><div style="flex:1;min-width:0"><span class="pl">${ICO[D.p]}${D.p==='yt'?'유튜브':'인스타그램'}</span><label class="btn ghost sm" style="margin-top:8px;cursor:pointer">${D.p==='ig'?'캡처 올리기 · 제목 자동':'대표 이미지 선택'}<input id="img" type="file" accept="image/*" hidden></label><button class="btn ghost sm" style="margin:6px 0 0" data-paste>캡처 붙여넣기</button>${LASTCAP&&LASTCAP.key===D.key&&D.thumb?'<button class="btn ghost sm" style="margin:6px 0 0" data-recrop>자르기 다듬기</button>':''}</div></div>
   <div class="lab">제목</div><input class="inp" id="ttl" value="${esc(D.title)}" placeholder="영상 제목">
   <div class="lab">부제 (선택)</div><input class="inp" id="sub" value="${esc(D.sub||'')}" placeholder="제목 아래 한 줄 설명">
   <div class="lab">채널명 · 계정명</div><input class="inp" id="chn" value="${esc(D.ch)}" placeholder="채널명">
@@ -396,6 +396,13 @@ async function ocrTitle(file){   // 제목만 읽어요 (사진은 건드리지 
 }
 // ── 대표 이미지 맞추기: 인스타그램 격자처럼 3:4 틀 안에서 끌어서 위치, 두 손가락·막대로 크기 조절 ──
 const IGW=360,IGH=480;
+let LASTCAP=null;   // 방금 올린 캡처 (다듬기용)
+function autoCrop(file){return new Promise(res=>{   // 3:4 틀을 꽉 채워서 가운데를 자동으로 잘라요
+  const url=URL.createObjectURL(file),im=new Image();
+  im.onerror=()=>{URL.revokeObjectURL(url);res(null)};
+  im.onload=()=>{const c=document.createElement('canvas');c.width=IGW;c.height=IGH;const g=c.getContext('2d'),k=Math.max(IGW/im.naturalWidth,IGH/im.naturalHeight),w=im.naturalWidth*k,h=im.naturalHeight*k;
+    g.fillStyle='#26352c';g.fillRect(0,0,IGW,IGH);g.imageSmoothingQuality='high';g.drawImage(im,(IGW-w)/2,(IGH-h)/2,w,h);URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',.8))};
+  im.src=url})}
 function cropEditor(file){return new Promise(res=>{   // 사진은 <img>로 바로 보여줘요 (큰 캔버스를 안 써서 폰에서도 안 비어요)
   const url=URL.createObjectURL(file),im=new Image();
   im.onerror=()=>{URL.revokeObjectURL(url);toast('이미지를 읽지 못했어요');res(null)};
@@ -423,11 +430,12 @@ function cropEditor(file){return new Promise(res=>{   // 사진은 <img>로 바�
     g.fillStyle='#26352c';g.fillRect(0,0,IGW,IGH);g.imageSmoothingQuality='high';g.drawImage(im,IGW/2+x*k-w/2,IGH/2+y*k-h/2,w,h);done(c.toDataURL('image/jpeg',.8))};
   };
   im.src=url})}
-async function onCapture(e){
-  const f=e.target.files[0];if(!f||!D)return;e.target.value='';
+async function onCapture(e,file){
+  const f=file||e.target.files[0];if(!f||!D)return;if(!file)e.target.value='';
   const key=D.key,quick=S.quick;
   if(D.p!=='ig'){try{D.thumb=await shrink(f);$('#pvth').innerHTML=tile(D.id)+`<img alt="" src="${D.thumb}">`}catch{toast('이미지를 읽지 못했어요')}return}
-  const out=await cropEditor(f);if(!out||!D||D.key!==key)return;      // 취소하면 아무것도 바꾸지 않아요
+  LASTCAP={f,key};
+  const out=await autoCrop(f);if(!out||!D||D.key!==key){toast('이미지를 읽지 못했어요');return}      // 바로 자동으로 잘라요. 마음에 안 들면 ‘자르기 다듬기’
   if(quick)qsync();else{const t=$('#ttl');if(t){D.title=t.value;D.sub=$('#sub').value}}
   D.thumb=out;
   if(quick)quickBody('캡처에서 제목을 읽는 중이에요… 처음엔 몇 초 걸려요.');else{formBody();const l=$('#lmsg');if(l){l.className='msg';l.textContent='캡처에서 제목을 읽는 중이에요… 처음엔 몇 초 걸려요.'}}
@@ -575,7 +583,7 @@ function qsync(){if($('#qt')){D.title=$('#qt').value;D.ch=$('#qc').value;D.pt=$(
 function quickBody(msg,err){
   if(!D)return;
   const src=D.thumb||(D.p==='yt'?ytThumb(vidOf(D)):'');
-  open(`<h4>영상 등록</h4><div class="pv" style="margin-top:0"><div class="th ig" id="pvth">${tile(D.id)}${src?`<img alt="" src="${esc(src)}" onerror="this.remove()">`:''}</div><div style="flex:1;min-width:0"><span class="pl">${ICO[D.p]}${D.p==='yt'?'유튜브':'인스타그램'}</span>${D.p==='ig'?'<label class="btn ghost sm" style="margin-top:8px;cursor:pointer">캡처 올리기 · 제목 자동<input id="img" type="file" accept="image/*" hidden></label>':''}</div></div><div class="msg ${err?'err':''}" id="qmsg">${esc(msg||'')}</div>
+  open(`<h4>영상 등록</h4><div class="pv" style="margin-top:0"><div class="th ig" id="pvth">${tile(D.id)}${src?`<img alt="" src="${esc(src)}" onerror="this.remove()">`:''}</div><div style="flex:1;min-width:0"><span class="pl">${ICO[D.p]}${D.p==='yt'?'유튜브':'인스타그램'}</span>${D.p==='ig'?'<label class="btn ghost sm" style="margin-top:8px;cursor:pointer">캡처 올리기 · 제목 자동<input id="img" type="file" accept="image/*" hidden></label><button class="btn ghost sm" style="margin:6px 0 0" data-paste>캡처 붙여넣기</button>'+(LASTCAP&&LASTCAP.key===D.key&&D.thumb?'<button class="btn ghost sm" style="margin:6px 0 0" data-recrop>자르기 다듬기</button>':''):''}</div></div><div class="msg ${err?'err':''}" id="qmsg">${esc(msg||'')}</div>
   <div class="lab">제목</div><input class="inp" id="qt" value="${esc(D.title)}" placeholder="영상 제목 (비워도 돼요)">
   <div class="lab">부제 (선택)</div><input class="inp" id="qs" value="${esc(D.sub||'')}" placeholder="제목 아래 한 줄 설명">
   <div class="lab">채널명 · 계정명</div><input class="inp" id="qc" value="${esc(D.ch)}" placeholder="채널명">
@@ -615,13 +623,18 @@ async function quickSave(share){
 }
 
 /* ---------- 이벤트 ---------- */
+document.addEventListener('paste',e=>{if(!D||D.p!=='ig')return;const f=[...(e.clipboardData?.files||[])].find(x=>x.type.startsWith('image/'));if(f){e.preventDefault();onCapture(null,f)}});
 document.addEventListener('click',async e=>{
-  const t=e.target.closest('[data-o],[data-f],[data-c],[data-s],[data-x],[data-t],[data-more],[data-sortm],[data-cof],[data-co],[data-lm],[data-adm],[data-new],[data-catm],[data-bk],[data-rs],[data-out],[data-inst],[data-ct],[data-tg],[data-tp],[data-tcl],[data-tx],[data-qt],[data-so],[data-sc],[data-close],[data-fc],[data-lf],[data-fl],[data-fo],[data-ed],[data-pt],[data-pn],[data-ft],[data-mv],[data-rm],[data-cu],[data-cd],[data-cr],[data-cx],[data-reload]');
+  const t=e.target.closest('[data-o],[data-f],[data-c],[data-s],[data-x],[data-t],[data-more],[data-sortm],[data-cof],[data-recrop],[data-paste],[data-co],[data-lm],[data-adm],[data-new],[data-catm],[data-bk],[data-rs],[data-out],[data-inst],[data-ct],[data-tg],[data-tp],[data-tcl],[data-tx],[data-qt],[data-so],[data-sc],[data-close],[data-fc],[data-lf],[data-fl],[data-fo],[data-ed],[data-pt],[data-pn],[data-ft],[data-mv],[data-rm],[data-cu],[data-cd],[data-cr],[data-cx],[data-reload]');
   if(!t)return;const d=t.dataset;
   if(d.o!==undefined){e.preventDefault();openVideo(d.o);return}
   if(d.f){toggleFav(d.f);return}
   if(d.c!==undefined){S.cat=d.c;S.lim=PAGE;S.catOpen=false;close();render();return}
   if(d.sortm!==undefined){open(`<h4>정렬</h4><div class="grid">${[['new','최신'],['old','오래된'],['hit','인기']].map(([k,l])=>`<button class="chip ${S.sort===k?'on':''}" data-s="${k}">${l}</button>`).join('')}</div>`);return}
+  if(d.paste!==undefined){if(!D)return;try{const it=await navigator.clipboard.read();for(const x of it){const ty=x.types.find(y=>y.startsWith('image/'));if(ty){const b=await x.getType(ty);onCapture(null,new File([b],'cap.'+ty.split('/')[1],{type:ty}));return}}toast('복사된 캡처가 없어요. 캡처 후 다시 눌러주세요')}catch{toast('붙여넣기가 막혔어요. 입력칸을 길게 눌러 붙여넣기 해주세요')}return}
+  if(d.recrop!==undefined){const L=LASTCAP;if(!L||!D)return;const key=D.key,quick=S.quick;const out=await cropEditor(L.f);if(!out||!D||D.key!==key)return;
+    if(quick)qsync();else{const t=$('#ttl');if(t){D.title=t.value;D.sub=$('#sub').value}}
+    D.thumb=out;if(quick)quickBody();else formBody();return}
   if(d.cof!==undefined){S.co=d.cof;S.lim=PAGE;render();return}
   if(d.co!==undefined){D.co=d.co;t.parentNode.querySelectorAll('[data-co]').forEach(x=>x.classList.toggle('on',x===t));return}
   if(d.s){S.sort=d.s;close();render();return}

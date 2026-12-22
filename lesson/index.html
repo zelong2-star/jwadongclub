@@ -92,7 +92,7 @@ svg{display:block}
 .pv{display:flex;gap:12px;margin-top:14px;padding:10px;border:1px solid var(--line);border-radius:12px;align-items:flex-start}.pv .th{width:112px;height:80px;flex:0 0 auto}
 .share{background:var(--soft);border-radius:12px;padding:12px;font-size:14.5px;line-height:1.6;white-space:pre-wrap;margin-top:10px;word-break:break-all}
 .det .th{aspect-ratio:16/9;border-radius:12px}.det h5{font-size:20px;font-weight:800;line-height:1.35;margin:14px 0 6px}
-.bun .brow{display:flex;align-items:center;gap:8px}.bun .brow .row{flex:1;min-width:0}.bno{flex:none;width:26px;height:26px;border-radius:50%;background:#D9DFD6;color:#1c2a22;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center}.bun .cur .bno{background:#1F6B45;color:#fff}.bun .cur .row{background:#E9F3EC;border-radius:10px;padding-left:8px;padding-right:8px}.rel{margin-top:18px}.rel h6{font-size:16px;font-weight:800;margin:0 0 4px}.rel .row{padding:12px 0}.rel .row .th{width:104px;height:78px}.rel .row h3{font-size:15.5px}
+.bki{display:flex;gap:8px;background:#fff;border-radius:12px;padding:8px;margin-bottom:8px;align-items:flex-start}.bkn{flex:none;width:22px;height:22px;border-radius:50%;background:#1F6B45;color:#fff;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;margin-top:6px}.bkth{flex:none;width:54px;height:72px;border-radius:6px;background:#D9DFD6;overflow:hidden}.bkth img{width:100%;height:100%;object-fit:cover}.bks{font-size:12px;color:#1F6B45}.bks.w{color:#b3412f}.bka{display:flex;flex-direction:column;gap:4px}.bka button{width:32px;height:30px;border-radius:8px;border:1px solid #cfd6cc;background:#fff;font-size:14px}.bun .brow{display:flex;align-items:center;gap:8px}.bun .brow .row{flex:1;min-width:0}.bno{flex:none;width:26px;height:26px;border-radius:50%;background:#D9DFD6;color:#1c2a22;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center}.bun .cur .bno{background:#1F6B45;color:#fff}.bun .cur .row{background:#E9F3EC;border-radius:10px;padding-left:8px;padding-right:8px}.rel{margin-top:18px}.rel h6{font-size:16px;font-weight:800;margin:0 0 4px}.rel .row{padding:12px 0}.rel .row .th{width:104px;height:78px}.rel .row h3{font-size:15.5px}
 .th.ig{aspect-ratio:3/4}.row .th.ig{width:92px;height:122px}.rc.ig{flex-basis:40%;max-width:170px}.rc .th.ig{aspect-ratio:3/4}.det .th.ig{width:64%;margin:0 auto}.pv .th.ig{width:84px;height:112px}.rel .row .th.ig{width:78px;height:104px}
 .ced{position:fixed;inset:0;z-index:90;background:rgba(10,20,14,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;color:#fff;touch-action:none}.cet{font-size:17px;font-weight:800}.ceh{font-size:13px;color:#cfd8d2;text-align:center}
 .cef{position:relative;overflow:hidden;border-radius:12px;background:#26352c;outline:2px solid rgba(255,255,255,.8);touch-action:none;cursor:grab}.cef img{position:absolute;left:0;top:0;max-width:none;pointer-events:none;user-select:none;-webkit-user-drag:none}
@@ -239,7 +239,7 @@ function visible(){
   if(S.lv)a=a.filter(v=>lvOf(v)===S.lv);
   if(S.tag)a=a.filter(v=>(v.tags||[]).includes(S.tag));
   if(S.co)a=a.filter(v=>v.co===S.co);
-  a=a.filter(v=>(S.cat==='전체'||v.cats.includes(S.cat))&&(!q||[v.title,v.ch,(v.cats||[]).join(' '),(v.tags||[]).join(' '),v.pt].join(' ').toLowerCase().includes(q)));
+  a=a.filter(v=>(S.cat==='전체'||v.cats.includes(S.cat))&&(!q||[v.title,v.bn||'',v.ch,(v.cats||[]).join(' '),(v.tags||[]).join(' '),v.pt].join(' ').toLowerCase().includes(q)));
   if(S.tab!=='recent'){a=a.slice();if(S.sort==='new')a.sort(byOrder);else if(S.sort==='old')a.sort((x,y)=>(y.pin?1:0)-(x.pin?1:0)||x.order-y.order);else a.sort((x,y)=>(y.views||0)-(x.views||0))}
   return a;
 }
@@ -259,7 +259,7 @@ function render(){
   if(S.err)list=`<div class="empty"><b>목록을 불러오지 못했어요</b>인터넷 연결을 확인하고 다시 시도해 주세요.<div style="margin-top:14px"><button class="btn sm" data-reload style="max-width:200px;margin:auto">다시 불러오기</button></div></div>`;
   else if(!S.loaded)list=[1,2,3,4].map(()=>'<div class="skel"><i class="a"></i><i class="b"></i></div>').join('');
   else if(!a.length)list=`<div class="empty"><b>${S.q?'검색 결과가 없어요':S.tab==='fav'?'즐겨찾기한 영상이 없어요':S.tab==='recent'?'아직 본 영상이 없어요':'아직 등록된 영상이 없어요'}</b>${S.q?'다른 단어로 찾아보거나 카테고리를 “전체”로 바꿔 보세요.':S.tab==='fav'?'영상 오른쪽의 별 버튼을 눌러 저장해 보세요.':S.tab==='recent'?'영상을 열어 보면 여기에 기록돼요.':'곧 레슨 영상이 올라옵니다.'}</div>`;
-  else list=a.slice(0,S.lim).map(rowHtml).join('')+(a.length>S.lim?'<div class="more"><button class="btn ghost" data-lm style="margin:0">영상 '+(a.length-S.lim)+'개 더보기</button></div><div class="sent" id="sent"></div>':'');
+  else{const G=groupList(a);list=G.slice(0,S.lim).map(g=>g.bundle?bundleRow(g):rowHtml(g)).join('')+(G.length>S.lim?'<div class="more"><button class="btn ghost" data-lm style="margin:0">영상 '+(G.length-S.lim)+'개 더보기</button></div><div class="sent" id="sent"></div>':'')}
   const srH=`<div class="sr ${S.q?'has':''} ${HD==='1'?'cp':''}">${ICO.search}<input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="제목·채널·태그로 검색" value="${esc(S.q)}"><button class="x" data-x aria-label="검색어 지우기">${ICO.x}</button></div>`;
   const adm=isAdmin()?`<button class="admb" data-adm>관리</button>`:'';
   const logo=`<img class="logo ${HD!=='0'?'sm':''}" id="logo" src="logo.jpg" alt="좌동초심">`;
@@ -286,9 +286,68 @@ let taps=0,tt;function logoTap(){taps++;clearTimeout(tt);tt=setTimeout(()=>taps=
 if(location.hash==='#admin')setTimeout(()=>{adminEntry()},600);
 
 /* ---------- 영상 상세 ---------- */
+
+const bsort=(x,y)=>(x.bo??1e9)-(y.bo??1e9)||(x.created||0)-(y.created||0);
+function groupList(a){const seen=new Set(),o=[];for(const v of a){if(!v.bn){o.push(v);continue}if(seen.has(v.bn))continue;seen.add(v.bn);o.push({bundle:v.bn,m:a.filter(x=>x.bn===v.bn)})}return o}
+function bundleRow(g){const m=g.m.slice().sort(bsort),f=m[0],lvl=LV.filter(l=>m.some(x=>lvOf(x)===l)),cats=[...new Set(m.flatMap(x=>x.cats||[]))].slice(0,4),nw=m.reduce((p,x)=>(x.created||0)>(p.created||0)?x:p);
+  const th=thumb(f).replace('data-o="'+f.id+'"','data-bnk="'+esc(g.bundle)+'"').replace(/<span class="du">.*?<\/span>/,'');
+  return `<div class="row bnr">${th}<button class="bd" data-bnk="${esc(g.bundle)}"><h3>${lvl.map(l=>`<span class="lv l${LV.indexOf(l)}">${l}</span>`).join('')}${esc(g.bundle)}</h3><div class="m"><span class="bdg">묶음 ${m.length}편</span></div><div class="d">${label(nw.created)}</div><div class="ct">${cats.map(c=>`<i>${esc(c)}</i>`).join('')}</div></button></div>`}
+function openBundle(bn){const m=S.videos.filter(x=>x.bn===bn&&(isAdmin()||!x.hidden)).sort(bsort);if(!m.length)return;
+  open(`<div class="det"><h5>${esc(bn)}</h5><div class="m" style="margin-bottom:6px"><span class="bdg">묶음 ${m.length}편</span></div><div class="rel bun" style="margin-top:8px">${m.map((x,i)=>`<div class="brow"><span class="bno">${i+1}</span>${rowHtml(x)}</div>`).join('')}</div></div>`);sheet.scrollTop=0}
+// ── 링크 여러 개를 묶음으로 한 번에 등록 ──
+let BK=null;
+function openBulk(){BK={items:[],bn:'',cats:[]};bulkStep1()}
+function bulkStep1(t){if(BK)BK.step=1;open(`<h4>묶음으로 한 번에 등록</h4><div class="lab">링크 붙여넣기 (여러 개 · 줄 바꿈이나 카톡 글 통째로)</div><textarea class="inp" id="bkl" style="height:120px;font-family:inherit" placeholder="유튜브·인스타 링크를 여러 개 붙여넣어 주세요">${esc(t||'')}</textarea><div class="msg" id="bkm" style="margin:8px 0">링크를 붙여넣고 아래 버튼을 눌러 주세요.</div><button class="btn" id="bkr">링크 읽어오기</button>`);$('#bkr').onclick=bulkRead}
+async function igFetch(url){
+  if(DEMO){await new Promise(x=>setTimeout(x,500));return{ok:1,d:{code:'DEMO',caption:'[시험용 가짜 데이터] 공격 대형 전환 요령\n초보자도 따라 하는 포지션 이동 #로테이션 #초보',hashtags:['로테이션','초보'],name:'shuttle.daily',user:'shuttle.daily',dur:45}}}
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),50000);
+  try{const r=await fetch(SHARE+'/ig',{method:'POST',signal:c.signal,headers:{'content-type':'application/json'},body:JSON.stringify({url,token:await store.token()})});const j=await r.json().catch(()=>({err:'bad'}));if(!r.ok)j.ok=0;return j}finally{clearTimeout(t)}}
+async function bulkLoad(it){
+  try{
+    if(it.p==='yt'){const[m,d]=await Promise.allSettled([ytMeta(it.r),ytDur(it.r.vid)]);if(m.status==='fulfilled'){it.title=m.value.title||'';it.ch=m.value.ch||''}if(d.status==='fulfilled'&&d.value)it.dur=d.value;it.st=it.title?'ok':'warn';if(!it.title)it.err='제목을 직접 써 주세요'}
+    else{const j=await igFetch(it.url);
+      if(!j.ok){it.st='warn';it.err=IGMSG[j.err]||'자동으로 읽지 못했어요. 제목을 직접 써 주세요'}
+      else{const g=igGuess(j.d);it.title=g.title;it.sub=g.sub;it.ch=j.d.name||j.d.user||'';it.dur=secFmt(j.d.dur);it.tags=g.tags;if(g.lv)it.lv=g.lv;it.igMeta={user:j.d.user,name:j.d.name,ts:j.d.ts,views:j.d.views,code:j.d.code};
+        if(j.d.img){try{const f=new File([await(await fetch(j.d.img)).blob()],'ig.jpg',{type:'image/jpeg'});it.thumb=await autoCrop(f)||''}catch{}}
+        it.st=it.title?'ok':'warn';if(!it.title)it.err='제목을 직접 써 주세요'}}
+  }catch{it.st='warn';it.err='자동으로 읽지 못했어요. 제목을 직접 써 주세요'}
+  if(BK&&BK.step===2&&BK.items.includes(it)){bulkSync();bulkStep2()}
+}
+async function bulkRead(){
+  const urls=($('#bkl').value.match(/https?:\/\/[^\s<>"']+/g)||[]),seen=new Set(),items=[];let dup=0,bad=0;
+  for(const u of urls){const r=normalize(u);if(!r){bad++;continue}if(seen.has(r.key))continue;seen.add(r.key);if(S.videos.some(x=>x.key===r.key)){dup++;continue}items.push({r,id:r.key.replace(':','_'),p:r.p,key:r.key,url:r.url,title:'',ch:'',dur:'',thumb:'',lv:'초심',tags:[],st:'load'})}
+  if(!items.length){$('#bkm').className='msg err';$('#bkm').textContent=urls.length?`등록할 새 링크가 없어요.${dup?` (이미 등록된 영상 ${dup}개)`:''}${bad?` (지원하지 않는 링크 ${bad}개)`:''}`:'링크를 찾지 못했어요. 유튜브·인스타 링크를 붙여넣어 주세요.';return}
+  BK.items=items;BK.note=(dup?`이미 등록된 영상 ${dup}개는 뺐어요. `:'')+(bad?`지원하지 않는 링크 ${bad}개는 뺐어요.`:'');bulkStep2();
+  items.filter(i=>i.p==='yt').forEach(bulkLoad);(async()=>{for(const i of items.filter(i=>i.p==='ig'))await bulkLoad(i)})()
+}
+function bulkSync(){if(!BK||!$('#bbn'))return;BK.bn=$('#bbn').value;BK.items.forEach((it,i)=>{const e=$('#bkt'+i);if(e&&e.value!==it._r)it.title=e.value})}
+function bulkStep2(){
+  BK.step=2;const y=sheet.scrollTop;
+  open(`<h4>${BK.items.length}편 확인</h4>${BK.note?`<div class="msg" style="margin:0 0 8px">${esc(BK.note)}</div>`:''}${BK.items.map((it,i)=>{const src=it.thumb||(it.p==='yt'?ytThumb(vidOf(it)):'');
+    return `<div class="bki"><div class="bkn">${i+1}</div><div class="bkth">${src?`<img alt="" src="${esc(src)}" onerror="this.remove()">`:''}</div><div style="flex:1;min-width:0"><input class="inp" id="bkt${i}" value="${esc(it._r=it.title)}" placeholder="영상 제목" style="margin:0 0 4px"><div class="bks ${it.st==='warn'?'w':''}">${ICO[it.p]} ${it.st==='load'?'불러오는 중…':esc(it.err||('읽어옴'+(it.dur?' · '+esc(it.dur):'')))}</div><div class="grid" style="margin-top:4px">${LV.map(x=>`<button class="chip ${lvOf(it)===x?'on':''}" data-bkl="${i}:${x}">${x}</button>`).join('')}</div></div><div class="bka"><button data-bkm="${i}:-1" aria-label="위로">▲</button><button data-bkm="${i}:1" aria-label="아래로">▼</button><button data-bkx="${i}" aria-label="빼기">×</button></div></div>`}).join('')}
+  <div class="lab">목록에 나올 제목</div><input class="inp" id="bbn" value="${esc(BK.bn)}" placeholder="예: 배드민턴 기본 로테이션 1, 2탄">
+  <div class="lab">카테고리 (묶음 전체에 적용 · 안 고르면 ‘기타’)</div><div class="grid">${S.cats.map(c=>`<button class="chip ${BK.cats.includes(c)?'on':''}" data-bkc="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+  <div class="two stick"><button class="btn ghost" id="bkb">처음으로</button><button class="btn" id="bks">${BK.items.length}편 한 번에 등록</button></div>`);
+  sheet.scrollTop=y;$('#bks').onclick=bulkSave;$('#bkb').onclick=()=>{bulkSync();bulkStep1(BK.items.map(i=>i.url).join('\n'))}
+}
+async function bulkSave(){
+  bulkSync();const bn=BK.bn.trim().slice(0,60);
+  if(!bn)return toast('목록에 나올 제목을 입력해 주세요');
+  if(BK.items.some(i=>i.st==='load'))return toast('아직 불러오는 중이에요. 잠시만 기다려 주세요');
+  if(!DEMO&&navigator.onLine===false)return toast('인터넷에 연결되어 있지 않아요');
+  const cats=BK.cats.length?[...BK.cats]:[S.cats.includes('기타')?'기타':S.cats[0]],now=Date.now(),n=BK.items.length;let ok=0;
+  $('#bks').disabled=true;
+  for(let i=0;i<n;i++){const it=BK.items[i];
+    const v={id:it.id,lv:lvOf(it),p:it.p,key:it.key,url:it.url,cats:[...cats],tags:it.tags||[],feat:false,pin:false,hidden:false,thumb:it.thumb||'',dur:durFmt(it.dur||'',1),pt:'',title:(it.title||'').trim()||(it.p==='yt'?'유튜브 레슨 영상':'인스타그램 레슨 영상'),ch:it.ch||'',bn,bo:i+1,created:now,order:now-i,views:0};
+    if(it.sub)v.sub=it.sub;if(it.igMeta)v.igMeta=it.igMeta;
+    try{await Promise.race([store.save(v),new Promise((_,j)=>setTimeout(()=>j({code:'timeout'}),12000))]);ok++;makeOg(v)}catch(e){}}
+  if(DEMO)render();
+  if(ok<n){$('#bks').disabled=false;BK.items=BK.items.filter(i=>!S.videos.some(x=>x.key===i.key));toast(ok?`${ok}편만 등록됐어요. 나머지를 다시 시도해 주세요`:'저장하지 못했어요. 로그인 상태와 인터넷을 확인해 주세요');if(ok)bulkStep2();return}
+  BK=null;S.cat='전체';S.tab='all';S.q='';S.lv='';S.co='';scrollTo(0,0);close();render();toast(`${n}편을 묶음으로 등록했어요`)
+}
 const bundleOf=v=>v&&v.bn?S.videos.filter(x=>x.bn===v.bn&&(isAdmin()||!x.hidden)).sort((a,b)=>(a.bo??1e9)-(b.bo??1e9)||(a.created||0)-(b.created||0)):[];
 const bundleNames=()=>[...new Set(S.videos.map(x=>x.bn).filter(Boolean))];
-const bundleForm=()=>`<div class="lab">묶음 (선택 · 같이 보면 좋은 영상끼리 같은 이름)</div>${bundleNames().length?`<div class="grid">${bundleNames().map(n=>`<button class="chip ${D.bn===n?'on':''}" data-bnc="${esc(n)}">${esc(n)}</button>`).join('')}</div>`:''}<input class="inp" id="bnm" value="${esc(D.bn||'')}" placeholder="예: 로테이션 (비우면 묶음 없음)"><input class="inp" id="bno" value="${D.bo??''}" placeholder="묶음 안 순서 (비우면 맨 뒤)" inputmode="numeric" style="margin-top:6px">`;
+const bundleForm=()=>`<div class="lab">묶음 제목 (선택 · 같은 제목끼리 목록에 한 항목으로 묶여요)</div>${bundleNames().length?`<div class="grid">${bundleNames().map(n=>`<button class="chip ${D.bn===n?'on':''}" data-bnc="${esc(n)}">${esc(n)}</button>`).join('')}</div>`:''}<input class="inp" id="bnm" value="${esc(D.bn||'')}" placeholder="예: 로테이션 (비우면 묶음 없음)"><input class="inp" id="bno" value="${D.bo??''}" placeholder="묶음 안 순서 (비우면 맨 뒤)" inputmode="numeric" style="margin-top:6px">`;
 function bundleRead(){const n=($('#bnm').value||'').trim().slice(0,30);if(!n){delete D.bn;delete D.bo;return}D.bn=n;const o=parseInt($('#bno').value,10);if(o>0)D.bo=o;else{const m=S.videos.filter(x=>x.bn===n&&x.id!==D.id).map(x=>x.bo||0);D.bo=(m.length?Math.max(...m):0)+1}}
 function related(v){   // 태그가 같으면 3점, 카테고리가 같으면 2점, 같은 등급이면 1점 — 점수 높은 순 4개
   const tg=new Set(v.tags||[]),ct=new Set(v.cats||[]);
@@ -323,7 +382,7 @@ function adminEntry(){
   const go=async()=>{try{$('#lgo').disabled=true;await store.login($('#em').value.trim(),$('#pw').value);close();render();toast('관리자로 로그인했어요');setTimeout(adminMenu,300)}catch(e){$('#lerr').textContent='로그인에 실패했어요. 이메일과 비밀번호를 확인해 주세요.';$('#lgo').disabled=false}};
   $('#lgo').onclick=go;$('#pw').onkeydown=e=>{if(e.key==='Enter')go()};
 }
-function adminMenu(){open(`<h4>관리</h4><button class="btn" data-new>영상 등록</button><button class="btn ghost" data-catm>카테고리 관리</button><div class="two"><button class="btn ghost sm" data-bk>전체 백업</button><button class="btn ghost sm" data-rs>복원</button></div><button class="btn ghost sm" data-out>로그아웃</button>${standalone()?'':'<button class="btn lime sm" data-inst>앱으로 설치 (공유로 간편 등록)</button>'}`)}
+function adminMenu(){open(`<h4>관리</h4><button class="btn" data-new>영상 등록</button><button class="btn" data-bulk>묶음으로 한 번에 등록</button><button class="btn ghost" data-catm>카테고리 관리</button><div class="two"><button class="btn ghost sm" data-bk>전체 백업</button><button class="btn ghost sm" data-rs>복원</button></div><button class="btn ghost sm" data-out>로그아웃</button>${standalone()?'':'<button class="btn lime sm" data-inst>앱으로 설치 (공유로 간편 등록)</button>'}`)}
 const slug=()=>Math.random().toString(36).slice(2,10);
 let D=null;
 function openForm(v){
@@ -677,7 +736,7 @@ async function quickSave(share){
 /* ---------- 이벤트 ---------- */
 document.addEventListener('paste',e=>{if(!D||D.p!=='ig')return;const f=[...(e.clipboardData?.files||[])].find(x=>x.type.startsWith('image/'));if(f){e.preventDefault();onCapture(null,f)}});
 document.addEventListener('click',async e=>{
-  const t=e.target.closest('[data-o],[data-f],[data-c],[data-s],[data-x],[data-t],[data-more],[data-sortm],[data-cof],[data-recrop],[data-paste],[data-igre],[data-co],[data-lm],[data-adm],[data-new],[data-catm],[data-bk],[data-rs],[data-out],[data-inst],[data-ct],[data-tg],[data-tp],[data-tcl],[data-tx],[data-qt],[data-so],[data-sc],[data-close],[data-fc],[data-lf],[data-fl],[data-fo],[data-bnc],[data-ed],[data-pt],[data-pn],[data-ft],[data-mv],[data-rm],[data-cu],[data-cd],[data-cr],[data-cx],[data-reload]');
+  const t=e.target.closest('[data-o],[data-f],[data-c],[data-s],[data-x],[data-t],[data-more],[data-sortm],[data-cof],[data-recrop],[data-paste],[data-igre],[data-co],[data-lm],[data-adm],[data-new],[data-catm],[data-bk],[data-rs],[data-out],[data-inst],[data-ct],[data-tg],[data-tp],[data-tcl],[data-tx],[data-qt],[data-so],[data-sc],[data-close],[data-fc],[data-lf],[data-fl],[data-fo],[data-bnc],[data-bulk],[data-bnk],[data-bkl],[data-bkm],[data-bkc],[data-bkx],[data-ed],[data-pt],[data-pn],[data-ft],[data-mv],[data-rm],[data-cu],[data-cd],[data-cr],[data-cx],[data-reload]');
   if(!t)return;const d=t.dataset;
   if(d.o!==undefined){e.preventDefault();openVideo(d.o);return}
   if(d.f){toggleFav(d.f);return}
@@ -715,6 +774,12 @@ document.addEventListener('click',async e=>{
   if(d.lf!==undefined){S.lv=d.lf;S.lim=PAGE;render();return}
   if(d.fl){D.lv=d.fl;t.parentElement.querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',b.dataset.fl===d.fl));return}
   if(d.fc){const c=d.fc;D.cats=D.cats.includes(c)?D.cats.filter(x=>x!==c):[...D.cats,c];t.classList.toggle('on');return}
+  if(d.bulk!==undefined){openBulk();return}
+  if(d.bnk!==undefined){openBundle(d.bnk);return}
+  if(d.bkl){bulkSync();const[i,l]=d.bkl.split(':');BK.items[+i].lv=l;bulkStep2();return}
+  if(d.bkm){bulkSync();const[i,k]=d.bkm.split(':').map(Number),j=i+k;if(j>=0&&j<BK.items.length){const a=BK.items;[a[i],a[j]]=[a[j],a[i]]}bulkStep2();return}
+  if(d.bkc){bulkSync();BK.cats=BK.cats.includes(d.bkc)?BK.cats.filter(x=>x!==d.bkc):[...BK.cats,d.bkc];bulkStep2();return}
+  if(d.bkx!==undefined){bulkSync();BK.items.splice(+d.bkx,1);if(!BK.items.length){bulkStep1();return}bulkStep2();return}
   if(d.bnc){const i=$('#bnm');i.value=i.value===d.bnc?'':d.bnc;t.parentElement.querySelectorAll('.chip').forEach(b=>b.classList.toggle('on',b.dataset.bnc===i.value));return}
   if(d.fo){D[d.fo]=!D[d.fo];t.classList.toggle('on');return}
   if(d.ed){openForm(S.videos.find(v=>v.id===d.ed));return}

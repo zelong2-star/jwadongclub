@@ -10,8 +10,10 @@ const get = async p => { try { const r = await fetch(FS + p, { cf: { cacheTtl: 6
 const ytId = u => (String(u || '').match(/(?:youtu\.be\/|shorts\/|embed\/|live\/|[?&]v=)([\w-]{11})/) || [])[1];
 
 export default {
-  async fetch(req) {
-    const u = new URL(req.url), m = u.pathname.match(/^\/(v|img)\/([\w-]+?)(?:\.jpg)?$/);
+  async fetch(req, env) {
+    const u = new URL(req.url);
+    if (u.pathname === '/ig') return ig(req, env);
+    const m = u.pathname.match(/^\/(v|img)\/([\w-]+?)(?:\.jpg)?$/);
     if (!m) return Response.redirect(APP, 302);
     const [, kind, id] = m;
     const v = await get('lesson_videos/' + id);
@@ -41,3 +43,54 @@ export default {
       { headers: { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=60' } });
   }
 };
+
+
+// ───────── 인스타 릴스 자동 수집 (/ig) ─────────
+// 관리자만 호출 가능: 앱이 보낸 로그인 토큰으로 Firestore에 쓰기를 시도해 보고, 되면 관리자로 인정해요.
+// APIFY_TOKEN 은 Cloudflare → Variables and Secrets 에 'Secret'으로만 넣어요 (코드·깃허브에 없음).
+const ORIGIN = 'https://zelong2-star.github.io';
+const MONTH_LIMIT = 40;            // 한 달 자동 수집 최대 횟수 (무료 크레딧 $5 ≈ 1,900건이라 넉넉)
+const cors = { 'access-control-allow-origin': ORIGIN, 'access-control-allow-headers': 'content-type', 'access-control-allow-methods': 'POST,OPTIONS', 'vary': 'origin' };
+const J = (o, st = 200) => new Response(JSON.stringify(o), { status: st, headers: { ...cors, 'content-type': 'application/json' } });
+const fsw = async (path, fields, tok) => fetch(FS + path, { method: 'PATCH', headers: { authorization: 'Bearer ' + tok, 'content-type': 'application/json' }, body: JSON.stringify({ fields }) });
+
+async function ig(req, env) {
+  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
+  if (req.method !== 'POST' || req.headers.get('origin') !== ORIGIN) return J({ err: 'forbidden' }, 403);
+  let b; try { b = await req.json() } catch { return J({ err: 'bad' }, 400) }
+  const tok = String(b.token || ''), code = (String(b.url || '').match(/^https?:\/\/(?:www\.)?instagram\.com\/(?:reels?|p)\/([\w-]{5,20})/) || [])[1];
+  if (!code) return J({ err: 'url' }, 400);
+  if (!env.APIFY_TOKEN) return J({ err: 'nosecret' }, 500);
+  // 1) 관리자 확인 (관리자만 쓸 수 있는 문서에 쓰기 → 성공해야 통과)
+  const ym = new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 7).replace('-', '');
+  const uPath = 'lesson_og/_usage' + ym;
+  let used = 0;
+  try { const r = await fetch(FS + uPath, { headers: { authorization: 'Bearer ' + tok } }); if (r.ok) used = +((await r.json()).fields?.n?.integerValue || 0) } catch {}
+  if (used >= MONTH_LIMIT) return J({ err: 'limit', used }, 429);
+  const ok = await fsw(uPath, { n: { integerValue: String(used + 1) } }, tok);       // 호출 1회로 기록 (관리자가 아니면 여기서 거절)
+  if (!ok.ok) return J({ err: 'auth' }, 401);
+  // 2) Apify 호출 (릴스 1개만, 동기 실행)
+  let it;
+  try {
+    const c = new AbortController(), t = setTimeout(() => c.abort(), 45000);
+    const r = await fetch('https://api.apify.com/v2/acts/apify~instagram-reel-scraper/run-sync-get-dataset-items?timeout=40', {
+      method: 'POST', signal: c.signal, headers: { authorization: 'Bearer ' + env.APIFY_TOKEN, 'content-type': 'application/json' },
+      body: JSON.stringify({ username: ['https://www.instagram.com/reel/' + code + '/'], resultsLimit: 1 }) });
+    clearTimeout(t);
+    if (!r.ok) return J({ err: 'apify', st: r.status }, 502);
+    it = (await r.json())[0];
+  } catch { return J({ err: 'timeout' }, 504) }
+  if (!it || it.error) return J({ err: 'empty' }, 404);
+  // 3) 썸네일은 인스타 주소가 만료되니 여기서 받아서 앱에 넘겨요 (앱이 저장)
+  let img = '';
+  try {
+    const u = it.displayUrl || it.thumbnailUrl;
+    if (u && /^https:\/\/[\w.-]+\.(cdninstagram\.com|fbcdn\.net)\//.test(u)) {
+      const r = await fetch(u); const buf = new Uint8Array(await r.arrayBuffer());
+      if (r.ok && buf.length < 1.5e6) { let s = ''; for (let i = 0; i < buf.length; i += 8192) s += String.fromCharCode(...buf.subarray(i, i + 8192)); img = 'data:' + (r.headers.get('content-type') || 'image/jpeg') + ';base64,' + btoa(s) }
+    }
+  } catch {}
+  return J({ ok: 1, used: used + 1, limit: MONTH_LIMIT, d: {
+    code: it.shortCode || code, caption: it.caption || '', hashtags: it.hashtags || [], dur: it.videoDuration ?? null,
+    user: it.ownerUsername || '', name: it.ownerFullName || '', ts: it.timestamp || '', views: it.videoPlayCount ?? null, transcript: it.transcript || '', img } });
+}

@@ -187,7 +187,7 @@ if(DEMO){
   S.videos=sample.map((r,i)=>({id:'d'+i,key:(r[2]==='yt'?'yt:':'ig:')+'demo'+String(i).padStart(7,'0'),url:r[2]==='yt'?'https://www.youtube.com/watch?v=demo'+i:'https://www.instagram.com/reel/demo'+i+'/',p:r[2],title:r[0],ch:r[1],cats:r[3],dur:r[4],created:d(r[5]),views:r[6],feat:!!r[7],pin:i===11,hidden:false,order:d(r[5]),pt:r[8],sub:(r[8]||'').split(/[.。]/)[0],tags:[],thumb:''}));
   {S.videos.forEach((v,i)=>{v.lv=['초심','초심','일반','고급'][i%4]});const TG=[['그립','초보'],['체중이동','초보'],['손목'],['스텝','초보'],['타점'],['체중이동','타점'],['복식'],['초보'],['라켓'],['그립'],['복식','스텝'],['초보']];S.videos.forEach((v,i)=>v.tags=TG[i]||[])}   // 시험용 샘플 태그
   S.loaded=true;
-  store={async init(){},async saveOg(){},async save(v){const i=S.videos.findIndex(x=>x.id===v.id);i<0?S.videos.push(v):S.videos[i]=v},async del(id){S.videos=S.videos.filter(x=>x.id!==id)},async saveCats(a){S.cats=a},async patch(id,p){Object.assign(S.videos.find(x=>x.id===id),p)},async hit(id){const v=S.videos.find(x=>x.id===id);if(v)v.views++},
+  store={async token(){return 'demo'},async init(){},async saveOg(){},async save(v){const i=S.videos.findIndex(x=>x.id===v.id);i<0?S.videos.push(v):S.videos[i]=v},async del(id){S.videos=S.videos.filter(x=>x.id!==id)},async saveCats(a){S.cats=a},async patch(id,p){Object.assign(S.videos.find(x=>x.id===id),p)},async hit(id){const v=S.videos.find(x=>x.id===id);if(v)v.views++},
    async login(e,p){if(p!=='demo')throw{code:'auth/wrong-password'};S.user={email:e}},async logout(){S.user=null},async restore(o){S.videos=o.videos;S.cats=o.cats},async getOne(id){return S.videos.find(x=>x.id===id)||null},async renameCat(a,b){S.videos.forEach(v=>{v.cats=v.cats.map(c=>c===a?b:c).filter(c=>c)})}};
 }else{
   let app,db,auth,F,AU,unV,unC,cDone=false;
@@ -199,6 +199,7 @@ if(DEMO){
    async init(){const b='https://www.gstatic.com/firebasejs/'+FB_VER+'/';const [a,f,au]=await Promise.all([import(b+'firebase-app.js'),import(b+'firebase-firestore.js'),import(b+'firebase-auth.js')]);
      app=a.initializeApp(FBCFG,'lesson');db=f.getFirestore(app);auth=au.getAuth(app);F=f;AU=au;
      await new Promise(r=>{let first=true;au.onAuthStateChanged(auth,u=>{S.user=u;sub();render();if(first){first=false;r()}})})},
+   async token(){return auth.currentUser.getIdToken()},
    async save(v){const{id,...r}=v;await F.setDoc(F.doc(db,'lesson_videos',id),clean(r))},
    async saveOg(id,img){await F.setDoc(F.doc(db,'lesson_og',id),{img})},
    async del(id){await F.deleteDoc(F.doc(db,'lesson_videos',id))},
@@ -340,13 +341,57 @@ async function probe(u){
       else{const c=new AbortController(),t=setTimeout(()=>c.abort(),7000);const j=await(await fetch('https://www.youtube.com/oembed?format=json&url='+encodeURIComponent(r.url),{signal:c.signal})).json();clearTimeout(t);D.title=j.title||'';D.ch=j.author_name||''}
       msg.textContent='제목·채널·썸네일을 불러왔어요. 제목은 수정할 수 있어요.';
     }catch{msg.className='msg err';msg.textContent='자동으로 불러오지 못했어요. 제목과 채널을 직접 입력해 주세요. 링크 등록은 그대로 됩니다.'}
-  }else{msg.className='msg';msg.textContent='인스타그램은 링크만으로는 제목을 가져올 수 없어요. 아래에서 캡처를 올리면 제목·대표 이미지를 자동으로 만들어요.'}
+  }else{msg.className='msg';msg.textContent=SHARE&&S.user?'릴스 정보를 자동으로 불러올게요. 안 되면 아래에서 캡처를 올려도 돼요.':'인스타그램은 링크만으로는 제목을 가져올 수 없어요. 아래에서 캡처를 올리면 제목·대표 이미지를 자동으로 만들어요.'}
   formBody();
+  if(r.p==='ig'&&SHARE&&S.user)igCollect();
   if(r.p==='yt')ytDur(r.vid).then(d=>{if(d&&D&&D.key===r.key){const e=$('#dur');if(e&&!e.value.trim()){e.value=d;D.dur=d}}});
+}
+
+// ── 인스타 릴스 자동 수집 (워커 /ig → Apify). 새 영상 등록 때 1번만 불러요 ──
+const IGMSG={limit:'이번 달 자동 수집 한도에 도달했어요. 직접 등록은 계속 쓸 수 있어요.',auth:'관리자 로그인이 확인되지 않았어요. 다시 로그인해 주세요.',url:'릴스 링크를 확인해 주세요.'};
+const clip=(t,n)=>{t=t.trim();if(t.length<=n)return t;const c=t.slice(0,n+1),i=c.lastIndexOf(' ');return(i>n*.6?c.slice(0,i):t.slice(0,n)).trim()};
+function capParts(c){const t=String(c||'').replace(/https?:\/\/\S+/g,' ').replace(/[#@][\w가-힣_]+/g,' ').replace(/[\p{Extended_Pictographic}\u200d\ufe0f]/gu,' ').replace(/[ \t]+/g,' ');
+  return t.split(/\n+|(?<=[.!?。…])\s+/).map(x=>x.replace(/^[\s\-–•·▶️✔✅]+/,'').trim()).filter(x=>x.length>=4)}
+const CATK={'기본기':/그립|기본기|기초/,'풋워크':/풋워크|스텝|발놀림/,'클리어':/클리어/,'드롭':/드롭/,'스매시':/스매시|스매싱/,'드라이브':/드라이브/,'헤어핀':/헤어핀|네트/,'언더':/언더|로브/,'푸시':/푸시/,'서비스':/서비스|서브/,'리시브':/리시브/,'수비':/수비|방어/,'복식 운영':/복식|로테이션/};
+function igGuess(d){const ps=capParts(d.caption),all=[d.caption,...(d.hashtags||[]),d.transcript].join(' ');
+  const cats=S.cats.filter(c=>CATK[c]&&CATK[c].test(all)).slice(0,3);
+  const lv=/초보|초심|입문|왕초|기초/.test(all)?'초심':/고급|상급|고수|선수/.test(all)?'고급':'';
+  const tags=(d.hashtags||[]).map(x=>String(x).replace(/^#/,'')).filter(x=>x&&x.length<=8&&!/배드민턴|릴스|reels|badminton/i.test(x)).slice(0,3);
+  return{title:ps[0]?clip(ps[0],28):'',sub:ps[1]?clip(ps[1],45):'',cats,lv,tags}}
+const secFmt=n=>{n=Math.round(+n);return Number.isFinite(n)&&n>0?Math.floor(n/60)+':'+String(n%60).padStart(2,'0'):''};
+let igBusy=false;
+async function igCollect(){
+  if(!D||D.p!=='ig'||igBusy)return;const key=D.key,url=D.url,msg=$('#lmsg');
+  igBusy=true;msg.className='msg';msg.textContent='영상 정보를 불러오고 있습니다…';
+  try{
+    let j;
+    if(DEMO){await new Promise(x=>setTimeout(x,700));j={ok:1,used:1,limit:40,demo:1,d:{code:'DEMO',caption:'[시험용 가짜 데이터] 그립을 느슨하게 잡는 법\n초보자도 따라 하는 손가락 힘 빼기 요령 #그립 #초보',hashtags:['그립','초보'],dur:47.4,user:'demo_user',name:'시험 계정',img:''}}}
+    else{const c=new AbortController(),t=setTimeout(()=>c.abort(),50000);
+      const r=await fetch(SHARE+'/ig',{method:'POST',signal:c.signal,headers:{'content-type':'application/json'},body:JSON.stringify({url,token:await store.token()})});clearTimeout(t);j=await r.json().catch(()=>({err:'bad'}));if(!r.ok)j.ok=0}
+    if(!D||D.key!==key)return;
+    if(!j.ok){msg.className='msg err';msg.textContent=IGMSG[j.err]||'영상 정보를 가져올 수 없습니다. 링크를 확인하거나 직접 등록해 주세요.';return}
+    const d=j.d,g=igGuess(d);
+    const t=$('#ttl');if(t){D.title=t.value;D.sub=$('#sub').value;D.ch=$('#chn').value;D.dur=$('#dur').value;D.pt=$('#pt').value;D.tags=$('#tg').value.split(',').map(x=>x.trim()).filter(Boolean)}
+    const miss=[];
+    if(!D.title&&g.title)D.title=g.title;else if(!D.title)miss.push('제목');
+    if(!D.sub&&g.sub)D.sub=g.sub;
+    if(!D.ch)D.ch=d.name||d.user||'';if(!D.ch)miss.push('계정명');
+    if(!D.dur){D.dur=secFmt(d.dur);if(!D.dur)miss.push('재생시간')}
+    if(!D.cats.length&&g.cats.length)D.cats=g.cats;
+    if(g.lv)D.lv=g.lv;
+    if(!(D.tags||[]).length&&g.tags.length)D.tags=g.tags;
+    D.igMeta={user:d.user,name:d.name,ts:d.ts,views:d.views,code:d.code};
+    if(d.img&&!D.thumb){try{const f=new File([await(await fetch(d.img)).blob()],'ig.jpg',{type:'image/jpeg'});D.thumb=await autoCrop(f)||''}catch{}}
+    if(!D.thumb)miss.push('대표 이미지');
+    formBody();
+    msg.className=miss.length?'msg err':'msg';
+    msg.textContent=(j.demo?'시험용 가짜 데이터예요. ':'')+(miss.length?'일부 정보를 가져오지 못했습니다. 누락된 항목을 직접 입력해 주세요: '+miss.join(', '):'영상 정보를 불러왔습니다. 이번 달 '+j.used+'/'+j.limit+'회. 제목·분류를 확인하고 등록해 주세요.')
+  }catch{if(D&&D.key===key){msg.className='msg err';msg.textContent='영상 정보를 가져올 수 없습니다. 링크를 확인하거나 직접 등록해 주세요.'}}
+  finally{igBusy=false}
 }
 function formBody(){
   const src=D.thumb||(D.p==='yt'?ytThumb(vidOf(D)):'');
-  $('#fm').innerHTML=`<div class="pv"><div class="th ig" id="pvth">${tile(D.id)}${src?`<img alt="" src="${esc(src)}" onerror="this.remove()">`:''}</div><div style="flex:1;min-width:0"><span class="pl">${ICO[D.p]}${D.p==='yt'?'유튜브':'인스타그램'}</span><label class="btn ghost sm" style="margin-top:8px;cursor:pointer">${D.p==='ig'?'캡처 올리기 · 제목 자동':'대표 이미지 선택'}<input id="img" type="file" accept="image/*" hidden></label><button class="btn ghost sm" style="margin:6px 0 0" data-paste>캡처 붙여넣기</button>${LASTCAP&&LASTCAP.key===D.key&&D.thumb?'<button class="btn ghost sm" style="margin:6px 0 0" data-recrop>자르기 다듬기</button>':''}</div></div>
+  $('#fm').innerHTML=`<div class="pv"><div class="th ig" id="pvth">${tile(D.id)}${src?`<img alt="" src="${esc(src)}" onerror="this.remove()">`:''}</div><div style="flex:1;min-width:0"><span class="pl">${ICO[D.p]}${D.p==='yt'?'유튜브':'인스타그램'}</span><label class="btn ghost sm" style="margin-top:8px;cursor:pointer">${D.p==='ig'?'캡처 올리기 · 제목 자동':'대표 이미지 선택'}<input id="img" type="file" accept="image/*" hidden></label><button class="btn ghost sm" style="margin:6px 0 0" data-paste>캡처 붙여넣기</button>${!D.created&&SHARE&&S.user?'<button class="btn ghost sm" style="margin:6px 0 0" data-igre>정보 다시 불러오기</button>':''}${LASTCAP&&LASTCAP.key===D.key&&D.thumb?'<button class="btn ghost sm" style="margin:6px 0 0" data-recrop>자르기 다듬기</button>':''}</div></div>
   <div class="lab">제목</div><input class="inp" id="ttl" value="${esc(D.title)}" placeholder="영상 제목">
   <div class="lab">부제 (선택)</div><input class="inp" id="sub" value="${esc(D.sub||'')}" placeholder="제목 아래 한 줄 설명">
   <div class="lab">채널명 · 계정명</div><input class="inp" id="chn" value="${esc(D.ch)}" placeholder="채널명">
@@ -625,12 +670,13 @@ async function quickSave(share){
 /* ---------- 이벤트 ---------- */
 document.addEventListener('paste',e=>{if(!D||D.p!=='ig')return;const f=[...(e.clipboardData?.files||[])].find(x=>x.type.startsWith('image/'));if(f){e.preventDefault();onCapture(null,f)}});
 document.addEventListener('click',async e=>{
-  const t=e.target.closest('[data-o],[data-f],[data-c],[data-s],[data-x],[data-t],[data-more],[data-sortm],[data-cof],[data-recrop],[data-paste],[data-co],[data-lm],[data-adm],[data-new],[data-catm],[data-bk],[data-rs],[data-out],[data-inst],[data-ct],[data-tg],[data-tp],[data-tcl],[data-tx],[data-qt],[data-so],[data-sc],[data-close],[data-fc],[data-lf],[data-fl],[data-fo],[data-ed],[data-pt],[data-pn],[data-ft],[data-mv],[data-rm],[data-cu],[data-cd],[data-cr],[data-cx],[data-reload]');
+  const t=e.target.closest('[data-o],[data-f],[data-c],[data-s],[data-x],[data-t],[data-more],[data-sortm],[data-cof],[data-recrop],[data-paste],[data-igre],[data-co],[data-lm],[data-adm],[data-new],[data-catm],[data-bk],[data-rs],[data-out],[data-inst],[data-ct],[data-tg],[data-tp],[data-tcl],[data-tx],[data-qt],[data-so],[data-sc],[data-close],[data-fc],[data-lf],[data-fl],[data-fo],[data-ed],[data-pt],[data-pn],[data-ft],[data-mv],[data-rm],[data-cu],[data-cd],[data-cr],[data-cx],[data-reload]');
   if(!t)return;const d=t.dataset;
   if(d.o!==undefined){e.preventDefault();openVideo(d.o);return}
   if(d.f){toggleFav(d.f);return}
   if(d.c!==undefined){S.cat=d.c;S.lim=PAGE;S.catOpen=false;close();render();return}
   if(d.sortm!==undefined){open(`<h4>정렬</h4><div class="grid">${[['new','최신'],['old','오래된'],['hit','인기']].map(([k,l])=>`<button class="chip ${S.sort===k?'on':''}" data-s="${k}">${l}</button>`).join('')}</div>`);return}
+  if(d.igre!==undefined){igCollect();return}
   if(d.paste!==undefined){if(!D)return;try{const it=await navigator.clipboard.read();for(const x of it){const ty=x.types.find(y=>y.startsWith('image/'));if(ty){const b=await x.getType(ty);onCapture(null,new File([b],'cap.'+ty.split('/')[1],{type:ty}));return}}toast('복사된 캡처가 없어요. 캡처 후 다시 눌러주세요')}catch{toast('붙여넣기가 막혔어요. 입력칸을 길게 눌러 붙여넣기 해주세요')}return}
   if(d.recrop!==undefined){const L=LASTCAP;if(!L||!D)return;const key=D.key,quick=S.quick;const out=await cropEditor(L.f);if(!out||!D||D.key!==key)return;
     if(quick)qsync();else{const t=$('#ttl');if(t){D.title=t.value;D.sub=$('#sub').value}}

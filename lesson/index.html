@@ -59,11 +59,12 @@ svg{display:block}
 .th{position:relative;overflow:hidden;background:var(--g);border-radius:10px}
 .th>svg.art,.th>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .th .du{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.74);color:#fff;font-size:11.5px;font-weight:700;padding:2px 6px;border-radius:5px}
-.nw{background:var(--new);color:#fff;font-size:11px;font-weight:800;padding:2px 6px;border-radius:5px}
+.nw{background:var(--new);color:#fff;font-size:12px;font-weight:800;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;line-height:1}
 .th .nw{position:absolute;left:6px;top:6px}
 .lv{display:inline-block;font-size:11.5px;font-weight:800;padding:2px 7px;border-radius:5px;margin-right:6px;vertical-align:2px;letter-spacing:-.2px;background:var(--chip);color:var(--gx)}.lv.l1{background:#FFF1C2;color:#6b5400}.lv.l2{background:var(--g);color:#fff}
 .lvs{display:flex;gap:2px;background:#E2E9DE;border-radius:12px;padding:3px;margin:14px 16px 12px}.lvs button{flex:1;height:38px;border-radius:9px;font-size:14.5px;font-weight:600;color:var(--mut)}.lvs button.on{background:var(--card);color:var(--g);font-weight:800;box-shadow:0 1px 3px rgba(0,0,0,.12)}
-.cr{display:flex;gap:8px;align-items:center;padding:0 16px 6px}.cr .chips{position:relative;flex:1;min-width:0;flex-wrap:nowrap;overflow-x:auto;padding:0;scrollbar-width:none}.cr .chip{flex:none;height:34px;padding:0 13px;border-radius:17px;font-size:14px}.cr .chip.more{border:1px solid var(--g);color:var(--g);font-weight:700}
+.cr{display:flex;gap:8px;align-items:center;padding:0 16px 6px}.cr .chips{position:relative;flex:1;min-width:0;flex-wrap:nowrap;overflow-x:auto;padding:0;scrollbar-width:none}.cr .chip{flex:none;white-space:nowrap;display:inline-flex;align-items:center;gap:1px;height:34px;padding:0 13px;border-radius:17px;font-size:14px}.cr .chip.more{border:1px solid var(--g);color:var(--g);font-weight:700}
+.cog{display:flex;background:#E0E8DC;border-radius:10px;padding:2px;margin-left:auto;margin-right:6px}.cog button{padding:5px 9px;font-size:12.5px;font-weight:700;color:var(--mut);border-radius:8px}.cog button.on{background:#fff;color:var(--ink)}.cog button.on.f{color:#C2417A}.cog button.on.m{color:#2A6DB5}.lv.lf{background:#FBE8F1;color:#C2417A}.lv.lm{background:#E5EEF8;color:#2A6DB5}.chip.cf.on{background:#C2417A;border-color:#C2417A}.chip.cm.on{background:#2A6DB5;border-color:#2A6DB5}
 .sortb{display:flex;align-items:center;gap:2px;height:36px;padding:0 4px;font-size:14px;font-weight:700;color:var(--mut)}
 .bdg{font-size:11px;font-weight:800;padding:2px 6px;border-radius:5px;background:var(--chip);color:var(--gx)}.bdg.h{background:#eceff0;color:#59656d}
 .row{display:flex;gap:12px;padding:12px 8px 12px 16px;align-items:flex-start;border-bottom:1px solid var(--line)}
@@ -73,7 +74,7 @@ svg{display:block}
 .row .d{font-size:13px;color:var(--mut);margin-top:3px}
 .pl{display:inline-flex;align-items:center;gap:4px;font-size:13px;color:var(--mut);font-weight:500}
 .seen{font-size:12px;color:var(--mut);font-weight:700}
-.ct{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}.ct i{font-style:normal;font-size:12px;font-weight:700;color:var(--gx);background:var(--chip);padding:2px 7px;border-radius:6px}
+.row .sbt{font-size:13.5px;color:var(--mut);margin-top:3px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}.ct .tg{font-size:12.5px;font-weight:500;color:#6b7a70;padding:2px 1px}.ct{align-items:center;display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}.ct i{font-style:normal;font-size:12px;font-weight:700;color:var(--gx);background:var(--chip);padding:2px 7px;border-radius:6px}
 .fav{width:46px;height:46px;display:grid;place-items:center;border-radius:50%;flex:0 0 auto}
 .fav svg{width:23px;height:23px;stroke:#8b978f;fill:none;stroke-width:1.8}.fav.on svg{fill:var(--star);stroke:var(--gx)}
 .dim{position:fixed;inset:0;background:rgba(10,20,14,.45);display:none;z-index:20}.dim.open{display:block}
@@ -122,6 +123,8 @@ for(const k in TH){if(!['tiles','ts','dark'].includes(k))document.documentElemen
 if(!TH.gt)document.documentElement.style.setProperty('--gt','#fff');if(!TH.gx)document.documentElement.style.setProperty('--gx',TH.g);
 
 const BASE='https://zelong2-star.github.io/jwadongclub/lesson/';
+const SHARE='https://jwadong-preview.zelong2.workers.dev';   // 카톡 미리보기 워커 주소 (예: https://jwadong-preview.계정이름.workers.dev). 비워두면 예전처럼 영상 원본 링크로 공유
+const shareLink=v=>SHARE?SHARE+'/v/'+v.id:null;
 const DEFAULT_CATS=['기본기','풋워크','클리어','드롭','스매시','드라이브','헤어핀','언더','푸시','서비스','리시브','수비','복식 운영','기타'];
 const PAGE=20, DAY=864e5;
 const HD=((location.search.match(/[?&]hd=(\d)/)||[])[1])||'2';   // 헤더 검색 시안(0: 기존, 1: 제목 아래, 2: 돋보기 버튼)
@@ -159,7 +162,7 @@ let favs=new Set(LS.get(PFX+'fav',[])),seen=new Set(LS.get(PFX+'seen',[])),recen
 
 /* ---------- 상태 ---------- */
 const LV=['초심','일반','고급'];const lvOf=v=>LV.includes(v&&v.lv)?v.lv:'초심';
-const S={lv:'',tag:'',videos:[],cats:DEFAULT_CATS.slice(),user:null,q:'',cat:'전체',sort:'new',tab:'all',lim:PAGE,loaded:false,err:null,pending:null};
+const S={lv:'',tag:'',videos:[],cats:DEFAULT_CATS.slice(),user:null,q:'',cat:'전체',sort:'new',tab:'all',lim:PAGE,co:'',loaded:false,err:null,pending:null};
 try{const o=JSON.parse(sessionStorage.getItem(PFX+'state')||'null');if(o){Object.assign(S,{lv:LV.includes(o.lv)?o.lv:'',tag:o.tag||'',q:o.q||'',cat:o.cat||'전체',sort:o.sort||'new',tab:o.tab||'all',lim:o.lim||PAGE});S.pendingY=o.y}}catch{}
 function saveState(){try{sessionStorage.setItem(PFX+'state',JSON.stringify({lv:S.lv,tag:S.tag,q:S.q,cat:S.cat,sort:S.sort,tab:S.tab,lim:S.lim,y:scrollY}))}catch{}}
 addEventListener('pagehide',saveState);document.addEventListener('visibilitychange',()=>{if(document.hidden)saveState()});
@@ -181,10 +184,10 @@ if(DEMO){
    ['드라이브 라켓 준비 자세 하나만 바꿔보세요','badminton.lab','ig',['드라이브'],'',31,280,0,'라켓을 가슴 앞에 세운다.'],
    ['푸시와 수비 전환 연습 루틴','복식연구소','yt',['푸시','수비'],'10:12',40,360,0,'푸시 후 바로 라켓을 올린다.'],
    ['초심랜선레슨 사용법','좌동클럽','yt',['기타'],'3:10',50,150,0,'카톡방에서 본 영상은 여기서 다시 찾는다.']];
-  S.videos=sample.map((r,i)=>({id:'d'+i,key:(r[2]==='yt'?'yt:':'ig:')+'demo'+String(i).padStart(7,'0'),url:r[2]==='yt'?'https://www.youtube.com/watch?v=demo'+i:'https://www.instagram.com/reel/demo'+i+'/',p:r[2],title:r[0],ch:r[1],cats:r[3],dur:r[4],created:d(r[5]),views:r[6],feat:!!r[7],pin:i===11,hidden:false,order:d(r[5]),pt:r[8],tags:[],thumb:''}));
+  S.videos=sample.map((r,i)=>({id:'d'+i,key:(r[2]==='yt'?'yt:':'ig:')+'demo'+String(i).padStart(7,'0'),url:r[2]==='yt'?'https://www.youtube.com/watch?v=demo'+i:'https://www.instagram.com/reel/demo'+i+'/',p:r[2],title:r[0],ch:r[1],cats:r[3],dur:r[4],created:d(r[5]),views:r[6],feat:!!r[7],pin:i===11,hidden:false,order:d(r[5]),pt:r[8],sub:(r[8]||'').split(/[.。]/)[0],tags:[],thumb:''}));
   {S.videos.forEach((v,i)=>{v.lv=['초심','초심','일반','고급'][i%4]});const TG=[['그립','초보'],['체중이동','초보'],['손목'],['스텝','초보'],['타점'],['체중이동','타점'],['복식'],['초보'],['라켓'],['그립'],['복식','스텝'],['초보']];S.videos.forEach((v,i)=>v.tags=TG[i]||[])}   // 시험용 샘플 태그
   S.loaded=true;
-  store={async init(){},async save(v){const i=S.videos.findIndex(x=>x.id===v.id);i<0?S.videos.push(v):S.videos[i]=v},async del(id){S.videos=S.videos.filter(x=>x.id!==id)},async saveCats(a){S.cats=a},async patch(id,p){Object.assign(S.videos.find(x=>x.id===id),p)},async hit(id){const v=S.videos.find(x=>x.id===id);if(v)v.views++},
+  store={async init(){},async saveOg(){},async save(v){const i=S.videos.findIndex(x=>x.id===v.id);i<0?S.videos.push(v):S.videos[i]=v},async del(id){S.videos=S.videos.filter(x=>x.id!==id)},async saveCats(a){S.cats=a},async patch(id,p){Object.assign(S.videos.find(x=>x.id===id),p)},async hit(id){const v=S.videos.find(x=>x.id===id);if(v)v.views++},
    async login(e,p){if(p!=='demo')throw{code:'auth/wrong-password'};S.user={email:e}},async logout(){S.user=null},async restore(o){S.videos=o.videos;S.cats=o.cats},async getOne(id){return S.videos.find(x=>x.id===id)||null},async renameCat(a,b){S.videos.forEach(v=>{v.cats=v.cats.map(c=>c===a?b:c).filter(c=>c)})}};
 }else{
   let app,db,auth,F,AU,unV,unC,cDone=false;
@@ -197,6 +200,7 @@ if(DEMO){
      app=a.initializeApp(FBCFG,'lesson');db=f.getFirestore(app);auth=au.getAuth(app);F=f;AU=au;
      await new Promise(r=>{let first=true;au.onAuthStateChanged(auth,u=>{S.user=u;sub();render();if(first){first=false;r()}})})},
    async save(v){const{id,...r}=v;await F.setDoc(F.doc(db,'lesson_videos',id),clean(r))},
+   async saveOg(id,img){await F.setDoc(F.doc(db,'lesson_og',id),{img})},
    async del(id){await F.deleteDoc(F.doc(db,'lesson_videos',id))},
    async patch(id,p){await F.updateDoc(F.doc(db,'lesson_videos',id),p)},
    async saveCats(a){await F.setDoc(F.doc(db,'lesson_meta','cats'),{list:a})},
@@ -233,15 +237,16 @@ function visible(){
   if(S.tab==='recent'){a=recent.map(id=>a.find(v=>v.id===id)).filter(Boolean);}
   if(S.lv)a=a.filter(v=>lvOf(v)===S.lv);
   if(S.tag)a=a.filter(v=>(v.tags||[]).includes(S.tag));
+  if(S.co)a=a.filter(v=>v.co===S.co);
   a=a.filter(v=>(S.cat==='전체'||v.cats.includes(S.cat))&&(!q||[v.title,v.ch,(v.cats||[]).join(' '),(v.tags||[]).join(' '),v.pt].join(' ').toLowerCase().includes(q)));
   if(S.tab!=='recent'){a=a.slice();if(S.sort==='new')a.sort(byOrder);else if(S.sort==='old')a.sort((x,y)=>(y.pin?1:0)-(x.pin?1:0)||x.order-y.order);else a.sort((x,y)=>(y.views||0)-(x.views||0))}
   return a;
 }
-const lvB=v=>`<span class="lv l${LV.indexOf(lvOf(v))}">${lvOf(v)}</span>`;
+const lvB=v=>`<span class="lv l${LV.indexOf(lvOf(v))}">${lvOf(v)}</span>${v.co==='f'?'<span class="lv lf">여자코치</span>':v.co==='m'?'<span class="lv lm">남자코치</span>':''}`;
 const favBtn=v=>`<button class="fav ${favs.has(v.id)?'on':''}" data-f="${v.id}" aria-label="즐겨찾기">${ICO.star}</button>`;
 function thumb(v,cls=''){const src=v.thumb||(v.p==='yt'?ytThumb(vidOf(v)):'');
-  return `<div class="th ${cls}${v.p==='ig'?' ig':''}" data-o="${v.id}">${tile(v.id)}${src?`<img loading="lazy" decoding="async" alt="" src="${esc(src)}" onerror="this.remove()">`:''}${isNew(v)?'<span class="nw">NEW</span>':''}${v.dur?`<span class="du">${esc(fmtDur(v.dur))}</span>`:''}</div>`}
-function rowHtml(v){return `<div class="row">${thumb(v)}<button class="bd" data-o="${v.id}"><h3>${lvB(v)}${esc(v.title)}</h3><div class="m"><span class="pl">${ICO[v.p]}${esc(v.ch||'')}</span>${seen.has(v.id)?'<span class="seen">열람함</span>':''}${v.pin?'<span class="bdg">고정</span>':''}${v.hidden?'<span class="bdg h">비공개</span>':''}</div><div class="d">${label(v.created)}</div><div class="ct">${(v.cats||[]).map(c=>`<i>${esc(c)}</i>`).join('')}</div></button>${favBtn(v)}</div>`}
+  return `<div class="th ${cls} ig" data-o="${v.id}">${tile(v.id)}${src?`<img loading="lazy" decoding="async" alt="" src="${esc(src)}" onerror="this.remove()">`:''}${isNew(v)?'<span class="nw" title="새 영상">N</span>':''}${v.dur?`<span class="du">${esc(fmtDur(v.dur))}</span>`:''}</div>`}
+function rowHtml(v){return `<div class="row">${thumb(v)}<button class="bd" data-o="${v.id}"><h3>${lvB(v)}${esc(v.title)}</h3>${v.sub?`<div class="sbt">${esc(v.sub)}</div>`:''}<div class="m"><span class="pl">${ICO[v.p]}${esc(v.ch||'')}</span>${seen.has(v.id)?'<span class="seen">열람함</span>':''}${v.pin?'<span class="bdg">고정</span>':''}${v.hidden?'<span class="bdg h">비공개</span>':''}</div><div class="d">${label(v.created)}</div><div class="ct">${(v.cats||[]).map(c=>`<i>${esc(c)}</i>`).join('')}${(v.tags||[]).slice(0,3).map(t=>`<span class="tg">#${esc(t)}</span>`).join('')}</div></button>${favBtn(v)}</div>`}
 
 let io;
 function render(){
@@ -264,11 +269,11 @@ function render(){
   else head=`<div class="hd">${logo}<div>${ttl}</div><div class="sp"></div>${adm}</div><div class="stick">${srH}</div>`;
   $('#app').innerHTML=head+`
   ${isAdmin()&&DEMO?'<div class="adminbar">시안 시험 모드 · 저장되지 않습니다</div>':''}
-  ${showRec?`<div class="rec"><h2><i>추천</i>처음이라면 이 영상부터</h2><div class="rs">${rec.map(v=>`<button class="rc${v.p==='ig'?' ig':''}" data-o="${v.id}">${thumb(v)}<h3>${esc(v.title)}</h3></button>`).join('')}</div></div>`:''}
+  ${showRec?`<div class="rec"><h2><i>추천</i>처음이라면 이 영상부터</h2><div class="rs">${rec.map(v=>`<button class="rc ig" data-o="${v.id}">${thumb(v)}<h3>${esc(v.title)}</h3></button>`).join('')}</div></div>`:''}
   <div class="seg">${[['all','전체'],['fav','즐겨찾기'],['recent','최근 본']].map(([k,l])=>`<button class="${S.tab===k&&!S.tag?'on':''}" data-t="${k}">${l}</button>`).join('')}<button class="tgb ${S.tag?'on':''}" data-tg>${S.tag?'#'+esc(S.tag):'태그'}</button></div>
   <div class="lvs">${[['','모든 등급'],...LV.map(x=>[x,x])].map(([k,l])=>`<button class="${S.lv===k?'on':''}" data-lf="${k}">${l}</button>`).join('')}</div>
-  <div class="cr"><div class="chips">${shown.map(c=>`<button class="chip ${S.cat===c?'on':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div><button class="chip more" data-more>전체보기</button></div>
-  <div class="bar"><b>전체 영상 <em>${a.length}</em>개</b>${S.tab==='recent'?'':`<button class="sortb" data-sortm>${({new:'최신',old:'오래된',hit:'인기'})[S.sort]||'최신'}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`}</div>
+  <div class="cr"><div class="chips">${shown.map(c=>`<button class="chip ${S.cat===c?'on':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div><button class="chip more" data-more>더보기<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div>
+  <div class="bar"><b>전체 영상 <em>${a.length}</em>개</b>${S.tab==='recent'?'':`<span class="cog">${[['','전체'],['f','여자'],['m','남자']].map(([k,l])=>`<button class="${S.co===k?'on '+k:''}" data-cof="${k}">${l}</button>`).join('')}</span><button class="sortb" data-sortm>${({new:'최신',old:'오래된',hit:'인기'})[S.sort]||'최신'}<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>`}</div>
   <div id="list">${list}</div><div class="ver">좌동배드민턴클럽 초심랜선레슨</div>`;
   const q=$('#q');if(q){q.oninput=e=>{S.q=e.target.value;S.lim=PAGE;render()};if(inputFocus){q.focus();q.setSelectionRange(cs,cs)}}
   const oc=document.querySelector('.cr .chip.on');if(oc){const p=oc.parentElement;p.scrollLeft=oc.offsetLeft-p.clientWidth/2+oc.offsetWidth/2}
@@ -288,7 +293,7 @@ async function openVideo(id){
   let v=S.videos.find(x=>x.id===id);
   if(!v){try{v=await store.getOne(id)}catch{}}
   if(!v||(v.hidden&&!isAdmin())){open('<h4>볼 수 없는 영상이에요</h4><div class="msg" style="margin:0 0 4px">삭제되었거나 비공개로 바뀐 영상일 수 있어요. 목록에서 다른 영상을 찾아보세요.</div><button class="btn ghost" data-close>닫기</button>');return}
-  const link=BASE+'?v='+v.id;
+  const link=shareLink(v)||BASE+'?v='+v.id;
   open(`<div class="det">${thumb(v)}<h5>${lvB(v)}${esc(v.title)}</h5><div class="m" style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><span class="pl">${ICO[v.p]}${esc(v.ch||'')}</span><span class="seen">${label(v.created)}</span></div><div class="ct" style="margin:0 0 4px">${(v.cats||[]).map(c=>`<i>${esc(c)}</i>`).join('')}</div>${v.pt?`<div class="pt"><b>핵심 포인트</b><br>${esc(v.pt)}</div>`:''}
   <a class="btn" id="play" href="${esc(v.url)}" target="_blank" rel="noopener" style="text-decoration:none">${v.p==='yt'?'유튜브':'인스타그램'}에서 보기</a>
   <div class="two"><button class="btn ghost sm" id="cp">링크 복사</button><button class="btn ghost sm" id="sh">카카오톡 공유</button></div>
@@ -341,13 +346,15 @@ async function probe(u){
 }
 function formBody(){
   const src=D.thumb||(D.p==='yt'?ytThumb(vidOf(D)):'');
-  $('#fm').innerHTML=`<div class="pv"><div class="th${D.p==='ig'?' ig':''}" id="pvth">${tile(D.id)}${src?`<img alt="" src="${esc(src)}" onerror="this.remove()">`:''}</div><div style="flex:1;min-width:0"><span class="pl">${ICO[D.p]}${D.p==='yt'?'유튜브':'인스타그램'}</span><label class="btn ghost sm" style="margin-top:8px;cursor:pointer">${D.p==='ig'?'캡처 올리기 · 제목 자동':'대표 이미지 선택'}<input id="img" type="file" accept="image/*" hidden></label></div></div>
+  $('#fm').innerHTML=`<div class="pv"><div class="th ig" id="pvth">${tile(D.id)}${src?`<img alt="" src="${esc(src)}" onerror="this.remove()">`:''}</div><div style="flex:1;min-width:0"><span class="pl">${ICO[D.p]}${D.p==='yt'?'유튜브':'인스타그램'}</span><label class="btn ghost sm" style="margin-top:8px;cursor:pointer">${D.p==='ig'?'캡처 올리기 · 제목 자동':'대표 이미지 선택'}<input id="img" type="file" accept="image/*" hidden></label></div></div>
   <div class="lab">제목</div><input class="inp" id="ttl" value="${esc(D.title)}" placeholder="영상 제목">
+  <div class="lab">부제 (선택)</div><input class="inp" id="sub" value="${esc(D.sub||'')}" placeholder="제목 아래 한 줄 설명">
   <div class="lab">채널명 · 계정명</div><input class="inp" id="chn" value="${esc(D.ch)}" placeholder="채널명">
   <div class="lab">재생 시간 (선택 · 숫자만 쳐도 돼요, 예 842 → 8:42)</div><input class="inp" id="dur" value="${esc(D.dur||'')}" placeholder="비워도 돼요" inputmode="numeric">
   <div class="lab">등급</div><div class="grid">${LV.map(x=>`<button class="chip ${lvOf(D)===x?'on':''}" data-fl="${x}">${x}</button>`).join('')}</div>
   <div class="lab">카테고리 (여러 개 선택)</div><div class="grid">${S.cats.map(c=>`<button class="chip ${D.cats.includes(c)?'on':''}" data-fc="${esc(c)}">${esc(c)}</button>`).join('')}</div>
   <div class="lab">핵심 레슨 포인트 (선택)</div><input class="inp" id="pt" value="${esc(D.pt||'')}" placeholder="한 줄로 적어 주세요">
+  <div class="lab">코치</div><div class="grid">${[['','미지정'],['f','여자코치'],['m','남자코치']].map(([k,l])=>`<button class="chip${k?' c'+k:''} ${(D.co||'')===k?'on':''}" data-co="${k}">${l}</button>`).join('')}</div>
   <div class="lab">검색용 태그 (쉼표로 구분)</div><input class="inp" id="tg" value="${esc((D.tags||[]).join(', '))}" placeholder="예: 그립, 초보">
   <div class="lab">옵션</div><div class="grid"><button class="chip ${D.feat?'on':''}" data-fo="feat">추천 영상</button><button class="chip ${D.pin?'on':''}" data-fo="pin">상단 고정</button><button class="chip ${D.hidden?'on':''}" data-fo="hidden">비공개</button></div>
   <button class="btn" id="sv">${D.created?'수정 완료':'등록 완료'}</button>`;
@@ -365,11 +372,15 @@ function readImg(file){return new Promise((res,rej)=>{const im=new Image(),u=URL
 const ocrClean=t=>(t||'').replace(/\s+/g,' ').replace(/[^\p{L}\p{N}\s.,!?~'"·%+\-]/gu,'').replace(/^[\s.,~'"·\-]+|[\s,~'"·\-]+$/g,'').trim();
 function pickTitle(L,W){
   const ok=L.filter(l=>l.t.length>=2&&/[가-힣A-Za-z]/.test(l.t)&&l.x0<W*.85&&l.c>=70);   // 믿을 만한 글자 줄만 (오른쪽 아이콘 숫자 제외)
-  if(!ok.length)return '';
+  if(!ok.length)return {title:'',sub:''};
   const mh=Math.max(...ok.map(l=>l.y1-l.y0));
   const big=ok.filter(l=>l.y1-l.y0>=mh*.55).sort((a,b)=>a.y0-b.y0),out=[big[0]];                  // 가장 큰 글씨 = 제목
   for(const l of big.slice(1)){const p=out[out.length-1];if(l.y0-p.y1>(p.y1-p.y0)*.45||out.length>=3)break;out.push(l)}   // 줄 간격이 벌어지면 부제목이라 제외
-  return out.map(l=>l.t).join(' ').replace(/[팍깍]이는/g,'깎이는');   // 자주 틀리는 글자 보정
+  const fix=x=>x.replace(/[팍깍]이는/g,'깎이는');   // 자주 틀리는 글자 보정
+  const last=out[out.length-1],th=last.y1-last.y0;
+  const nx=ok.filter(l=>!out.includes(l)&&l.y0>=last.y1-th*.3).sort((a,b)=>a.y0-b.y0)[0];   // 제목 바로 아래 작은 글씨 = 부제
+  const sub=nx&&nx.y0-last.y1<th*1.6?nx.t:'';
+  return {title:fix(out.map(l=>l.t).join(' ')),sub:fix(sub)};
 }
 async function ocrTitle(file){   // 제목만 읽어요 (사진은 건드리지 않아요)
   let L=null,w,W=0;
@@ -381,7 +392,7 @@ async function ocrTitle(file){   // 제목만 읽어요 (사진은 건드리지 
     const r=await w.recognize(c,{},{blocks:true});
     L=(r.data.blocks||[]).flatMap(b=>b.paragraphs.flatMap(p=>p.lines)).map(l=>({t:ocrClean(l.text),c:l.confidence,x0:l.bbox.x0,y0:l.bbox.y0,y1:l.bbox.y1}));
   }catch(e){L=null}finally{try{w&&await w.terminate()}catch{}}
-  return{title:L?pickTitle(L,W):'',failed:!L};
+  const pk=L?pickTitle(L,W):{title:'',sub:''};return{title:pk.title,sub:pk.sub,failed:!L};
 }
 // ── 대표 이미지 맞추기: 인스타그램 격자처럼 3:4 틀 안에서 끌어서 위치, 두 손가락·막대로 크기 조절 ──
 const IGW=360,IGH=480;
@@ -417,14 +428,14 @@ async function onCapture(e){
   const key=D.key,quick=S.quick;
   if(D.p!=='ig'){try{D.thumb=await shrink(f);$('#pvth').innerHTML=tile(D.id)+`<img alt="" src="${D.thumb}">`}catch{toast('이미지를 읽지 못했어요')}return}
   const out=await cropEditor(f);if(!out||!D||D.key!==key)return;      // 취소하면 아무것도 바꾸지 않아요
-  if(quick)qsync();else{const t=$('#ttl');if(t)D.title=t.value}
+  if(quick)qsync();else{const t=$('#ttl');if(t){D.title=t.value;D.sub=$('#sub').value}}
   D.thumb=out;
   if(quick)quickBody('캡처에서 제목을 읽는 중이에요… 처음엔 몇 초 걸려요.');else{formBody();const l=$('#lmsg');if(l){l.className='msg';l.textContent='캡처에서 제목을 읽는 중이에요… 처음엔 몇 초 걸려요.'}}
   const r=await ocrTitle(f).catch(()=>({title:'',failed:true}));      // 사진을 다 맞춘 뒤에 제목을 읽어요 (폰 메모리 절약)
   if(!D||D.key!==key)return;
-  if(quick)qsync();else{const t=$('#ttl');if(t)D.title=t.value}
+  if(quick)qsync();else{const t=$('#ttl');if(t){D.title=t.value;D.sub=$('#sub').value}}
   const mine=!D.title||D.title===D._auto;                              // 직접 쓴 제목은 덮어쓰지 않아요
-  if(r.title&&mine){D.title=r.title;D._auto=r.title}
+  if(r.title&&mine){D.title=r.title;D._auto=r.title;if(r.sub&&(!D.sub||D.sub===D._autoS)){D.sub=r.sub;D._autoS=r.sub}}
   const m=r.failed?'글자 인식을 불러오지 못했어요. 제목은 직접 입력해 주세요.':r.title?'캡처에서 제목을 읽었어요. 틀린 글자는 고쳐주세요.':'제목으로 쓸 큰 글씨를 못 찾았어요. 제목은 직접 입력해 주세요.';
   if(quick)quickBody(m);else{formBody();const l=$('#lmsg');if(l){l.className='msg';l.textContent=m}}
 }
@@ -437,13 +448,34 @@ document.addEventListener('input',e=>{const t=e.target;if(t&&(t.id==='dur'||t.id
 function shrink(file){return new Promise((res,rej)=>{const im=new Image(),u=URL.createObjectURL(file);im.onload=()=>{const w=Math.min(480,im.width),h=Math.round(im.height*w/im.width),c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.72))};im.onerror=rej;im.src=u})}
 async function saveForm(){
   const t=$('#ttl').value.trim();if(!t)return toast('제목을 입력해 주세요');if(!D.cats.length)return toast('카테고리를 하나 이상 선택해 주세요');
-  D.lv=lvOf(D);D.title=t;D.ch=$('#chn').value.trim();D.dur=durFmt($('#dur').value,1);D.pt=$('#pt').value.trim();D.tags=$('#tg').value.split(',').map(x=>x.trim()).filter(Boolean);
+  D.lv=lvOf(D);D.title=t;D.sub=$('#sub').value.trim();D.ch=$('#chn').value.trim();D.dur=durFmt($('#dur').value,1);D.pt=$('#pt').value.trim();D.tags=$('#tg').value.split(',').map(x=>x.trim()).filter(Boolean);
   const isNewV=!D.created;if(isNewV){D.created=Date.now();D.order=Date.now();D.views=0}
-  try{$('#sv').disabled=true;await store.save(D);if(DEMO)render();if(isNewV){S.cat='전체';S.tab='all';S.q='';scrollTo(0,0);done(D)}else{close();toast('수정했어요')}}
+  try{$('#sv').disabled=true;await store.save(D);makeOg(D);if(DEMO)render();if(isNewV){S.cat='전체';S.tab='all';S.q='';scrollTo(0,0);done(D)}else{close();toast('수정했어요')}}
   catch(e){$('#sv').disabled=false;toast('저장하지 못했어요. 로그인 상태와 인터넷을 확인해 주세요')}
 }
+// ── 카톡 미리보기 사진(1200×630): 초록 판 위에 3:4 썸네일 + 제목. 저장할 때 만들어 두면 워커가 가져가요 ──
+async function makeOg(v){
+  if(!SHARE)return;
+  try{
+    const src=v.thumb||(v.p==='yt'?ytThumb(vidOf(v)):'');
+    const im=src?await new Promise(r=>{const i=new Image();i.crossOrigin='anonymous';i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src}):null;
+    const c=document.createElement('canvas');c.width=1200;c.height=630;const g=c.getContext('2d');
+    g.fillStyle='#F3F5EF';g.fillRect(0,0,1200,630);g.fillStyle='#1F6B45';g.fillRect(0,616,1200,14);
+    const F='PretendardL,Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif',X=70,Y=50,W=383,H=510;
+    g.save();g.beginPath();g.roundRect(X,Y,W,H,22);g.clip();g.fillStyle='#1d3326';g.fillRect(X,Y,W,H);
+    if(im){const k=Math.max(W/im.width,H/im.height),w=im.width*k,h=im.height*k;g.drawImage(im,X+(W-w)/2,Y+(H-h)/2,w,h)}
+    g.restore();
+    const tx=X+W+56,tw=1200-tx-60;g.textBaseline='top';
+    g.font=`800 26px ${F}`;const lv=lvOf(v),lw=g.measureText(lv).width+30;g.fillStyle='#F2D54B';g.beginPath();g.roundRect(tx,Y+4,lw,44,22);g.fill();g.fillStyle='#3b3300';g.fillText(lv,tx+15,Y+11);
+    const wrap=(t,f,max)=>{g.font=f;const o=[];let l='';for(const ch of t){if(g.measureText(l+ch).width>tw){o.push(l);l=ch.trim()?ch:''}else l+=ch}if(l)o.push(l);return o.slice(0,max).map((x,i,a)=>i===a.length-1&&o.length>max?x.slice(0,-1)+'…':x)};
+    let y=Y+78;g.fillStyle='#1F6B45';for(const l of wrap(v.title||'',`800 58px ${F}`,3)){g.font=`800 58px ${F}`;g.fillText(l,tx,y);y+=76}
+    if(v.sub){y+=10;g.fillStyle='#435247';for(const l of wrap(v.sub,`500 32px ${F}`,2)){g.font=`500 32px ${F}`;g.fillText(l,tx,y);y+=44}}
+    g.fillStyle='#6b7a70';g.font=`700 28px ${F}`;g.fillText('초심랜선레슨 · 좌동배드민턴클럽',tx,Y+H-36);
+    await store.saveOg(v.id,c.toDataURL('image/jpeg',.8));
+  }catch(e){}
+}
 const shareUrl=v=>v.p==='yt'?(/shorts\//.test(v.url||'')?v.url:'https://youtu.be/'+vidOf(v)):v.url;
-const shareText=v=>'🏸 오늘의 레슨\n\n'+v.title+'\n'+(v.pt?'\n'+v.pt+'\n':'')+'\n영상 바로가기\n'+shareUrl(v)+'\n\n📚 지난 레슨 모아보기\n'+BASE;
+const shareText=v=>'🏸 오늘의 레슨\n\n'+v.title+'\n'+(v.pt?'\n'+v.pt+'\n':'')+'\n영상 바로가기\n'+(shareLink(v)||shareUrl(v))+'\n\n📚 지난 레슨 모아보기\n'+BASE;
 async function nativeShare(v){
   // 반환: 'ok' 공유창을 열었음 | 'cancel' 사용자가 닫음 | 'blocked' 브라우저가 막음/미지원
   if(!navigator.share)return 'blocked';
@@ -539,16 +571,18 @@ async function openQuick(p){
     catch{if(D&&D.key===r.key){qsync();quickBody('자동으로 불러오지 못했어요. 제목은 비워도 등록돼요.',true)}}
   }else quickBody('캡처를 올리면 제목·대표 이미지를 자동으로 만들어요. 캡처 없이 링크만으로도 등록돼요.');
 }
-function qsync(){if($('#qt')){D.title=$('#qt').value;D.ch=$('#qc').value;D.pt=$('#qn').value;D._tg=$('#qtg').value;D.dur=$('#qd').value}}   // 입력 중인 값을 보존
+function qsync(){if($('#qt')){D.title=$('#qt').value;D.ch=$('#qc').value;D.pt=$('#qn').value;D.sub=$('#qs').value;D._tg=$('#qtg').value;D.dur=$('#qd').value}}   // 입력 중인 값을 보존
 function quickBody(msg,err){
   if(!D)return;
   const src=D.thumb||(D.p==='yt'?ytThumb(vidOf(D)):'');
-  open(`<h4>영상 등록</h4><div class="pv" style="margin-top:0"><div class="th${D.p==='ig'?' ig':''}" id="pvth">${tile(D.id)}${src?`<img alt="" src="${esc(src)}" onerror="this.remove()">`:''}</div><div style="flex:1;min-width:0"><span class="pl">${ICO[D.p]}${D.p==='yt'?'유튜브':'인스타그램'}</span>${D.p==='ig'?'<label class="btn ghost sm" style="margin-top:8px;cursor:pointer">캡처 올리기 · 제목 자동<input id="img" type="file" accept="image/*" hidden></label>':''}</div></div><div class="msg ${err?'err':''}" id="qmsg">${esc(msg||'')}</div>
+  open(`<h4>영상 등록</h4><div class="pv" style="margin-top:0"><div class="th ig" id="pvth">${tile(D.id)}${src?`<img alt="" src="${esc(src)}" onerror="this.remove()">`:''}</div><div style="flex:1;min-width:0"><span class="pl">${ICO[D.p]}${D.p==='yt'?'유튜브':'인스타그램'}</span>${D.p==='ig'?'<label class="btn ghost sm" style="margin-top:8px;cursor:pointer">캡처 올리기 · 제목 자동<input id="img" type="file" accept="image/*" hidden></label>':''}</div></div><div class="msg ${err?'err':''}" id="qmsg">${esc(msg||'')}</div>
   <div class="lab">제목</div><input class="inp" id="qt" value="${esc(D.title)}" placeholder="영상 제목 (비워도 돼요)">
+  <div class="lab">부제 (선택)</div><input class="inp" id="qs" value="${esc(D.sub||'')}" placeholder="제목 아래 한 줄 설명">
   <div class="lab">채널명 · 계정명</div><input class="inp" id="qc" value="${esc(D.ch)}" placeholder="채널명">
   <div class="lab">재생 시간 (선택${D.p==='yt'?' · 자동 입력':' · 숫자만 쳐도 돼요, 예 842 → 8:42'})</div><input class="inp" id="qd" value="${esc(D.dur||'')}" placeholder="${D.p==='yt'?'자동으로 채워져요':'비워도 돼요'}" inputmode="numeric">
   <div class="lab">등급</div><div class="grid">${LV.map(x=>`<button class="chip ${lvOf(D)===x?'on':''}" data-fl="${x}">${x}</button>`).join('')}</div>
   <div class="lab">카테고리 (여러 개 선택 · 안 고르면 ‘기타’)</div><div class="grid">${S.cats.map(c=>`<button class="chip ${D.cats.includes(c)?'on':''}" data-fc="${esc(c)}">${esc(c)}</button>`).join('')}</div>
+  <div class="lab">코치</div><div class="grid">${[['','미지정'],['f','여자코치'],['m','남자코치']].map(([k,l])=>`<button class="chip${k?' c'+k:''} ${(D.co||'')===k?'on':''}" data-co="${k}">${l}</button>`).join('')}</div>
   <div class="lab">태그 (선택 · 새 태그는 쉼표로 구분)</div>${tagCounts().length?`<div class="grid">${tagCounts().slice(0,12).map(([t])=>`<button class="chip ${D.tags.includes(t)?'on':''}" data-qt="${esc(t)}">${esc(t)}</button>`).join('')}</div>`:''}<input class="inp" id="qtg" value="${esc(D._tg||'')}" placeholder="예: 그립, 초보" style="margin-top:8px">
   <div class="lab">관리자 한마디 (선택)</div><input class="inp" id="qn" value="${esc(D.pt||'')}" placeholder="카톡 공유 문구에 들어가요">
   <div class="two stick"><button class="btn ghost" id="qa">등록만 하기</button><button class="btn" id="qb">등록 후 카톡 공유</button></div>`);
@@ -560,13 +594,13 @@ async function quickSave(share){
   if(S.videos.some(x=>x.key===D.key)){toast('이미 등록된 영상이에요');return}   // 새로고침·연속 터치 중복 방지
   if(!DEMO&&navigator.onLine===false){toast('인터넷에 연결되어 있지 않아요');return}
   qBusy=true;$('#qa').disabled=$('#qb').disabled=true;
-  D.lv=lvOf(D);D.dur=durFmt($('#qd').value,1);D.title=$('#qt').value.trim()||(D.p==='yt'?'유튜브 레슨 영상':'인스타그램 레슨 영상');D.ch=$('#qc').value.trim();D.pt=$('#qn').value.trim();
+  D.lv=lvOf(D);D.dur=durFmt($('#qd').value,1);D.title=$('#qt').value.trim()||(D.p==='yt'?'유튜브 레슨 영상':'인스타그램 레슨 영상');D.ch=$('#qc').value.trim();D.sub=$('#qs').value.trim();D.pt=$('#qn').value.trim();
   D.tags=[...new Set([...D.tags,...$('#qtg').value.split(',').map(x=>x.trim()).filter(Boolean)])];delete D._tg;
   if(!D.cats.length)D.cats=[S.cats.includes('기타')?'기타':S.cats[0]];
   D.created=Date.now();D.order=Date.now();D.views=0;
   const v=D;
   try{
-    await Promise.race([store.save(v),new Promise((_,j)=>setTimeout(()=>j({code:'timeout'}),12000))]);
+    await Promise.race([store.save(v),new Promise((_,j)=>setTimeout(()=>j({code:'timeout'}),12000))]);makeOg(v);
     if(DEMO)render();
     S.quick=false;clearPending();S.cat='전체';S.tab='all';S.q='';scrollTo(0,0);
     if(share){const r=await nativeShare(v);done(v,r==='cancel'?'공유를 취소했어요. 등록은 이미 끝났어요.':r==='blocked'?'공유창이 자동으로 열리지 않았어요. 아래 버튼을 눌러 주세요.':'');}
@@ -582,12 +616,14 @@ async function quickSave(share){
 
 /* ---------- 이벤트 ---------- */
 document.addEventListener('click',async e=>{
-  const t=e.target.closest('[data-o],[data-f],[data-c],[data-s],[data-x],[data-t],[data-more],[data-sortm],[data-lm],[data-adm],[data-new],[data-catm],[data-bk],[data-rs],[data-out],[data-inst],[data-ct],[data-tg],[data-tp],[data-tcl],[data-tx],[data-qt],[data-so],[data-sc],[data-close],[data-fc],[data-lf],[data-fl],[data-fo],[data-ed],[data-pt],[data-pn],[data-ft],[data-mv],[data-rm],[data-cu],[data-cd],[data-cr],[data-cx],[data-reload]');
+  const t=e.target.closest('[data-o],[data-f],[data-c],[data-s],[data-x],[data-t],[data-more],[data-sortm],[data-cof],[data-co],[data-lm],[data-adm],[data-new],[data-catm],[data-bk],[data-rs],[data-out],[data-inst],[data-ct],[data-tg],[data-tp],[data-tcl],[data-tx],[data-qt],[data-so],[data-sc],[data-close],[data-fc],[data-lf],[data-fl],[data-fo],[data-ed],[data-pt],[data-pn],[data-ft],[data-mv],[data-rm],[data-cu],[data-cd],[data-cr],[data-cx],[data-reload]');
   if(!t)return;const d=t.dataset;
   if(d.o!==undefined){e.preventDefault();openVideo(d.o);return}
   if(d.f){toggleFav(d.f);return}
   if(d.c!==undefined){S.cat=d.c;S.lim=PAGE;S.catOpen=false;close();render();return}
   if(d.sortm!==undefined){open(`<h4>정렬</h4><div class="grid">${[['new','최신'],['old','오래된'],['hit','인기']].map(([k,l])=>`<button class="chip ${S.sort===k?'on':''}" data-s="${k}">${l}</button>`).join('')}</div>`);return}
+  if(d.cof!==undefined){S.co=d.cof;S.lim=PAGE;render();return}
+  if(d.co!==undefined){D.co=d.co;t.parentNode.querySelectorAll('[data-co]').forEach(x=>x.classList.toggle('on',x===t));return}
   if(d.s){S.sort=d.s;close();render();return}
   if(d.x!==undefined){S.q='';render();return}
   if(d.t){S.tab=d.t;S.lim=PAGE;render();return}

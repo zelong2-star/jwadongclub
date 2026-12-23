@@ -177,6 +177,7 @@ try { window.__resolveApi(makeApi()); } catch (e) { window.__resolveApi(Promise.
   var memNames = null;
   var ONLY = /[?&]only=sched/.test(location.search);   // 게임현황판 '도구 > 당번표'용: 홈·교환·설정 탭 없이 월 당번표만
   if (ONLY) { try { var oc = document.createElement('style'); oc.textContent = 'nav.bar{display:none!important}body{padding-bottom:16px!important}'; document.head.appendChild(oc); } catch (e) { } }
+  if (ONLY && window.parent !== window) { try { var xb = document.createElement('button'); xb.type = 'button'; xb.textContent = '닫기 ✕'; xb.setAttribute('aria-label', '닫기'); xb.style.cssText = 'position:fixed;right:12px;bottom:12px;z-index:99;min-height:48px;padding:0 20px;border:0;border-radius:24px;background:#14213D;color:#fff;font-size:16px;font-weight:800;box-shadow:0 4px 14px rgba(0,0,0,.3)'; xb.style.fontFamily = 'inherit'; xb.onclick = function () { parent.postMessage('jw-duty-close', '*'); }; document.addEventListener('DOMContentLoaded', function () { document.body.appendChild(xb); }); } catch (e) { } }
   var roster = null, adminDoc = null, admPrompt = false, notices = [], tab = 'home', sv = 'cal', selDay = null, exTab = 'in', flow = null;
   var unsubs = [], connected = false, toastT = 0;
   var PIN_KEY = 'jwadong-pin-v1', ME_KEY = 'jwadong-me-v1', VIEW_KEY = 'jwadong-view-v2';

@@ -91,13 +91,13 @@ function mkSharp(){var c=document.createElement('canvas');c.width=c.height=32;va
 function mk(top){var z=Math.pow(Math.random(),1.35),n=z>.78;return{x:Math.random()*W,y:top?-24:Math.random()*H,z:z,n:n,r:n?14+(z-.78)*60:3+z*9,v:.3+z*1.5,w:.05+z*.32,s:Math.random()*6.28,a:n?.28+Math.random()*.14:.65+z*.35}}
 function size(){dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);fl=Array.from({length:Math.round(W/9)},function(){return mk(false)})}
 function star(g,x,y,r,a){g.save();g.translate(x,y);g.globalAlpha=a;g.fillStyle='#FFF4C2';g.shadowColor='#FFD36B';g.shadowBlur=8;g.beginPath();for(var i=0;i<8;i++){var rr=i%2?r*.28:r,an=i*Math.PI/4;g.lineTo(Math.cos(an)*rr,Math.sin(an)*rr)}g.closePath();g.fill();g.restore()}
-/* 화면 바닥에 서서히 쌓이는 눈 — 눈이 켜진 시간만큼 자라고(약 4시간에 최대 16px), 다음 날 아침 녹음 */
+/* 화면 바닥에 서서히 쌓이는 눈 — 눈이 켜진 시간만큼 자라고(약 4시간에 최대 24px), 다음 날 아침 녹음 */
 var DR={d:'',s:0,t:0,sv:0,b:null,w:0};
 function drDay(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
 function drLoad(){try{var v=JSON.parse(localStorage.getItem('jwxmas.acc')||'null');if(v&&v.d===drDay()){DR.d=v.d;DR.s=v.s||0;return}}catch(e){}DR.d=drDay();DR.s=0}
 function drDraw(){if(!DR.d)drLoad();var n=Date.now();if(DR.t){var dt=(n-DR.t)/1000;if(dt>0&&dt<5&&!document.hidden)DR.s+=dt}DR.t=n;if(DR.d!==drDay()){DR.d=drDay();DR.s=0}
  if(n-DR.sv>20000){DR.sv=n;try{localStorage.setItem('jwxmas.acc',JSON.stringify({d:DR.d,s:Math.round(DR.s)}))}catch(e){}}
- var k=Math.min(1,DR.s/14400),h=16*Math.pow(k,.8);if(h<.6)return;
+ var k=Math.min(1,DR.s/14400),h=24*Math.pow(k,.8);if(h<.6)return;
  if(DR.w!==W||!DR.b){DR.w=W;DR.b=[];for(var x=0;x<=W+8;x+=6)DR.b.push([x,Math.abs(Math.sin(x*.045+1.3)*.6+Math.sin(x*.017+.4)*.4)])}
  cx.beginPath();cx.moveTo(0,H);cx.lineTo(0,H-h*.5);DR.b.forEach(function(p){cx.lineTo(p[0],H-h*(.55+.45*p[1]))});cx.lineTo(W+8,H);cx.closePath();var gr=cx.createLinearGradient(0,H-h,0,H);gr.addColorStop(0,'#ffffff');gr.addColorStop(.45,'#f1f7fd');gr.addColorStop(1,'#cfe0f2');cx.fillStyle=gr;cx.fill();cx.lineWidth=1.2;cx.strokeStyle='rgba(205,222,238,.9)';cx.stroke()}
 window.__xmDr=function(v){DR.s=v;DR.t=Date.now()};

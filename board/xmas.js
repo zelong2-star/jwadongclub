@@ -91,7 +91,18 @@ function mkSharp(){var c=document.createElement('canvas');c.width=c.height=32;va
 function mk(top){var z=Math.pow(Math.random(),1.35),n=z>.78;return{x:Math.random()*W,y:top?-24:Math.random()*H,z:z,n:n,r:n?14+(z-.78)*60:3+z*9,v:.3+z*1.5,w:.05+z*.32,s:Math.random()*6.28,a:n?.28+Math.random()*.14:.65+z*.35}}
 function size(){dpr=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*dpr;cv.height=H*dpr;cx.setTransform(dpr,0,0,dpr,0,0);fl=Array.from({length:Math.round(W/9)},function(){return mk(false)})}
 function star(g,x,y,r,a){g.save();g.translate(x,y);g.globalAlpha=a;g.fillStyle='#FFF4C2';g.shadowColor='#FFD36B';g.shadowBlur=8;g.beginPath();for(var i=0;i<8;i++){var rr=i%2?r*.28:r,an=i*Math.PI/4;g.lineTo(Math.cos(an)*rr,Math.sin(an)*rr)}g.closePath();g.fill();g.restore()}
+/* 화면 바닥에 서서히 쌓이는 눈 — 눈이 켜진 시간만큼 자라고(약 4시간에 최대 16px), 다음 날 아침 녹음 */
+var DR={d:'',s:0,t:0,sv:0,b:null,w:0};
+function drDay(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function drLoad(){try{var v=JSON.parse(localStorage.getItem('jwxmas.acc')||'null');if(v&&v.d===drDay()){DR.d=v.d;DR.s=v.s||0;return}}catch(e){}DR.d=drDay();DR.s=0}
+function drDraw(){if(!DR.d)drLoad();var n=Date.now();if(DR.t){var dt=(n-DR.t)/1000;if(dt>0&&dt<5&&!document.hidden)DR.s+=dt}DR.t=n;if(DR.d!==drDay()){DR.d=drDay();DR.s=0}
+ if(n-DR.sv>20000){DR.sv=n;try{localStorage.setItem('jwxmas.acc',JSON.stringify({d:DR.d,s:Math.round(DR.s)}))}catch(e){}}
+ var k=Math.min(1,DR.s/14400),h=16*Math.pow(k,.8);if(h<.6)return;
+ if(DR.w!==W||!DR.b){DR.w=W;DR.b=[];for(var x=0;x<=W+8;x+=6)DR.b.push([x,Math.abs(Math.sin(x*.045+1.3)*.6+Math.sin(x*.017+.4)*.4)])}
+ cx.beginPath();cx.moveTo(0,H);cx.lineTo(0,H-h*.5);DR.b.forEach(function(p){cx.lineTo(p[0],H-h*(.55+.45*p[1]))});cx.lineTo(W+8,H);cx.closePath();var gr=cx.createLinearGradient(0,H-h,0,H);gr.addColorStop(0,'#ffffff');gr.addColorStop(.45,'#f1f7fd');gr.addColorStop(1,'#cfe0f2');cx.fillStyle=gr;cx.fill();cx.lineWidth=1.2;cx.strokeStyle='rgba(205,222,238,.9)';cx.stroke()}
+window.__xmDr=function(v){DR.s=v;DR.t=Date.now()};
 function loop(){cx.clearRect(0,0,W,H);
+ try{if(S.snow&&!rd)drDraw()}catch(e){}
  if(S.snow&&!rd){fl.forEach(function(f){f.y+=f.v;f.s+=.012+f.z*.012;f.x+=Math.sin(f.s)*(.15+f.z*.4)+f.w;if(f.y>H+f.r+10||f.x>W+f.r+10)Object.assign(f,mk(true));cx.globalAlpha=f.a;cx.drawImage(f.n?spr:spr2,f.x-f.r,f.y-f.r,f.r*2,f.r*2)});cx.globalAlpha=1}
  for(var i=pt.length-1;i>=0;i--){var p=pt[i];p.l-=.016;if(p.l<=0){pt.splice(i,1);continue}p.x+=p.vx;p.y+=p.vy;p.vy+=.012;star(cx,p.x,p.y,p.r*(.5+p.l),Math.min(1,p.l*1.6))}
  raf=requestAnimationFrame(loop)}
@@ -185,7 +196,7 @@ function css(){if(document.getElementById('xmcss'))return;var s=document.createE
 document.head.appendChild(s)}
 function paint(){var b=document.body;b.classList.toggle('xm-red',!!(S.on&&S.red));b.classList.toggle('xm-night',!!(S.on&&S.night))}
 function build(){if(root)return;css();root=document.createElement('div');root.id='xmx';root.innerHTML='<canvas id="xms"></canvas><svg id="xml" aria-hidden="true"></svg><svg id="xmo" aria-hidden="true"></svg><div id="xsa" hidden><img alt="" src="'+B+'xmas/sleigh3.webp"></div>';document.body.appendChild(root);cv=root.querySelector('#xms');cx=cv.getContext('2d');lt=root.querySelector('#xml');orEl=root.querySelector('#xmo');sa=root.querySelector('#xsa');spr=tint(mkSprite());spr2=tint(mkSharp());sa.addEventListener('pointerdown',santaVoice);addEventListener('resize',function(){if(root){size();lights();orn()}})}
-function apply(){hookSnd();if(S.on){build();root.hidden=false;size();lights();orn();lt.style.display=S.lights?'':'none';orEl.style.display=S.orn?'':'none';cv.style.display=S.snow?'':'none';paint();cancelAnimationFrame(raf);loop();sched();setTimeout(fly,600);
+function apply(){hookSnd();setTimeout(function(){try{window.JWrain&&JWrain.apply&&JWrain.apply()}catch(e){}},0);if(S.on){build();root.hidden=false;size();lights();orn();lt.style.display=S.lights?'':'none';orEl.style.display=S.orn?'':'none';cv.style.display=S.snow?'':'none';paint();cancelAnimationFrame(raf);loop();sched();setTimeout(fly,600);
   musOn&&!S.music&&stopM();if(S.music&&!musOn)tryM()}else{if(root){root.hidden=true;cancelAnimationFrame(raf);clearTimeout(schT);flying=false;sa.hidden=true}paint();stopM()}}
 /* 내 음악: 이 태블릿에 고른 음악 파일(IndexedDB, 이 기기에만 저장) */
 function myDb(){return new Promise(function(ok,no){try{var q=indexedDB.open('jwxm',1);q.onupgradeneeded=function(){q.result.createObjectStore('f')};q.onsuccess=function(){ok(q.result)};q.onerror=function(){no(q.error)}}catch(e){no(e)}})}
@@ -197,7 +208,7 @@ function myPlay(l,i,bad){if(!musOn)return;myStop();if(bad>=l.length)return;var f
 function stopM(){musOn=false;clearInterval(tim);myStop()}
 function synthM(){clearInterval(tim);ac();sg=0;ni=0;base=AC.currentTime+.15;tim=setInterval(pump,250);pump()}
 function startM(){if(!sndOn())return;musOn=true;clearInterval(tim);myStop();if(!S.my){synthM();return}myGet().then(function(l){if(!musOn)return;if(l.length)myPlay(l,0,0);else synthM()})}
-function tryM(){/* 브라우저는 화면을 한 번 눌러야 소리를 내요 */var go=function(){document.removeEventListener('pointerdown',go,true);if(S.on&&S.music&&!musOn)startM()};document.addEventListener('pointerdown',go,true)}
+function tryM(){/* 브라우저는 화면을 한 번 눌러야 소리를 내요 */var go=function(){document.removeEventListener('pointerdown',go,true);if(window.__opHold&&window.__opHold()){var w=function(){removeEventListener('jwop-done',w);if(S.on&&S.music&&!musOn)startM()};addEventListener('jwop-done',w);return}if(S.on&&S.music&&!musOn)startM()};document.addEventListener('pointerdown',go,true)}
 function set(k,v){S[k]=v?1:0;sfxOn=S.sfx;sv();if(k==='music'){if(v)startM();else stopM()}else if(k==='my'){if(musOn){stopM();startM()}}else if(k==='jazz'||k==='big'||k==='love'){if(musOn){sg=0;ni=0;base=AC.currentTime+.2}}else apply()}
 /* 설정 줄 */
 var OPT=[['jazz','재즈 피아노'],['snow','눈'],['santa','산타'],['lights','전구'],['orn','장식 볼'],['red','레드 포인트'],['night','그린 나이트'],['music','캐럴'],['my','내 음악 사용'],['sfx','효과음']];
@@ -212,6 +223,7 @@ function row(after){if(!after||document.getElementById('xmrow'))return;var r=doc
    rm.onclick=function(){myPut([]).then(function(){S.my=0;sv();if(musOn){stopM();startM()}dw()})}}}
  function mynm(){myGet().then(function(l){var e=document.getElementById('xmnm');if(e)e.textContent=l.length?'내 음악 '+l.length+'곡: '+l.map(function(f){return f.name.replace(/\.[^.]+$/,'')}).join(' · ')+(S.my?'':' · 「내 음악 사용」을 켜면 재생돼요'):'내 음악: 없음 · 파일을 추가하면 캐럴 대신 이 태블릿의 음악이 나와요 · 이 기기에만 저장돼요'})}
  dw();after.parentNode.insertBefore(r,after.nextSibling)}
+try{addEventListener('jwop-start',function(){if(S.on&&S.music&&musOn){stopM();var w=function(){removeEventListener('jwop-done',w);if(S.on&&S.music&&!musOn)startM()};addEventListener('jwop-done',w)}})}catch(e){}
 window.JWxmas={cheer:cheer,vol:function(){try{if(MG)MG.gain.value=VOLV()/100;if(MA)MA.volume=Math.min(1,VOLV()/100)}catch(e){}},dbg:function(){return [AC&&AC.state,AC&&AC.currentTime,musOn,sg,ni]},row:row,apply:apply,state:function(){return S},hoho:function(){if(!S.on||!S.sfx||!sndOn())return 0;try{if(window.XSA)XSA.pause();var a=window.XHO||(window.XHO=new Audio(B+'xmas/hoho.mp3'));a.currentTime=0;a.volume=Math.min(1,VOLV()/60);a.play().catch(function(){});return 1}catch(e){return 0}},end:function(){if(!S.on||!S.sfx||!sndOn())return;setTimeout(function(){ac();SX.end();setTimeout(function(){try{if(window.XSA)XSA.pause();var a=window.XHO||(window.XHO=new Audio(B+'xmas/hoho.mp3'));a.currentTime=0;a.volume=Math.min(1,VOLV()/60);a.play().catch(function(){})}catch(e){}},650)},0)}};
 if(S.on)(document.body?apply:function(){document.addEventListener('DOMContentLoaded',apply)})();
 })();

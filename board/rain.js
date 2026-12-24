@@ -12,7 +12,8 @@ function rnd(a,b){return a+Math.random()*(b-a)}
 
 /* 빗소리(합성): 실제 시간당 강수량(mm)에 따라 세기·밀도·질감이 부드럽게 바뀌는 연속 변화 — 앱 소리 설정을 따라요. 천둥은 소리에서 뺐어요 */
 var AC,MG,NS=null,dtm=0,MMV=null;
-function sOK(){try{return !!S.on&&!!S.snd&&(typeof ST==='undefined'||!!ST.snd)&&!document.hidden}catch(e){return false}}
+function xm(){try{return !!JSON.parse(localStorage.getItem('jwxmas')||'{}').on}catch(e){return false}}
+function sOK(){try{return !!S.on&&!xm()&&!!S.snd&&(typeof ST==='undefined'||!!ST.snd)&&!document.hidden}catch(e){return false}}
 function vol(){try{var v=(typeof ST!=='undefined'&&ST.vr!=null)?ST.vr:60;return Math.max(0,Math.min(1.5,v/60))}catch(e){return 1}}
 function curMM(){if(S.auto&&MMV!=null&&S.au)return MMV;var m={S:[.4,1.5,3.5],J:[7,16,35]}[S.st]||[1,3,6];return m[Math.max(0,Math.min(2,(S.lv||2)-1))]}
 function lvl(mm){return Math.max(0,Math.min(1,Math.log10(1+Math.max(0,mm))/Math.log10(41)))}
@@ -43,12 +44,12 @@ function frame(dt){cx.clearRect(0,0,W,H);var s=Math.min(.05,dt/1000),p=P(),sl=p.
  cx.strokeStyle=p.col;cx.lineWidth=1.2;for(var i=R.length-1;i>=0;i--){var r=R[i];r.r+=s*22;cx.globalAlpha=Math.max(0,.7*(1-r.r/r.m));cx.beginPath();cx.ellipse(r.x,r.y,r.r,r.r*.35,0,0,6.3);cx.stroke();if(r.r>r.m)R.splice(i,1)}cx.globalAlpha=1;
  if(p.fl&&!rd){nf-=s;if(nf<=0){nf=rnd(8,18);flash();if(p.snd.th)setTimeout(thunder,rnd(500,1800))}}}
 function flash(){if(!fe)return;try{fe.animate([{opacity:0},{opacity:.55,offset:.08},{opacity:.05,offset:.18},{opacity:.4,offset:.28},{opacity:0}],{duration:650})}catch(e){}}
-function loop(t){if(!S.on){return}var dt=last?t-last:16;last=t;frame(dt);raf=requestAnimationFrame(loop)}
+function loop(t){if(!S.on||xm()){return}var dt=last?t-last:16;last=t;frame(dt);raf=requestAnimationFrame(loop)}
 function go(){stop();if(rd){frame(16);return}last=0;raf=requestAnimationFrame(loop)}
 function stop(){if(raf)cancelAnimationFrame(raf);raf=0}
-function apply(){if(S.on){build();cv.style.display='';seed();go()}else{stop();if(cv)cv.style.display='none'}sSync()}
+function apply(){if(S.on&&!xm()){build();cv.style.display='';seed();go()}else{stop();if(cv)cv.style.display='none'}sSync()}
 function row(after){if(!after||document.getElementById('rnrow'))return;var r=document.createElement('div');r.className='sr';r.id='rnrow';r.style.flexWrap='wrap';
- function dw(){r.innerHTML='<span class="tn">비 테마 (테스트)<small class="mu">화면에 비가 내려요 · 켜면 이 기기 화면에만 보여요</small></span><span class="fl"><button class="b sm'+(S.on?' g':' o')+'" id="rnon">'+(S.on?'끄기':'켜기')+'</button><button class="b sm'+(S.auto?' g':' o')+'" id="rnau" style="margin-left:6px">비 오면 자동</button></span>'+(S.auto&&WS?'<small class="mu" style="flex-basis:100%;margin-top:4px">'+WS+'</small>':'')+(S.on?'<span class="fl" style="flex-basis:100%;flex-wrap:wrap;gap:6px;margin-top:8px">'+['S','J'].map(function(k){return'<button class="b sm '+(S.st===k?'g':'o')+'" data-r="'+k+'">'+NAMES[k]+'</button>'}).join('')+'<span style="width:8px"></span>'+[1,2,3].map(function(k){return'<button class="b sm '+(S.lv===k?'g':'o')+'" data-l="'+k+'">'+LV[k].nm+'</button>'}).join('')+'<span style="width:8px"></span><button class="b sm '+(S.snd?'g':'o')+'" id="rnsn">빗소리</button></span>':'');
+ function dw(){r.innerHTML='<span class="tn">비 테마 (테스트)<small class="mu">'+(xm()?'크리스마스 테마가 켜져 있어서 쉬는 중이에요 · ':'')+'화면에 비가 내려요 · 켜면 이 기기 화면에만 보여요</small></span><span class="fl"><button class="b sm'+(S.on?' g':' o')+'" id="rnon">'+(S.on?'끄기':'켜기')+'</button><button class="b sm'+(S.auto?' g':' o')+'" id="rnau" style="margin-left:6px">비 오면 자동</button></span>'+(S.auto&&WS?'<small class="mu" style="flex-basis:100%;margin-top:4px">'+WS+'</small>':'')+(S.on?'<span class="fl" style="flex-basis:100%;flex-wrap:wrap;gap:6px;margin-top:8px">'+['S','J'].map(function(k){return'<button class="b sm '+(S.st===k?'g':'o')+'" data-r="'+k+'">'+NAMES[k]+'</button>'}).join('')+'<span style="width:8px"></span>'+[1,2,3].map(function(k){return'<button class="b sm '+(S.lv===k?'g':'o')+'" data-l="'+k+'">'+LV[k].nm+'</button>'}).join('')+'<span style="width:8px"></span><button class="b sm '+(S.snd?'g':'o')+'" id="rnsn">빗소리</button></span>':'');
   RD=dw;r.querySelector('#rnon').onclick=function(){S.on=S.on?0:1;S.au=0;sv();apply();dw()};r.querySelector('#rnau').onclick=function(){S.auto=S.auto?0:1;if(!S.auto&&S.au){S.au=0;S.on=0;apply()}if(!S.auto)WS='';sv();dw();wxLoop()};
   r.querySelectorAll('[data-l]').forEach(function(b){b.onclick=function(){S.lv=+b.dataset.l;sv();seed();sApply(1);dw()}});var sn=r.querySelector('#rnsn');if(sn)sn.onclick=function(){S.snd=S.snd?0:1;sv();sSync();dw()};r.querySelectorAll('[data-r]').forEach(function(b){b.onclick=function(){S.st=b.dataset.r;sv();sStop();apply();dw()}})}
  dw();after.parentNode.insertBefore(r,after.nextSibling)}

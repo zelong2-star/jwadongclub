@@ -1,6 +1,6 @@
 // 초심랜선레슨(좌동 레슨방) 전용 서비스워커 — 게임현황판/기록앱 캐시와 이름·범위가 겹치지 않아요.
 // 규칙: 화면 파일은 인터넷이 되면 항상 새것, 안 될 때만 저장본. 데이터(Firestore)·영상 사이트는 건드리지 않아요.
-const V = 'lesson-v10-202612252205';
+const V = 'lesson-v11-202612252219';
 const CORE = ['./', './index.html', './share.html', './icons/icon-192.png', './icons/icon-512.png', './logo.jpg'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => Promise.all(CORE.map(u => c.add(u).catch(() => {})))).then(() => self.skipWaiting()));

@@ -80,7 +80,7 @@ svg{display:block}
 .seen{font-size:12px;color:var(--mut);font-weight:700}
 .nv{margin-left:8px;font-size:12px;font-weight:800;color:#e5483b}
 .th .sw{position:absolute;left:5px;bottom:5px;background:rgba(0,0,0,.68);color:#fff;font-size:11px;font-weight:700;height:18px;line-height:18px;padding:0 7px;border-radius:9px}
-.row.sn .th>:not(.sw):not(.nw):not(.du),.row.sn .bd{opacity:.5}
+.th .pb{position:absolute;left:0;right:0;bottom:0;height:4px;background:#E53935}
 .vw{margin-left:8px;font-size:12px;font-weight:800;color:var(--g,#1F6B45);background:#E8F0E9;border-radius:6px;padding:1px 7px}
 .row .sbt{font-size:13.5px;color:var(--mut);margin-top:3px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}.ct .tg{font-size:12.5px;font-weight:500;color:#6b7a70;padding:2px 1px}.ct{align-items:center;display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}.ct i{font-style:normal;font-size:12px;font-weight:700;color:var(--gx);background:var(--chip);padding:2px 7px;border-radius:6px}
 .act{display:flex;flex-direction:column;align-items:center;flex:0 0 auto}.act .fav{width:46px;height:38px}.fav.lk svg{stroke:#8b978f;fill:none}.fav{width:46px;height:46px;display:grid;place-items:center;border-radius:50%;flex:0 0 auto}
@@ -300,7 +300,7 @@ const lkBtn=(k,val)=>`<button class="fav lk" ${k}="${esc(val)}" aria-label="공�
 const favBtn=v=>`<button class="fav ${favs.has(v.id)?'on':''}" data-f="${v.id}" aria-label="보관하기">${ICO.star}</button>`;
 function thumb(v,cls=''){const src=v.thumb||(v.p==='yt'?ytThumb(vidOf(v)):'');
   return `<div class="th ${cls} ig" data-o="${v.id}">${tile(v.id)}${src?`<img loading="lazy" decoding="async" alt="" src="${esc(src)}" onerror="this.remove()">`:''}${v.dur?`<span class="du">${esc(fmtDur(v.dur))}</span>`:''}</div>`}
-const swTag=(h,on)=>on?h.replace(/<\/div>$/,'<span class="sw">시청함</span></div>'):h;
+const swTag=(h,on)=>on?h.replace(/<\/div>$/,'<span class="pb"></span></div>'):h;
 function rowHtml(v){const sn=seen.has(v.id);return `<div class="row${sn?' sn':''}">${swTag(thumb(v),sn)}<button class="bd" data-o="${v.id}"><h3>${lvB(v)}${esc(v.title)}</h3>${v.sub?`<div class="sbt">${esc(v.sub)}</div>`:''}<div class="m"><span class="pl">${ICO[v.p]}${esc(v.ch||'')}</span>${v.pin?'<span class="bdg">고정</span>':''}${v.hidden?'<span class="bdg h">비공개</span>':''}</div><div class="d">${label(v.created)}${isNew(v)&&!sn?'<span class="nv">새 영상</span>':''}${isAdmin()?`<span class="vw">조회 ${v.views||0}회</span>`:''}</div><div class="ct">${(v.cats||[]).map(c=>`<i data-sk="${esc(c)}" role="link">${esc(c)}</i>`).join('')}${(v.tags||[]).slice(0,3).map(t=>`<span class="tg">#${esc(t)}</span>`).join('')}</div></button><div class="act">${favBtn(v)}${lkBtn('data-sc',v.id)}</div></div>`}
 
 let io;

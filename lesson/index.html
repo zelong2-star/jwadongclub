@@ -50,6 +50,7 @@ svg{display:block}
 .sort{display:flex;gap:2px;background:var(--soft);border-radius:10px;padding:3px}
 .sort button{height:36px;padding:0 12px;border-radius:8px;font-size:14px;font-weight:600;color:var(--mut)}
 .sort button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.dp{margin:12px 16px 0;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 1px 6px #0001}.dp .dh{display:flex;align-items:baseline;justify-content:space-between;padding:12px 14px 8px}.dp .dh h2{font-size:15px;font-weight:800}.dp .dh span{font-size:12px;color:#6b7a70}.dp .db{display:flex;gap:14px;padding:0 14px 14px}.dp .th.ig{width:42%;max-width:170px;flex:0 0 auto;border-radius:12px}.dp .dt{flex:1;min-width:0;display:flex;flex-direction:column}.dp .dt .tt{flex:1}.dp .dt button.tt{flex:1;text-align:left;background:none;border:0;font:inherit;padding:0;color:inherit}.dp .dt h3{font-size:17px;line-height:1.4;margin:0}.dp .dt .sbt{font-size:13px;color:#6b7a70;margin-top:3px}.dp .act{flex-direction:row;justify-content:flex-start;margin-top:6px}
 .rec{margin:12px 0 0}
 .rec h2{font-size:15px;font-weight:800;padding:0 16px 8px;display:flex;align-items:center;gap:8px}
 .rec h2 i{font-style:normal;font-size:12px;background:var(--acc);color:var(--acci);padding:3px 8px;border-radius:6px}
@@ -317,6 +318,8 @@ function boxHtml(){
   const G=groupList(fv);
   return `<div class="bh"><h2>최근 본</h2></div>${rc.length?`<div class="bw"><div class="rs">${rc.map(v=>`<button class="rc ig" data-o="${v.id}">${thumb(v)}<h3>${esc(v.title)}</h3></button>`).join('')}</div>${ARW(-1)}${ARW(1)}</div>`:`<div class="bem">${q?'검색 결과가 없어요':'아직 본 영상이 없어요. 영상을 열어 보면 여기에 쌓여요.'}</div>`}
   <div class="bh" style="margin-top:14px"><h2>보관한 영상 <em>${fv.length}</em></h2></div>${G.length?G.map(g=>g.bundle?bundleRow(g):rowHtml(g)).join(''):`<div class="empty"><b>${q?'검색 결과가 없어요':'보관한 영상이 없어요'}</b>${q?'다른 단어로 찾아보세요.':'영상 오른쪽의 책갈피 버튼을 눌러 보관해 보세요.'}</div>`}`}
+function dailyPick(){const pool=S.videos.filter(v=>!v.hidden).sort((a,b)=>a.id<b.id?-1:1);if(!pool.length)return null;const d=Math.floor((Date.now()+9*36e5)/864e5);return pool[d%pool.length]}
+function dpHtml(){const v=dailyPick();if(!v)return '';return `<div class="dp"><div class="dh"><h2>오늘의 추천</h2><span>매일 한 편</span></div><div class="db">${thumb(v)}<div class="dt"><button class="tt" data-o="${v.id}"><h3>${lvB(v)}${esc(v.title)}</h3>${v.sub?`<div class="sbt">${esc(v.sub)}</div>`:''}</button><div class="act">${favBtn(v)}${lkBtn('data-sc',v.id)}</div></div></div></div>`}
 function render(){
   const a=visible(),inputFocus=document.activeElement?.id==='q',cs=inputFocus?document.activeElement.selectionStart:0;
   const chips=['전체',...S.cats];let shown=chips,fold=false;
@@ -337,6 +340,7 @@ function render(){
   else head=`<div class="hd">${logo}<div>${ttl}</div><div class="sp"></div>${adm}</div><div class="stick">${srH}</div>`;
   $('#app').innerHTML=head+`
   ${isAdmin()&&DEMO?'<div class="adminbar">시안 시험 모드 · 저장되지 않습니다</div>':''}
+  ${S.nav==='home'&&S.loaded&&!S.err&&S.cat==='전체'&&!S.q&&S.tab==='all'?dpHtml():''}
   ${showRec?`<div class="rec"><h2><i>추천</i>처음이라면 이 영상부터</h2><div class="rs">${rec.map(v=>`<button class="rc ig" data-o="${v.id}">${thumb(v)}<h3>${esc(v.title)}</h3></button>`).join('')}</div></div>`:''}
   ${S.nav==='skill'?skillHtml():''}
   ${S.nav==='box'?boxHtml():`<div class="seg">${(S.nav==='box'?[['fav','보관한 영상'],['recent','최근 본']]:[['all','전체']]).map(([k,l])=>`<button class="${S.tab===k&&!S.tag.length?'on':''}" data-t="${k}">${l}</button>`).join('')}<button class="tgb ${S.tag.length?'on':''}" data-tg>${S.tag.length?'#'+esc(S.tag[0])+(S.tag.length>1?' 외 '+(S.tag.length-1):''):'태그'}</button></div>

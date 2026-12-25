@@ -131,6 +131,165 @@ svg{display:block}
 .catrow{display:flex;align-items:center;gap:6px;padding:6px 0;border-bottom:1px solid var(--line)}.catrow span{flex:1;font-size:16px;font-weight:600}
 .catrow button{width:44px;height:44px;border-radius:10px;background:var(--soft);font-weight:800}
 .ver{text-align:center;color:#9aa6a0;font-size:12px;padding:20px}
+
+/* ============================================================
+   초심랜선레슨 A안(밝은 에디토리얼) 오버라이드
+   적용법: 스타일 블록 맨 끝에 붙여넣기
+   원칙: 색 3개(크림·진녹색·흰색)만, 그림자는 추천 카드 하나만,
+         버튼 움직임은 작고 빠르게(0.98배, 150ms), 글자 위계 확실히
+   ============================================================ */
+
+:root{
+  --g:#0B3D2E;        /* 진한 녹색 (주 색) */
+  --g2:#082E22;
+  --gx:#0B3D2E;
+  --gt:#fff;
+  --acc:#0E7A4F;      /* 포인트 녹색 (기존 노란색 대체) */
+  --acci:#fff;
+  --star:#0E7A4F;
+  --bg:#F7F5F0;       /* 크림 배경 */
+  --card:#fff;
+  --ink:#12211A;
+  --mut:#5F6B62;      /* 보조 글자: 기존보다 진하게 (고령 회원 대비) */
+  --line:#E7E3D9;
+  --soft:#ECE9E1;
+  --chip:#ECE9E1;
+  --note:#EDF3EE;
+  --new:#0E7A4F;      /* '새 영상' 빨강 -> 녹색으로 절제 */
+}
+
+/* ---- 전체 움직임: 작고 빠르게 ---- */
+button{transition:transform .15s ease,background-color .2s ease,color .2s ease,opacity .15s ease}
+button:active{transform:scale(.97)}
+.chip:active,.cpill:active{transform:scale(.94)}
+
+/* ---- 헤더: 타이포그래피 위계 ---- */
+.hd{padding:20px 20px 12px}
+.hd .t1{font-size:10.5px;letter-spacing:.22em;font-weight:700;color:#8A938C}
+.hd .t2{font-size:26px;font-weight:800;letter-spacing:-.03em;color:var(--ink)}
+.logo.sm{height:34px}
+.sb{border:0;background:#fff;border-radius:50%;width:42px;height:42px;box-shadow:0 1px 3px rgba(18,33,26,.06)}
+.sb.sd{color:var(--g)}
+
+/* ---- 검색 ---- */
+.sr{border:0;border-radius:14px;height:48px;box-shadow:0 1px 3px rgba(18,33,26,.05)}
+.sr input::placeholder{color:#9AA39B}
+
+/* ---- 칩: 테두리 제거, 선택만 진녹색 ---- */
+.chip{border:0;background:var(--soft);color:#4A554D;height:38px;font-size:13.5px;font-weight:600}
+.chip.on{background:var(--g);color:#fff}
+.chip.more{border:0;color:var(--acc);font-weight:700}
+.cr .chip{height:34px}
+
+/* ---- 오늘의 추천: 유일하게 그림자를 받는 카드 ---- */
+.dp{margin:14px 16px 0;border-radius:20px;box-shadow:0 12px 28px rgba(11,61,46,.14)}
+.dp .dh{padding:15px 16px 10px}
+.dp .dh h2{font-size:16px;letter-spacing:-.02em}
+.dp .dh span{font-size:12px;font-weight:700;color:var(--acc)}
+.dp .dt{padding:14px 16px 16px}
+.dp .dt h3{font-size:17.5px;letter-spacing:-.02em;word-break:keep-all}
+.dp .dm{color:#8A938C;font-size:12.5px}
+
+/* ---- 섹션 제목 ---- */
+.nh{padding:22px 20px 8px}
+.nh h2,.bh h2{font-size:16.5px;letter-spacing:-.02em}
+.nh button{color:var(--acc);font-size:12.5px;font-weight:700}
+.bh{padding:18px 20px 8px}
+.bh em{color:var(--acc);font-size:13px}
+.bem{color:var(--mut);padding:2px 20px 6px}
+
+/* ---- 목록: 카드 대신 구분선, 썸네일 비율 통일 ---- */
+#list{border-radius:0;background:transparent}
+.row{padding:13px 12px 13px 20px;border-bottom:1px solid var(--line);align-items:center}
+.row .th{width:96px;height:60px;border-radius:12px}
+.row .th.ig{width:96px;height:60px;aspect-ratio:auto}
+.th{border-radius:12px;background:#DCE8DF}
+.th .du{background:rgba(0,0,0,.72);border-radius:6px;padding:2px 7px}
+.row h3{font-size:15.5px;font-weight:700;letter-spacing:-.015em;word-break:keep-all}
+.row .sbt{font-size:13px;color:#8A938C}
+.row .d{font-size:12.5px;color:#98A198}
+
+.ct i[data-sk]{text-decoration:none}
+.nv{color:var(--acc);font-size:11.5px;margin-left:6px}
+.lv{border-radius:6px}
+.lv.l1{background:#EDF3EE;color:var(--g)}
+.row .lv.l1{background:#EDF3EE;color:var(--g)}
+.lv.lf,.lv.lm{background:#EDF3EE;color:var(--mut)}
+.chip.cf.on,.chip.cm.on{background:var(--g);border-color:var(--g)}
+
+/* 보관·공유 아이콘: 배경을 줘서 버튼임을 분명히 */
+.fav{width:38px;height:38px;background:#F0EEE7}
+.fav svg{width:19px;height:19px;stroke:#7A857C}
+.fav.on{background:var(--acc)}
+.fav.on svg{fill:#fff;stroke:#fff}
+.act{gap:7px}
+.act .fav{width:38px;height:38px}
+
+/* ---- 기술별: 준비 중은 접힌 것처럼 옅게, 눌리지 않게(JS 수정과 함께) ---- */
+.skh{font-size:22px;letter-spacing:-.03em;padding:20px 20px 4px;background:transparent;border-radius:0}
+.skg{gap:10px;padding:12px 16px 26px;background:transparent}
+.skc{border:0;border-radius:18px;height:88px;box-shadow:0 1px 3px rgba(18,33,26,.05);padding:0 14px 0 6px}
+.skc img{width:58px;height:58px}
+.skv{border-left:0;padding-left:8px}
+.skv b{font-size:16.5px;letter-spacing:-.02em}
+.skv em{font-size:12.5px;color:#98A198}
+.skc.z{background:#EFECE4;box-shadow:none;pointer-events:none}
+.skc.z b,.skc.z em{color:#A6AEA6}
+
+/* ---- 카테고리 상세 ---- */
+.cb{font-size:21px;letter-spacing:-.03em;padding:14px 16px 0}
+.cb button{color:var(--g)}
+.cpp{background:#fff;border-radius:14px;margin:12px 16px 0}
+.cpp b{color:var(--acc)}
+.cpill{border:0;background:var(--soft);color:#4A554D;height:38px}
+.cpill.on{background:var(--g);color:#fff}
+.ccn{color:#98A198;padding:8px 20px 0}
+.seg{border-bottom:1px solid var(--line);padding:0 14px}
+.seg button.on{border-bottom-color:var(--g)}
+.lvs{background:var(--soft);border-radius:12px;margin:14px 16px 10px}
+.lvs button.on{color:var(--g);box-shadow:0 1px 3px rgba(18,33,26,.10)}
+
+/* ---- 하단 바: 선택 표시를 점 하나로 절제 ---- */
+.nb{border-top:1px solid #ECE9E1;background:rgba(255,255,255,.94);backdrop-filter:blur(10px)}
+.nb button{color:#A6AEA6;font-size:11.5px;font-weight:600;gap:2px}
+.nb button.on{color:var(--g);font-weight:800}
+.nb button.on::after{content:'';width:4px;height:4px;border-radius:50%;background:var(--acc)}
+
+/* ---- 상세 시트: 닫기 버튼이 보이게, 움직임 부드럽게 ---- */
+.sheet{border-radius:26px 26px 0 0;transition:transform .34s cubic-bezier(.32,.72,.24,1)}
+.sheet .grab{background:#DDDAD0}
+.sheet .xbtn{width:auto;height:36px;border-radius:999px;padding:0 14px;background:#F0EEE7;color:#4A554D;font-size:13px;font-weight:700}
+.sheet .xbtn::after{content:'닫기';margin-left:5px}
+.det h5{letter-spacing:-.02em;word-break:keep-all}
+.det .pt{border-left:0;border-radius:12px;background:#EDF3EE}
+.btn{border-radius:16px;height:54px;box-shadow:0 10px 22px rgba(11,61,46,.22)}
+.btn.ghost{box-shadow:none;background:#F0EEE7}
+.btn.lime{background:var(--acc);color:#fff}
+.rel h6{letter-spacing:-.02em}
+.rel .row{padding:12px 0}
+.rel .row .th{width:86px;height:56px}
+.rel .row .th.ig{width:86px;height:56px}
+
+/* ---- 빈 화면: 다음 행동이 보이게 ---- */
+.empty{padding:56px 24px;text-align:center;color:var(--mut);line-height:1.65}
+.empty b{display:block;font-size:17px;color:var(--ink);letter-spacing:-.02em;margin-bottom:7px}
+
+/* ---- 기타 절제 ---- */
+.rec h2 i{background:#EDF3EE;color:var(--acc)}
+
+.sort{background:var(--soft)}
+.cog{background:var(--soft)}
+.cog button.on.f,.cog button.on.m{color:var(--ink)}
+.inp{border:1.5px solid var(--line);border-radius:14px}
+.inp:focus{border-color:var(--g)}
+
+
+/* 오늘 정한 것 유지: 스킬 옅은 회색 알약, 본 영상 빨간 줄, 등급 색 정리 */
+.row .skp{background:#ECE9E1;color:#5F6B62;font-weight:600;padding:2px 8px;border-radius:10px}
+.row .lv.l0,.row .lv.l1{background:#EDF3EE;color:var(--g)}
+.row .lv.l2{background:var(--g);color:#fff}
+.sheet .xbtn.ov{background:rgba(0,0,0,.35);color:#fff}
+.sheet .xbtn.nox{display:flex}
 </style>
 </head>
 <body>
@@ -141,7 +300,7 @@ const FBCFG={ apiKey: "AIzaSyBPHoNYfDggb2G_HtwrcxnH7CrA0s2Z0QQ", authDomain: "jw
 const FB_VER='10.14.1';
 const DEMO=/[?&]demo=1/.test(location.search);
 const PFX='jl_';
-const THEMES={classic:{g:'#1F6B45',g2:'#164f33',acc:'#F2D54B',acci:'#3b3300',star:'#F2D54B',bg:'#F3F5EF',card:'#ffffff',ink:'#1B2A1F',mut:'#435247',line:'#D9DFD3',soft:'#EAF1E8',chip:'#EAF1E8',note:'#FFF8D6',tiles:['#1F6B45','#2a7a52','#185a3a','#236f4a','#1c6240'],ts:'#F2D54B'}};
+const THEMES={classic:{g:'#0B3D2E',g2:'#082E22',gx:'#0B3D2E',acc:'#0E7A4F',acci:'#ffffff',star:'#0E7A4F',bg:'#F7F5F0',card:'#ffffff',ink:'#12211A',mut:'#5F6B62',line:'#E7E3D9',soft:'#ECE9E1',chip:'#ECE9E1',note:'#EDF3EE',new:'#0E7A4F',tiles:['#1F6B45','#2a7a52','#185a3a','#236f4a','#1c6240'],ts:'#F2D54B'}};
 const TH=THEMES.classic;
 for(const k in TH){if(!['tiles','ts','dark'].includes(k))document.documentElement.style.setProperty('--'+k,TH[k])}
 if(!TH.gt)document.documentElement.style.setProperty('--gt','#fff');if(!TH.gx)document.documentElement.style.setProperty('--gx',TH.g);
@@ -283,15 +442,16 @@ const isAdmin=()=>!!S.user;
 const byOrder=(a,b)=>(b.pin?1:0)-(a.pin?1:0)||b.order-a.order;
 
 /* ---------- 목록 ---------- */
+const SYN={'스매싱':'스매시','서브':'서비스','풋웍':'풋워크','로테이션':'복식 운영'};
 function visible(){
-  const q=S.q.trim().toLowerCase();
+  const q=S.q.trim().toLowerCase();const qq=SYN[q]||q;
   let a=S.videos.filter(v=>(isAdmin()||!v.hidden));
   if(S.tab==='fav')a=a.filter(v=>favs.has(v.id));
   if(S.tab==='recent'){a=recent.map(id=>a.find(v=>v.id===id)).filter(Boolean);}
   if(S.lv)a=a.filter(v=>lvOf(v)===S.lv);
   if(S.tag.length)a=a.filter(v=>(v.tags||[]).some(t=>S.tag.includes(t)));
   if(S.co)a=a.filter(v=>v.co===S.co);
-  a=a.filter(v=>(S.cat==='전체'||v.cats.includes(S.cat))&&(!q||[v.title,v.bn||'',v.ch,(v.cats||[]).join(' '),(v.tags||[]).join(' '),v.pt].join(' ').toLowerCase().includes(q)));
+  a=a.filter(v=>(S.cat==='전체'||v.cats.includes(S.cat))&&(!q||(t=>t.includes(qq)||t.includes(q))([v.title,v.bn||'',v.ch,(v.cats||[]).join(' '),(v.tags||[]).join(' '),v.pt].join(' ').toLowerCase())));
   if(S.tab!=='recent'){a=a.slice();if(S.sort==='new')a.sort(byOrder);else if(S.sort==='old')a.sort((x,y)=>(y.pin?1:0)-(x.pin?1:0)||x.order-y.order);else a.sort((x,y)=>(y.views||0)-(x.views||0))}
   return a;
 }
@@ -308,23 +468,23 @@ let io;
 const SKI={'기본기':'basic','풋워크':'footwork','클리어':'clear','드롭':'drop','스매시':'smash','드라이브':'drive','헤어핀':'hairpin','언더':'under','푸시':'push','수비':'defense','서비스':'serve','리시브':'receive','복식 운영':'doubles','기타':'etc'};
 const NVI={home:'<path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>',skill:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',box:'<path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/>'};
 function navBar(){return `<nav class="nb" aria-label="메뉴">${[['home','홈'],['skill','기술별'],['box','보관함']].map(([k,l])=>`<button class="${S.nav===k?'on':''}" data-nav="${k}" aria-label="${l}"${S.nav===k?' aria-current="page"':''}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${NVI[k]}</svg>${l}</button>`).join('')}</nav>`}
-function skillHtml(){const vis=S.videos.filter(v=>isAdmin()||!v.hidden);return `<div class="skh">어떤 기술을 연습할까요?</div><div class="skg">${S.cats.map(c=>{const n=vis.filter(v=>(v.cats||[]).includes(c)).length;return `<button class="skc${n?'':' z'}" data-sk="${esc(c)}"><img src="icons/skill/${SKI[c]||'etc'}.png" alt="" loading="lazy"><span class="skv"><b>${esc(c)}</b><em>${n?n+'편':'준비 중'}</em></span></button>`}).join('')}</div>`}
+function skillHtml(){const vis=S.videos.filter(v=>isAdmin()||!v.hidden);return `<div class="skh">어떤 기술을 연습할까요?</div><div class="skg">${S.cats.map(c=>{const n=vis.filter(v=>(v.cats||[]).includes(c)).length;return n?`<button class="skc" data-sk="${esc(c)}"><img src="icons/skill/${SKI[c]||'etc'}.png" alt="" loading="lazy"><span class="skv"><b>${esc(c)}</b><em>${n}편</em></span></button>`:`<button class="skc z" disabled aria-disabled="true"><img src="icons/skill/${SKI[c]||'etc'}.png" alt="" loading="lazy"><span class="skv"><b>${esc(c)}</b><em>준비 중</em></span></button>`}).join('')}</div>`}
 /* ---------- 보관함: 최근 본(가로 카드) + 보관한 영상(목록) ---------- */
 const ARW=d=>`<button class="ba ${d<0?'l':'r'}" data-sl="${d}" aria-label="${d<0?'이전':'다음'}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="${d<0?'M15 5l-7 7 7 7':'M9 5l7 7-7 7'}"/></svg></button>`;
 function boxHtml(){
   if(S.err)return `<div class="empty"><b>목록을 불러오지 못했어요</b>인터넷 연결을 확인하고 다시 시도해 주세요.<div style="margin-top:14px"><button class="btn sm" data-reload style="max-width:200px;margin:auto">다시 불러오기</button></div></div>`;
   if(!S.loaded)return [1,2,3,4].map(()=>'<div class="skel"><i class="a"></i><i class="b"></i></div>').join('');
   const q=S.q.trim().toLowerCase(),vis=S.videos.filter(v=>isAdmin()||!v.hidden);
-  const qm=v=>!q||[v.title,v.bn||'',v.ch,(v.cats||[]).join(' '),(v.tags||[]).join(' '),v.pt].join(' ').toLowerCase().includes(q);
+  const qm=v=>!q||(t=>t.includes(SYN[q]||q)||t.includes(q))([v.title,v.bn||'',v.ch,(v.cats||[]).join(' '),(v.tags||[]).join(' '),v.pt].join(' ').toLowerCase());
   const rc=recent.map(id=>vis.find(v=>v.id===id)).filter(v=>v&&qm(v));
   const fv=vis.filter(v=>favs.has(v.id)&&qm(v)).sort(byOrder);
   const G=groupList(fv);
-  return `<div class="bh"><h2>최근 본</h2></div>${rc.length?`<div class="bw"><div class="rs">${rc.map(v=>`<button class="rc ig" data-o="${v.id}">${thumb(v)}<h3>${esc(v.title)}</h3></button>`).join('')}</div>${ARW(-1)}${ARW(1)}</div>`:`<div class="bem">${q?'검색 결과가 없어요':'아직 본 영상이 없어요. 영상을 열어 보면 여기에 쌓여요.'}</div>`}
-  <div class="bh" style="margin-top:14px"><h2>보관한 영상 <em>${fv.length}</em></h2></div>${G.length?G.map(g=>g.bundle?bundleRow(g):rowHtml(g)).join(''):`<div class="empty"><b>${q?'검색 결과가 없어요':'보관한 영상이 없어요'}</b>${q?'다른 단어로 찾아보세요.':'영상 오른쪽의 책갈피 버튼을 눌러 보관해 보세요.'}</div>`}`}
+  return `<div class="bh"><h2>최근 본 영상</h2></div>${rc.length?`<div class="bw"><div class="rs">${rc.map(v=>`<button class="rc ig" data-o="${v.id}">${thumb(v)}<h3>${esc(v.title)}</h3></button>`).join('')}</div>${ARW(-1)}${ARW(1)}</div>`:`<div class="bem">${q?'검색 결과가 없어요':'아직 본 영상이 없어요. 영상을 열어 보면 여기에 쌓여요.'}</div>`}
+  <div class="bh" style="margin-top:14px"><h2>보관한 영상 <em>${fv.length}</em></h2></div>${G.length?G.map(g=>g.bundle?bundleRow(g):rowHtml(g)).join(''):`<div class="empty"><b>${q?'검색 결과가 없어요':'보관한 영상이 없어요'}</b>${q?'다른 단어로 찾아보세요.':'영상 오른쪽의 책갈피 버튼을 눌러 보관해 보세요.'}${q?'':'<div><button class="btn" data-nav="home" style="max-width:240px;margin:18px auto 0">홈에서 영상 고르기</button></div>'}</div>`}`}
 const PP={'풋워크':'발을 먼저 움직이고 라켓은 나중에. 매번 중앙으로 돌아오세요.','기본기':'그립은 악수하듯 가볍게 잡는 것부터 시작해요.'};
-function fsheet(){const o=(k,l,cur,at)=>`<button class="chip ${cur===k?'on':''}" ${at}="${k}">${l}</button>`;open(`<h4>필터</h4><div class="lab">등급</div><div class="grid">${[['','모든 등급'],...LV.map(x=>[x,x])].map(([k,l])=>o(k,l,S.lv,'data-fl')).join('')}</div><div class="lab" style="margin-top:14px">레슨 대상</div><div class="grid">${[['','전체'],['f','여성'],['m','남성']].map(([k,l])=>o(k,l,S.co,'data-fc')).join('')}</div><div class="lab" style="margin-top:14px">태그</div><div class="grid"><button class="chip ${S.tag.length?'on':''}" data-tg>${S.tag.length?'#'+esc(S.tag[0])+(S.tag.length>1?' 외 '+(S.tag.length-1):''):'태그 고르기'}</button></div><div class="two" style="margin-top:16px"><button class="btn ghost" data-frs>초기화</button><button class="btn" data-close>결과 보기</button></div>`)}
+function fsheet(){const o=(k,l,cur,at)=>`<button class="chip ${cur===k?'on':''}" ${at}="${k}">${l}</button>`;open(`<h4>골라보기</h4><div class="lab">등급</div><div class="grid">${[['','모든 등급'],...LV.map(x=>[x,x])].map(([k,l])=>o(k,l,S.lv,'data-fl')).join('')}</div><div class="lab" style="margin-top:14px">레슨 대상</div><div class="grid">${[['','전체'],['f','여성'],['m','남성']].map(([k,l])=>o(k,l,S.co,'data-fc')).join('')}</div><div class="lab" style="margin-top:14px">태그</div><div class="grid"><button class="chip ${S.tag.length?'on':''}" data-tg>${S.tag.length?'#'+esc(S.tag[0])+(S.tag.length>1?' 외 '+(S.tag.length-1):''):'태그 고르기'}</button></div><div class="two" style="margin-top:16px"><button class="btn ghost" data-frs>처음으로</button><button class="btn" data-close>결과 보기</button></div>`)}
 function homeHtml(list){const pk=dailyPick();const sv=S.sort;S.sort='new';const an=visible();S.sort=sv;const G=groupList(an).filter(g=>g.bundle||!pk||g.id!==pk.id).slice(0,6);const body=(S.err||!S.loaded||!an.length)?list:G.map(g=>g.bundle?bundleRow(g):rowHtml(g)).join('');return `<div class="nh"><h2>새로운 영상</h2><button data-all>전체 보기</button></div><div id="list">${body}</div>`}
-function catHtml(n,list){const fc=(S.lv?1:0)+(S.co?1:0)+S.tag.length;return `<div class="cb"><button data-skb aria-label="뒤로">‹</button>${esc(S.cat==='전체'?'전체 영상':S.cat)}</div>${PP[S.cat]?`<div class="cpp"><b>연습 포인트</b> · ${esc(PP[S.cat])}</div>`:''}<div class="ctb"><button class="cpill ${fc?'on':''}" data-fsh>필터${fc?' · '+fc:''}</button><button class="cpill" data-sortm>${({new:'최신순',old:'오래된순',hit:'인기순'})[S.sort]||'최신순'}</button></div><div class="ccn">영상 ${n}개</div><div id="list">${list}</div>`}
+function catHtml(n,list){const fc=(S.lv?1:0)+(S.co?1:0)+S.tag.length;return `<div class="cb"><button data-skb aria-label="뒤로">‹</button>${esc(S.cat==='전체'?'전체 영상':S.cat)}</div>${PP[S.cat]?`<div class="cpp"><b>연습 포인트</b> · ${esc(PP[S.cat])}</div>`:''}<div class="ctb"><button class="cpill ${fc?'on':''}" data-fsh>골라보기${fc?' · '+fc:''}</button><button class="cpill" data-sortm>${({new:'최신순',old:'오래된순',hit:'인기순'})[S.sort]||'최신순'}</button></div><div class="ccn">영상 ${n}개</div><div id="list">${list}</div>`}
 function dailyPick(){const pool=S.videos.filter(v=>!v.hidden).sort((a,b)=>a.id<b.id?-1:1);if(!pool.length)return null;const d=Math.floor((Date.now()+9*36e5)/864e5);return pool[d%pool.length]}
 function dpHtml(){const v=dailyPick();if(!v)return '';return `<div class="dp"><div class="dh"><h2>오늘의 추천</h2><span>매일 한 편</span></div><div class="db">${thumb(v)}<div class="dt"><button class="tt" data-o="${v.id}"><h3>${lvB(v)}${esc(v.title)}</h3>${v.sub?`<div class="sbt">${esc(v.sub)}</div>`:''}</button><div class="dm"><span>오늘 올라온 추천</span><div class="act">${favBtn(v)}${lkBtn('data-sc',v.id)}</div></div></div></div></div>`}
 function render(){
@@ -337,7 +497,7 @@ function render(){
   else if(!S.loaded)list=[1,2,3,4].map(()=>'<div class="skel"><i class="a"></i><i class="b"></i></div>').join('');
   else if(!a.length)list=`<div class="empty"><b>${S.q?'검색 결과가 없어요':S.tab==='fav'?'보관한 영상이 없어요':S.tab==='recent'?'아직 본 영상이 없어요':'아직 등록된 영상이 없어요'}</b>${S.q?'다른 단어로 찾아보거나 카테고리를 “전체”로 바꿔 보세요.':S.tab==='fav'?'영상 오른쪽의 책갈피 버튼을 눌러 보관해 보세요.':S.tab==='recent'?'영상을 열어 보면 여기에 기록돼요.':'곧 레슨 영상이 올라옵니다.'}</div>`;
   else{const G=groupList(a);list=G.slice(0,S.lim).map(g=>g.bundle?bundleRow(g):rowHtml(g)).join('')+(G.length>S.lim?'<div class="more"><button class="btn ghost" data-lm style="margin:0">영상 '+(G.length-S.lim)+'개 더보기</button></div><div class="sent" id="sent"></div>':'')}
-  const srH=`<div class="sr ${S.q?'has':''} ${HD==='1'?'cp':''}">${ICO.search}<input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="제목·채널·태그로 검색" value="${esc(S.q)}"><button class="x" data-x aria-label="검색어 지우기">${ICO.x}</button></div>`;
+  const srH=`<div class="sr ${S.q?'has':''} ${HD==='1'?'cp':''}">${ICO.search}<input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="수비, 그립처럼 적어보세요" value="${esc(S.q)}"><button class="x" data-x aria-label="검색어 지우기">${ICO.x}</button></div>`;
   const adm=isAdmin()?`<button class="admb" data-adm>관리</button>`:'';
   const logo=`<img class="logo ${HD!=='0'?'sm':''}" id="logo" src="logo.jpg" alt="좌동초심">`;
   const ttl=`<div class="t1">좌동배드민턴클럽</div><div class="t2">초심랜선레슨</div>`;
@@ -838,7 +998,7 @@ document.addEventListener('click',async e=>{
   if(d.co!==undefined){D.co=d.co;t.parentNode.querySelectorAll('[data-co]').forEach(x=>x.classList.toggle('on',x===t));return}
   if(d.s){S.sort=d.s;close();render();return}
   if(d.x!==undefined){S.q='';render();return}
-  if(d.nav){S.nav=d.nav;S.tab=d.nav==='box'?(S.tab==='recent'?'recent':'fav'):'all';S.lim=PAGE;render();scrollTo(0,0);return}
+  if(d.nav){if(d.nav==='home'){S.cat='전체';S.q='';S.all=false}S.nav=d.nav;S.tab=d.nav==='box'?(S.tab==='recent'?'recent':'fav'):'all';S.lim=PAGE;render();scrollTo(0,0);return}
   if(d.sk!==undefined){close();S.cat=d.sk;S.nav='skill';S.tab='all';S.lim=PAGE;render();scrollTo(0,0);return}
   if(d.t){S.tab=d.t;S.lim=PAGE;render();return}
   if(d.more!==undefined){open(`<h4>카테고리</h4><div class="grid">${['전체',...S.cats].map(c=>`<button class="chip ${S.cat===c?'on':''}" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</div>`);return}

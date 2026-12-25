@@ -166,7 +166,7 @@ button:active{transform:scale(.97)}
 /* ---- 헤더: 타이포그래피 위계 ---- */
 .hd{padding:20px 20px 12px}
 .hd .t1{font-size:10.5px;letter-spacing:.22em;font-weight:700;color:#8A938C}
-.hd .t2{font-size:26px;font-weight:800;letter-spacing:-.03em;color:var(--ink)}
+.hd .t1,.hd .t2{white-space:nowrap}.hd .t2{font-size:26px;font-weight:800;letter-spacing:-.03em;color:var(--ink)}
 .logo.sm{height:34px}
 .sb{border:0;background:#fff;border-radius:50%;width:42px;height:42px;box-shadow:0 1px 3px rgba(18,33,26,.06)}
 .sb.sd{color:var(--g)}
@@ -188,7 +188,7 @@ button:active{transform:scale(.97)}
 .dp .dh span{font-size:12px;font-weight:700;color:var(--acc)}
 .dp .dt{padding:14px 16px 16px}
 .dp .dt h3{font-size:17.5px;letter-spacing:-.02em;word-break:keep-all}
-.dp .dm{color:#8A938C;font-size:12.5px}
+.dp .dm{color:#8A938C;font-size:12.5px;justify-content:space-between}.dp .skr{display:inline-flex;gap:4px;flex-wrap:wrap}.dp .skp{font-style:normal;font-size:12px;font-weight:600;color:#5F6B62;background:#ECE9E1;border-radius:999px;padding:3px 10px}
 
 /* ---- 섹션 제목 ---- */
 .nh{padding:22px 20px 8px}
@@ -201,8 +201,6 @@ button:active{transform:scale(.97)}
 /* ---- 목록: 카드 대신 구분선, 썸네일 비율 통일 ---- */
 #list{border-radius:0;background:transparent}
 .row{padding:13px 12px 13px 20px;border-bottom:1px solid var(--line);align-items:center}
-.row .th{width:96px;height:60px;border-radius:12px}
-.row .th.ig{width:96px;height:60px;aspect-ratio:auto}
 .th{border-radius:12px;background:#DCE8DF}
 .th .du{background:rgba(0,0,0,.72);border-radius:6px;padding:2px 7px}
 .row h3{font-size:15.5px;font-weight:700;letter-spacing:-.015em;word-break:keep-all}
@@ -267,8 +265,6 @@ button:active{transform:scale(.97)}
 .btn.lime{background:var(--acc);color:#fff}
 .rel h6{letter-spacing:-.02em}
 .rel .row{padding:12px 0}
-.rel .row .th{width:86px;height:56px}
-.rel .row .th.ig{width:86px;height:56px}
 
 /* ---- 빈 화면: 다음 행동이 보이게 ---- */
 .empty{padding:56px 24px;text-align:center;color:var(--mut);line-height:1.65}
@@ -285,10 +281,11 @@ button:active{transform:scale(.97)}
 
 
 /* 오늘 정한 것 유지: 스킬 옅은 회색 알약, 본 영상 빨간 줄, 등급 색 정리 */
-.row .skp{background:#ECE9E1;color:#5F6B62;font-weight:600;padding:2px 8px;border-radius:10px}
+.row .skp{background:#ECE9E1;color:#5F6B62;font-weight:600;padding:2px 9px;border-radius:999px}
+.ct i[data-sk]{font-style:normal;background:#ECE9E1;color:#5F6B62;font-weight:600;font-size:12px;padding:3px 10px;border-radius:999px;text-decoration:none}
 .row .lv.l0,.row .lv.l1{background:#EDF3EE;color:var(--g)}
 .row .lv.l2{background:var(--g);color:#fff}
-.sheet .xbtn.ov{background:rgba(0,0,0,.35);color:#fff}
+.sheet .xbtn.ov{background:rgba(0,0,0,.35);color:#fff;width:auto;white-space:nowrap}.sheet .xbtn{white-space:nowrap}
 .sheet .xbtn.nox{display:flex}
 </style>
 </head>
@@ -486,7 +483,7 @@ function fsheet(){const o=(k,l,cur,at)=>`<button class="chip ${cur===k?'on':''}"
 function homeHtml(list){const pk=dailyPick();const sv=S.sort;S.sort='new';const an=visible();S.sort=sv;const G=groupList(an).filter(g=>g.bundle||!pk||g.id!==pk.id).slice(0,6);const body=(S.err||!S.loaded||!an.length)?list:G.map(g=>g.bundle?bundleRow(g):rowHtml(g)).join('');return `<div class="nh"><h2>새로운 영상</h2><button data-all>전체 보기</button></div><div id="list">${body}</div>`}
 function catHtml(n,list){const fc=(S.lv?1:0)+(S.co?1:0)+S.tag.length;return `<div class="cb"><button data-skb aria-label="뒤로">‹</button>${esc(S.cat==='전체'?'전체 영상':S.cat)}</div>${PP[S.cat]?`<div class="cpp"><b>연습 포인트</b> · ${esc(PP[S.cat])}</div>`:''}<div class="ctb"><button class="cpill ${fc?'on':''}" data-fsh>골라보기${fc?' · '+fc:''}</button><button class="cpill" data-sortm>${({new:'최신순',old:'오래된순',hit:'인기순'})[S.sort]||'최신순'}</button></div><div class="ccn">영상 ${n}개</div><div id="list">${list}</div>`}
 function dailyPick(){const pool=S.videos.filter(v=>!v.hidden).sort((a,b)=>a.id<b.id?-1:1);if(!pool.length)return null;const d=Math.floor((Date.now()+9*36e5)/864e5);return pool[d%pool.length]}
-function dpHtml(){const v=dailyPick();if(!v)return '';return `<div class="dp"><div class="dh"><h2>오늘의 추천</h2><span>매일 한 편</span></div><div class="db">${thumb(v)}<div class="dt"><button class="tt" data-o="${v.id}"><h3>${lvB(v)}${esc(v.title)}</h3>${v.sub?`<div class="sbt">${esc(v.sub)}</div>`:''}</button><div class="dm"><span>오늘 올라온 추천</span><div class="act">${favBtn(v)}${lkBtn('data-sc',v.id)}</div></div></div></div></div>`}
+function dpHtml(){const v=dailyPick();if(!v)return '';return `<div class="dp"><div class="dh"><h2>오늘의 추천</h2></div><div class="db">${thumb(v)}<div class="dt"><button class="tt" data-o="${v.id}"><h3>${lvB(v)}${esc(v.title)}</h3>${v.sub?`<div class="sbt">${esc(v.sub)}</div>`:''}</button><div class="dm"><span class="skr">${(v.cats||[]).slice(0,2).map(c=>`<i class="skp" data-sk="${esc(c)}" role="link">${esc(c)}</i>`).join('')}</span><div class="act">${favBtn(v)}${lkBtn('data-sc',v.id)}</div></div></div></div></div>`}
 function render(){
   const a=visible(),inputFocus=document.activeElement?.id==='q',cs=inputFocus?document.activeElement.selectionStart:0;
   const chips=['전체',...S.cats];let shown=chips,fold=false;
@@ -498,7 +495,7 @@ function render(){
   else if(!a.length)list=`<div class="empty"><b>${S.q?'검색 결과가 없어요':S.tab==='fav'?'보관한 영상이 없어요':S.tab==='recent'?'아직 본 영상이 없어요':'아직 등록된 영상이 없어요'}</b>${S.q?'다른 단어로 찾아보거나 카테고리를 “전체”로 바꿔 보세요.':S.tab==='fav'?'영상 오른쪽의 책갈피 버튼을 눌러 보관해 보세요.':S.tab==='recent'?'영상을 열어 보면 여기에 기록돼요.':'곧 레슨 영상이 올라옵니다.'}</div>`;
   else{const G=groupList(a);list=G.slice(0,S.lim).map(g=>g.bundle?bundleRow(g):rowHtml(g)).join('')+(G.length>S.lim?'<div class="more"><button class="btn ghost" data-lm style="margin:0">영상 '+(G.length-S.lim)+'개 더보기</button></div><div class="sent" id="sent"></div>':'')}
   const srH=`<div class="sr ${S.q?'has':''} ${HD==='1'?'cp':''}">${ICO.search}<input id="q" type="search" enterkeyhint="search" autocomplete="off" placeholder="수비, 그립처럼 적어보세요" value="${esc(S.q)}"><button class="x" data-x aria-label="검색어 지우기">${ICO.x}</button></div>`;
-  const adm=isAdmin()?`<button class="admb" data-adm>관리</button>`:'';
+  const adm='';
   const logo=`<img class="logo ${HD!=='0'?'sm':''}" id="logo" src="logo.jpg" alt="좌동초심">`;
   const ttl=`<div class="t1">좌동배드민턴클럽</div><div class="t2">초심랜선레슨</div>`;
   let head;
@@ -522,7 +519,7 @@ function render(){
   io&&io.disconnect();const st=$('#sent');if(st){io=new IntersectionObserver(e=>{if(e[0].isIntersecting){S.lim+=PAGE;render()}},{rootMargin:'400px'});io.observe(st)}
   if(S.pendingY!=null&&S.loaded){const y=S.pendingY;S.pendingY=null;requestAnimationFrame(()=>scrollTo(0,y))}
 }
-let taps=0,tt;function logoTap(){taps++;clearTimeout(tt);tt=setTimeout(()=>taps=0,1500);if(taps>=5){taps=0;adminEntry()}}
+let taps=0,tt;function logoTap(){taps++;clearTimeout(tt);tt=setTimeout(()=>taps=0,1500);if(taps>=3){taps=0;adminEntry()}}
 if(location.hash==='#admin')setTimeout(()=>{adminEntry()},600);
 
 /* ---------- 영상 상세 ---------- */

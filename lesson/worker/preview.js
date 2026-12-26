@@ -58,7 +58,12 @@ async function ig(req, env) {
   if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: cors });
   if (req.method !== 'POST' || req.headers.get('origin') !== ORIGIN) return J({ err: 'forbidden' }, 403);
   let b; try { b = await req.json() } catch { return J({ err: 'bad' }, 400) }
-  const tok = String(b.token || ''), code = (String(b.url || '').match(/^https?:\/\/(?:www\.)?instagram\.com\/(?:reels?|p)\/([\w-]{5,20})/) || [])[1];
+  const tok = String(b.token || ''), IGU = /^https?:\/\/(?:www\.)?instagram\.com\/(?:reels?|p)\/([\w-]{5,20})/;
+  let uu = String(b.url || '');
+  if (/^https?:\/\/(?:www\.)?instagram\.com\/share\//.test(uu)) {            // 공유 링크(/share/코드)는 실제 릴스 주소로 먼저 바꿔요
+    try { const r = await fetch(uu, { redirect: 'manual', headers: { 'user-agent': 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148' } }); uu = new URL(r.headers.get('location') || '', uu); uu = (uu.searchParams.get('next') && /login/.test(uu.pathname) ? new URL(uu.searchParams.get('next'), uu) : uu).href } catch {}
+  }
+  const code = (uu.match(IGU) || [])[1];
   if (!code) return J({ err: 'url' }, 400);
   if (!env.APIFY_TOKEN) return J({ err: 'nosecret' }, 500);
   // 1) 관리자 확인 (관리자만 쓸 수 있는 문서에 쓰기 → 성공해야 통과)

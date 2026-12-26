@@ -692,6 +692,9 @@ async function igCollect(){
     if(!D||D.key!==key)return;
     if(!j.ok){msg.className='msg err';msg.textContent=IGMSG[j.err]||'영상 정보를 가져올 수 없습니다. 링크를 확인하거나 직접 등록해 주세요.';return}
     const d=j.d,g=igGuess(d);
+    if(!j.demo&&d.code&&/^ig:s/.test(D.key)){const nk='ig:'+d.code,du=S.videos.find(x=>x.key===nk);   // 공유 링크 → 실제 릴스 주소로 바꿔 중복 방지
+      if(du){msg.className='msg err';msg.innerHTML=`이미 등록된 영상이에요: ${esc(du.title)}<br><button class="btn ghost sm" data-o="${du.id}">그 영상 열기</button>`;return}
+      if(D.id===D.key.replace(':','_'))D.id=nk.replace(':','_');D.key=nk;D.url='https://www.instagram.com/reel/'+d.code+'/'}
     const t=$('#ttl');if(t){D.title=t.value;D.sub=$('#sub').value;D.ch=$('#chn').value;D.dur=$('#dur').value;D.pt=$('#pt').value;D.tags=$('#tg').value.split(',').map(x=>x.trim()).filter(Boolean)}
     const miss=[];
     if(!D.title&&g.title)D.title=g.title;else if(!D.title)miss.push('제목');
